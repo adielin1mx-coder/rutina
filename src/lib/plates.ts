@@ -36,6 +36,15 @@ const LB: Plate[] = [
 
 export const BAR: Record<Unit, number> = { kg: 20, lb: 45 };
 
+/** Discos disponibles en una unidad, del más pesado al más ligero. */
+export const plateSpecs = (unit: Unit): Plate[] => (unit === 'kg' ? KG : LB);
+
+/** Datos (color y tamaño) de un disco por su peso. */
+export const plateSpec = (w: number, unit: Unit): Plate => plateSpecs(unit).find((p) => Math.abs(p.w - w) < 1e-9) ?? { w, color: '#a7a9ad', size: 0.5 };
+
+/** Total cargado: barra + dos lados. */
+export const loadedTotal = (bar: number, perSide: number[]) => Math.round((bar + 2 * perSide.reduce((a, b) => a + b, 0)) * 100) / 100;
+
 export interface PlateLoad {
   /** Peso de la barra que se restó (0 en la Smith). */
   bar: number;

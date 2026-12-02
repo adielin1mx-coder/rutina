@@ -9,6 +9,7 @@ import { recsFor } from '@/data/recomendaciones';
 import { dateOfWeekday, doneInWeek, doneOn } from '@/lib/adherence';
 import { useStore } from '@/lib/store';
 import { ALL_EXERCISES } from '@/data/rutina';
+import { StartWorkout } from '@/features/workout/StartWorkout';
 
 export function WeekView({ now, selected, onSelect, block }: { now: Date; selected: number; onSelect: (wd: number) => void; block: Block }) {
   const today = now.getDay();
@@ -69,13 +70,14 @@ export function WeekView({ now, selected, onSelect, block }: { now: Date; select
                   hiperextensiones a 2 series o a RIR 2.
                 </Note>
               )}
+              <StartWorkout day={day} today={now} label={selected === now.getDay() ? undefined : 'Hacer este entrenamiento hoy'} />
               {day.exercises.map((ex, i) => (
                 <ExerciseCard key={ex.id} ex={ex} index={i + 1} block={block} done={doneOn(sessions, ex.id, date)} />
               ))}
               {recs.length > 0 && (
                 <>
                   <h3 className="font-display pt-4 text-3xl font-black text-rec">
-                    Recomendadas <span className="text-[15px] font-semibold tracking-normal text-muted-foreground normal-case">· opcional</span>
+                    Recomendadas <span className="text-[15px] font-semibold tracking-normal text-muted-foreground normal-case">(opcional)</span>
                   </h3>
                   {recs.map((r, i) => (
                     <ExerciseCard key={r.ex.id} ex={r.ex} index={`+${i + 1}`} block={block} why={r.why} done={recDone(r.ex.id)} />

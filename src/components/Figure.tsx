@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Skeleton } from './Skeleton';
 
 /**
  * Figura interactiva hecha con anatomy (public/figuras/*.html, generadas con `npm run figuras`).
@@ -7,6 +8,7 @@ import { useEffect, useRef, useState } from 'react';
 export function Figure({ name, title, minHeight = 420 }: { name: string; title: string; minHeight?: number }) {
   const frame = useRef<HTMLIFrameElement>(null);
   const [height, setHeight] = useState(minHeight);
+  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
     const onMessage = (e: MessageEvent) => {
@@ -19,13 +21,17 @@ export function Figure({ name, title, minHeight = 420 }: { name: string; title: 
   }, [name]);
 
   return (
-    <iframe
-      ref={frame}
-      title={title}
-      src={`${import.meta.env.BASE_URL}figuras/${name}.html`}
-      loading="lazy"
-      style={{ height }}
-      className="block w-full rounded-2xl border-0 bg-transparent"
-    />
+    <div className="relative" style={{ height }}>
+      {!loaded && <Skeleton className="absolute inset-0" />}
+      <iframe
+        ref={frame}
+        title={title}
+        src={`${import.meta.env.BASE_URL}figuras/${name}.html`}
+        loading="lazy"
+        onLoad={() => setLoaded(true)}
+        style={{ height }}
+        className={`block w-full rounded-2xl border-0 bg-transparent transition-opacity duration-300 ${loaded ? 'opacity-100' : 'opacity-0'}`}
+      />
+    </div>
   );
 }

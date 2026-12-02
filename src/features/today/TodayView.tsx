@@ -12,6 +12,7 @@ import { WeekStrip } from '@/features/day/WeekStrip';
 import { TYPE_LABEL, typeOf, typeVars, usePrefs } from '@/lib/theme';
 import { recsFor } from '@/data/recomendaciones';
 import { mealsDone } from '@/lib/adherence';
+import { StartWorkout } from '@/features/workout/StartWorkout';
 
 export function TodayView({ today, block, onOpenDay, onMeals }: { today: Date; block: Block; onOpenDay: (weekday: number) => void; onMeals: () => void }) {
   const wd = today.getDay();
@@ -110,14 +111,16 @@ export function TodayView({ today, block, onOpenDay, onMeals }: { today: Date; b
 
       <WeekStrip today={wd} selected={wd} onSelect={onOpenDay} />
 
+      {day && <StartWorkout day={day} today={today} />}
+
       {day && (
         <section className="space-y-3">
           <div className="flex items-end justify-between">
-            <h2 className="font-display text-4xl font-black">La sesión</h2>
+            <h2 className="font-display text-4xl font-black">Vista previa</h2>
             <span className="pb-1 text-[13px] font-medium text-muted-foreground">Duración {day.minutes}</span>
           </div>
           {day.exercises.map((ex, i) => (
-            <ExerciseCard key={ex.id} ex={ex} index={i + 1} block={block} done={loggedToday.has(ex.id)} next={ex.id === nextId} />
+            <ExerciseCard key={ex.id} ex={ex} index={i + 1} block={block} done={loggedToday.has(ex.id)} next={ex.id === nextId} editable />
           ))}
         </section>
       )}
@@ -131,7 +134,7 @@ export function TodayView({ today, block, onOpenDay, onMeals }: { today: Date; b
             </span>
           </div>
           {recs.map((r, i) => (
-            <ExerciseCard key={r.ex.id} ex={r.ex} index={`+${i + 1}`} block={block} why={r.why} done={loggedToday.has(r.ex.id)} />
+            <ExerciseCard key={r.ex.id} ex={r.ex} index={`+${i + 1}`} block={block} why={r.why} done={loggedToday.has(r.ex.id)} editable />
           ))}
         </section>
       )}

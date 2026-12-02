@@ -11,7 +11,7 @@ const SEEN_KEY = 'rutina.welcomed';
 export function shouldWelcome() {
   const q = new URLSearchParams(window.location.search);
   if (q.has('bienvenida')) return true;
-  if (q.has('vista') || q.has('registrar')) return false;
+  if (q.has('vista') || q.has('registrar') || q.has('entrenar')) return false;
   try {
     if (sessionStorage.getItem(SEEN_KEY)) return false;
     sessionStorage.setItem(SEEN_KEY, '1');

@@ -73,7 +73,8 @@ export function increment(equip: Equip, unit: Unit): number {
 }
 
 const roundTo = (x: number, step: number) => Math.round(x / step) * step;
-const fmt = (x: number) => (Number.isInteger(x) ? String(x) : x.toFixed(1));
+/** Peso sin ceros de más: 80, 82.5, 81.25 (los discos de 1.25 necesitan dos decimales). */
+const fmt = (x: number) => String(Math.round(x * 100) / 100);
 
 export const workingWeight = (s: Session) => Math.max(...s.sets.map((x) => x.w));
 export const e1rm = (w: number, reps: number) => w * (1 + reps / 30); // Epley

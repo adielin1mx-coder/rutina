@@ -28,7 +28,8 @@ Sin router: `App.tsx` guarda `view` en estado (y en `sessionStorage`). `layout/v
 - `BottomDock`: cápsula de vidrio, se esconde al bajar (`useHideOnScroll`), botón "Hoy" con la letra del día y anillo de avance; badge en Progreso con ejercicios listos para subir.
 - `TopBar`: logo, estado de sincronización (Solo local / Sincronizado / Pendiente / Error) y engrane.
 - `SetLogger` es un drawer global abierto desde cualquier tarjeta por `LoggerContext` → [[Registro de series]].
-- `lazy()` para Progreso (Recharts), Comidas, Guía y Ajustes. `manualChunks` separa react, motion, anime y ui: el chunk de la app pasó de ~640 KB a ~148 KB.
+- Carga solo lo que se ve: `lazy()` para Semana, Progreso (Recharts), Comidas, Guía, Ajustes, el registrador (se precarga en un momento libre) y cada selector de peso. Mientras cargan se ve un esqueleto (`components/Skeleton.tsx`). Las tarjetas fuera de pantalla usan `content-visibility: auto`; las figuras muestran un esqueleto hasta que carga el iframe. `MotionConfig reducedMotion="user"` respeta "reducir movimiento".
+- `manualChunks` separa react, motion, anime y ui: el chunk inicial pasó de ~640 KB a ~124 KB. La regla de `react` debe coincidir solo con `node_modules/react/`: un patrón más amplio atrapó `@base-ui/react` y dejó la página en blanco en producción (corregido en `5776580`). Probar siempre con `vite preview`, no solo `dev`.
 
 ## PWA
 `public/manifest.webmanifest` (standalone, fondo `#0a0a0b`) e ícono SVG. Service worker con `vite-plugin-pwa` (`autoUpdate`): la app y las figuras abren sin conexión; Google Fonts en `CacheFirst`; la Apps Script (POST) nunca se cachea.

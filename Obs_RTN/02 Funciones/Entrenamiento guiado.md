@@ -1,0 +1,24 @@
+---
+tags: [funcion]
+actualizado: 2026-12-08
+fuente: [src/features/workout/WorkoutView.tsx, src/features/workout/StartWorkout.tsx, src/lib/workout.ts, src/lib/workout.test.ts, src/features/log/set-editor.tsx]
+---
+# Entrenamiento guiado
+
+Registrar ya no se hace desde las tarjetas: [[Hoy]] es **vista previa** y el botón **INICIAR ENTRENAMIENTO** abre la sesión a pantalla completa → [[ADR-007 Registro lineal obligatorio]].
+
+## Flujo
+1. **Iniciar** (o **Continuar** / **Ver resumen** si ya hay uno de hoy). Empieza en el primer ejercicio que falte hoy.
+2. Un ejercicio a la vez, en orden. Arriba, la tira de avance: hechos, saltados, el actual y los que faltan, y cuál sigue.
+3. Cada serie lleva peso, reps y **RIR obligatorio**; el botón ✓ solo se activa completa. En ejercicios al fallo la última serie trae RIR 0 (editable). Al marcar una serie arranca solo el descanso.
+4. **Siguiente ejercicio** se activa cuando todas las series objetivo están ✓; guarda la sesión con su variante.
+5. **No puedo hacerlo**: primero ofrece cambiar de variante; si no, saltar con motivo (Máquina ocupada, Molestia o dolor, Sin tiempo, Otro). Los saltos se guardan en `rutina.skips.v1` (solo en el dispositivo).
+6. Al terminar la rutina: [[Recomendaciones opcionales]] para hacer o "Terminar".
+7. **Resumen**: minutos, ejercicios, series, volumen (peso × reps), récords de e1RM contra la misma variante y saltados.
+
+## Detalles
+- **Pausar** cierra la pantalla; todo lo escrito queda en `rutina.workout.v1` y se retoma. Un entrenamiento de otro día se descarta solo.
+- Desde [[Semana]] se puede "Hacer este entrenamiento hoy" con otro día (se registra con la fecha de hoy). Solo uno en curso a la vez.
+- Lo hecho hoy se corrige con "Editar" en la tarjeta (abre [[Registro de series]]).
+- [[Progreso]] ya no tiene "Registrar".
+- La pantalla se descarga solo al iniciar un entrenamiento. `?entrenar` empieza el de hoy (para pruebas).

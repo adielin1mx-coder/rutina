@@ -27,7 +27,7 @@ App web personal de entrenamiento: rutina **Upper/Lower + PPL de 5 días**, regi
 
 ### Funciones (vistas)
 - [[Hoy]] · [[Semana]] · [[Progreso]] · [[Comidas]] · [[Guía]] · [[Ajustes]]
-- [[Registro de series]] · [[Recomendaciones opcionales]] · [[Bienvenida]]
+- [[Entrenamiento guiado]] · [[Registro de series]] · [[Recomendaciones opcionales]] · [[Bienvenida]]
 
 ### Datos y lógica
 - [[Rutina y calendario]] · [[Modelo de registro]]
@@ -37,7 +37,7 @@ App web personal de entrenamiento: rutina **Upper/Lower + PPL de 5 días**, regi
 - [[Sistema visual actual]] · [[Librerías de otros proyectos]] · [[Skills y agentes]] · [[Mejoras propuestas]] · [[Figuras anatomy]]
 
 ### Decisiones
-- [[ADR-001 Datos locales con Sheet opcional]] · [[ADR-002 Vistas por estado sin router]] · [[ADR-003 GitHub Pages en rutina]] · [[ADR-004 Rutina base intacta]] · [[ADR-005 Apps Script con text-plain]] · [[ADR-006 Variantes rotativas mixtas]]
+- [[ADR-001 Datos locales con Sheet opcional]] · [[ADR-002 Vistas por estado sin router]] · [[ADR-003 GitHub Pages en rutina]] · [[ADR-004 Rutina base intacta]] · [[ADR-005 Apps Script con text-plain]] · [[ADR-006 Variantes rotativas mixtas]] · [[ADR-007 Registro lineal obligatorio]]
 
 ### Operación
 - [[Ejecutar en desarrollo]] · [[Pruebas]] · [[Despliegue]] · [[Actualizar Code.gs]]

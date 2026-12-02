@@ -4,8 +4,11 @@ import { cn } from '@/lib/utils';
 
 const label = (s: number) => (s >= 60 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : `${s}s`);
 
-/** Temporizador de descanso opcional. Vibra al terminar (si el teléfono lo permite). */
-export function RestTimer({ presets }: { presets: number[] }) {
+/**
+ * Temporizador de descanso. Vibra al terminar (si el teléfono lo permite).
+ * Cada vez que cambia `trigger` (> 0) arranca solo con el primer preset: así empieza al marcar una serie.
+ */
+export function RestTimer({ presets, trigger = 0 }: { presets: number[]; trigger?: number }) {
   const [total, setTotal] = useState(0);
   const [left, setLeft] = useState(0);
   const [run, setRun] = useState(0);
@@ -34,6 +37,12 @@ export function RestTimer({ presets }: { presets: number[] }) {
     setTotal(s);
     setRun((r) => r + 1);
   };
+  useEffect(() => {
+    if (trigger > 0) start(presets[0]);
+    // Solo cuando se marca una serie
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [trigger]);
+
   const running = total > 0 && left > 0;
   const pct = total ? left / total : 0;
 

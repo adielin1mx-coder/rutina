@@ -5,7 +5,7 @@ fuente: [src/features/today/TodayView.tsx, src/layout/BottomDock.tsx]
 ---
 # Hoy
 
-Vista inicial. Detecta el día de la semana (`useToday`, se actualiza a medianoche y al volver a la pestaña) y muestra la sesión que toca.
+Vista inicial y **vista previa** del día: arriba el botón **INICIAR ENTRENAMIENTO** → [[Entrenamiento guiado]]. Las tarjetas ya no registran; lo hecho hoy tiene "Editar". Detecta el día de la semana (`useToday`, se actualiza a medianoche y al volver a la pestaña) y muestra la sesión que toca.
 
 - **Encabezado del día** con el color del tipo (hipertrofia/fuerza), estático → [[Sistema visual actual]].
 - **Banner del bloque** (`BlockBanner`): "El registro empieza esta semana", "Arranque" (semanas 1–2), "Descarga" o "Bloque N · semana X de 6" → [[Bloques y descargas]].

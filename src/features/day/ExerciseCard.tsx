@@ -17,6 +17,7 @@ import { cn } from '@/lib/utils';
  * `done` marca si ya se registró (hoy o esta semana, según la vista); hecho se muestra compacto.
  * `next` destaca el siguiente ejercicio por hacer.
  * El título es la variante de la semana; el ejercicio principal queda como referencia.
+ * Es vista previa: se registra solo dentro del entrenamiento guiado. Con `editable`, lo hecho hoy se puede corregir.
  */
 export function ExerciseCard({
   ex,
@@ -25,6 +26,7 @@ export function ExerciseCard({
   why,
   done,
   next,
+  editable,
 }: {
   ex: Exercise;
   index: number | string;
@@ -32,6 +34,7 @@ export function ExerciseCard({
   why?: string;
   done?: boolean;
   next?: boolean;
+  editable?: boolean;
 }) {
   const extra = why !== undefined;
   const [open, setOpen] = useState(false);
@@ -48,7 +51,8 @@ export function ExerciseCard({
     <motion.article
       layout
       className={cn(
-        'grain relative overflow-hidden rounded-2xl border bg-surface p-4 sm:p-5',
+        // Las tarjetas fuera de pantalla no se pintan hasta acercarse (content-visibility).
+        'grain relative overflow-hidden rounded-2xl border bg-surface p-4 [contain-intrinsic-size:auto_340px] [content-visibility:auto] sm:p-5',
         ex.priority && !extra && !compact && 'bg-gradient-to-r from-neon-soft via-surface to-surface',
         extra && 'border-dashed border-rec/50 bg-gradient-to-r from-rec/10 via-surface to-surface',
         done && !extra && 'border-(--c)/45',
@@ -122,16 +126,14 @@ export function ExerciseCard({
         )}
 
         <div className={cn('col-start-2 flex flex-wrap items-center gap-2 sm:col-span-2', compact ? 'mt-2.5' : 'mt-4')}>
-          <button
-            onClick={() => logger.open(ex)}
-            className={cn(
-              'inline-flex items-center gap-2 rounded-full px-4 text-sm font-semibold transition active:scale-95',
-              compact ? 'h-9 border bg-surface-2 text-foreground' : 'h-10',
-              !compact && (extra ? 'bg-rec text-(--rec-ink) shadow-[0_6px_24px_-6px_var(--rec)]' : 'bg-neon text-white shadow-[0_6px_24px_-6px_var(--neon)]'),
-            )}
-          >
-            <NotebookPen className="size-4" /> {compact ? 'Editar' : 'Registrar'}
-          </button>
+          {done && editable && (
+            <button
+              onClick={() => logger.open(ex)}
+              className="inline-flex h-9 items-center gap-2 rounded-full border bg-surface-2 px-4 text-sm font-semibold text-foreground transition active:scale-95"
+            >
+              <NotebookPen className="size-4" /> Editar
+            </button>
+          )}
           {last ? (
             <AdviceBadge advice={advice} />
           ) : (

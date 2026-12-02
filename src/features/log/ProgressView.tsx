@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Check, ChevronDown, Flame, Lightbulb, NotebookPen, X } from 'lucide-react';
+import { Check, ChevronDown, Flame, Lightbulb, X } from 'lucide-react';
 import { NumberTicker } from '@/components/ui/number-ticker';
 import { Heatmap, type HeatCell } from '@/components/Heatmap';
 import { isoDate } from '@/lib/date';
@@ -20,7 +20,6 @@ import { cn } from '@/lib/utils';
 import { AdviceBadge } from './AdviceBadge';
 import { CurrentWeight } from './CurrentWeight';
 import { HistoryChart } from './HistoryChart';
-import { useLogger } from './logger-context';
 import { BlockBanner } from '@/features/today/TodayView';
 import { typeOf, typeVars, usePrefs } from '@/lib/theme';
 
@@ -170,7 +169,6 @@ export function ProgressView({ block, today }: { block: Block; today: Date }) {
 
 /** Fila de un ejercicio con su variante de esta semana: peso actual, consejo y gráfica. */
 function ProgressRow({ ex, rec, block, open, onToggle }: { ex: Exercise; rec: boolean; block: Block; open: boolean; onToggle: () => void }) {
-  const logger = useLogger();
   const { variant, count, vex, history: h } = useVariant(ex, block);
   const adv = advise(vex, h, block);
   const trend = weightTrend(h);
@@ -205,9 +203,6 @@ function ProgressRow({ ex, rec, block, open, onToggle }: { ex: Exercise; rec: bo
               {h[0] && <AdviceBadge advice={adv} className="sm:hidden" />}
               {h[0] && <p className="text-[13.5px] text-foreground/70">{adv.detail}</p>}
               <HistoryChart history={h} />
-              <button onClick={() => logger.open(ex)} className="inline-flex h-9 items-center gap-2 rounded-full bg-neon px-4 text-sm font-semibold text-white">
-                <NotebookPen className="size-4" /> Registrar
-              </button>
             </div>
           </motion.div>
         )}

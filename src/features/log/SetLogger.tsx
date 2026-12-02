@@ -1,23 +1,20 @@
 import { useEffect, useMemo, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
-import { Copy, Flame, Minus, Plus, Trash2, X } from 'lucide-react';
+import { motion } from 'motion/react';
+import { Flame, Trash2, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from '@/components/ui/drawer';
 import { Switch } from '@/components/ui/switch';
-import { Plates } from '@/components/Plates';
+import { emptyRow, rowsFromSets, SetRows, setsFromRows, type Row } from './set-editor';
 import type { Exercise } from '@/data/rutina';
 import { fst7Allowed, type Block } from '@/hooks/useBlock';
 import { isoDate, shortDate } from '@/lib/date';
-import { advise, bestE1rm, FST7_REPS, FST7_SETS, fmtWeight, increment, weightTrend, type SetEntry, type Unit } from '@/lib/progression';
+import { advise, bestE1rm, FST7_REPS, FST7_SETS, fmtWeight, increment, weightTrend, type Unit } from '@/lib/progression';
 import { deleteSession, historyOf, saveSession, setFst7, setUnit, useStore, variantOf } from '@/lib/store';
 import { scheduledVariant, variantCount, withVariant } from '@/lib/variants';
 import { cn } from '@/lib/utils';
 import { AdviceBox } from './AdviceBadge';
 import { CurrentWeight } from './CurrentWeight';
 import { RestTimer } from './RestTimer';
-
-type Row = { w: string; reps: string; rir: string };
-const emptyRow = (w = ''): Row => ({ w, reps: '', rir: '' });
 
 export function SetLogger({ ex, block, today, onClose }: { ex: Exercise | null; block: Block; today: Date; onClose: () => void }) {
   return (
@@ -61,7 +58,7 @@ function LoggerBody({ ex, block, today, onClose }: { ex: Exercise; block: Block;
   const [rows, setRows] = useState<Row[]>([]);
   useEffect(() => {
     if (existing) {
-      setRows(existing.sets.map((s) => ({ w: String(s.w), reps: String(s.reps), rir: s.rir === undefined ? '' : String(s.rir) })));
+      setRows(rowsFromSets(existing.sets));
       return;
     }
     const prev = sameMode[0];
@@ -72,31 +69,14 @@ function LoggerBody({ ex, block, today, onClose }: { ex: Exercise; block: Block;
   }, [fst7, existing?.id, variant]);
 
   const placeholders = (sameMode[0]?.sets ?? []).map((s) => s.reps);
-  const update = (i: number, key: keyof Row, value: string) =>
-    setRows((r) => r.map((row, j) => (j === i ? { ...row, [key]: value.replace(',', '.') } : row)));
-  const nudge = (i: number, key: 'w' | 'reps', delta: number) =>
-    setRows((r) =>
-      r.map((row, j) => {
-        if (j !== i) return row;
-        const cur = Number(row[key]) || 0;
-        const next = Math.max(0, Math.round((cur + delta) * 100) / 100);
-        return { ...row, [key]: key === 'w' ? fmtWeight(next) : String(Math.round(next)) };
-      }),
-    );
-
-  const valid = rows.filter((r) => Number(r.w) >= 0 && r.w !== '' && Number(r.reps) > 0);
-  const plateWeight = Number(rows[0]?.w) || 0;
+  const valid = setsFromRows(rows);
 
   function save() {
     if (!valid.length) {
       toast.error('Anota al menos una serie con peso y reps.');
       return;
     }
-    const sets: SetEntry[] = valid.map((r) => ({
-      w: Number(r.w),
-      reps: Math.round(Number(r.reps)),
-      ...(r.rir !== '' ? { rir: Number(r.rir) } : {}),
-    }));
+    const sets = valid;
     saveSession({
       id: existing?.id ?? `${date}-${ex.id}${fst7 ? '-fst7' : ''}-${Math.random().toString(36).slice(2, 7)}`,
       date,
@@ -174,59 +154,7 @@ function LoggerBody({ ex, block, today, onClose }: { ex: Exercise; block: Block;
           )}
         </div>
 
-        <div>
-          <div className="grid grid-cols-[1.6rem_1fr_1fr_3.2rem] gap-2 px-1 pb-1.5 text-[12.5px] font-medium text-muted-foreground">
-            <span aria-hidden>#</span>
-            <span className="text-center">Peso ({unit})</span>
-            <span className="text-center">Reps</span>
-            <span className="text-center">RIR</span>
-          </div>
-          <AnimatePresence initial={false}>
-            {rows.map((r, i) => (
-              <motion.div
-                key={i}
-                layout
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: 'auto' }}
-                exit={{ opacity: 0, height: 0 }}
-                className="grid grid-cols-[1.6rem_1fr_1fr_3.2rem] items-center gap-2 py-1"
-              >
-                <span className="font-display tabular text-2xl font-extrabold text-muted-foreground">{i + 1}</span>
-                <Stepper
-                  label={`Peso de la serie ${i + 1}`}
-                  value={r.w}
-                  onChange={(v) => update(i, 'w', v)}
-                  onStep={(d) => nudge(i, 'w', d * step)}
-                  placeholder="0"
-                  decimal
-                />
-                <Stepper
-                  label={`Reps de la serie ${i + 1}`}
-                  value={r.reps}
-                  onChange={(v) => update(i, 'reps', v)}
-                  onStep={(d) => nudge(i, 'reps', d)}
-                  placeholder={placeholders[i] ? String(placeholders[i]) : `${lo}–${hi}`}
-                />
-                <NumInput label={`RIR de la serie ${i + 1}`} value={r.rir} onChange={(v) => update(i, 'rir', v)} placeholder="–" />
-              </motion.div>
-            ))}
-          </AnimatePresence>
-          <div className="mt-2 flex flex-wrap gap-2">
-            <SmallBtn onClick={() => setRows((r) => [...r, emptyRow(r.at(-1)?.w ?? '')])}>
-              <Plus className="size-3.5" /> Serie
-            </SmallBtn>
-            {rows.length > 1 && (
-              <SmallBtn onClick={() => setRows((r) => r.slice(0, -1))}>
-                <Trash2 className="size-3.5" /> Quitar última
-              </SmallBtn>
-            )}
-            <SmallBtn onClick={() => setRows((r) => r.map((row) => ({ ...row, w: r[0]?.w ?? '' })))}>
-              <Copy className="size-3.5" /> Peso de la 1ª a todas
-            </SmallBtn>
-          </div>
-        </div>
-
-        {plateWeight > 0 && <Plates weight={plateWeight} unit={unit} equip={vex.equip} />}
+        <SetRows ex={vex} unit={unit} rows={rows} setRows={setRows} step={step} reps={[lo, hi]} placeholders={placeholders} />
 
         <RestTimer presets={fst7 ? [30, 45] : vex.kind === 'isolation' ? [90, 120] : [120, 180]} />
 
@@ -272,65 +200,3 @@ function LoggerBody({ ex, block, today, onClose }: { ex: Exercise; block: Block;
   );
 }
 
-function Stepper({
-  label,
-  value,
-  onChange,
-  onStep,
-  placeholder,
-  decimal,
-}: {
-  label: string;
-  value: string;
-  onChange: (v: string) => void;
-  onStep: (dir: 1 | -1) => void;
-  placeholder?: string;
-  decimal?: boolean;
-}) {
-  const btn = 'grid w-8 shrink-0 place-items-center text-muted-foreground transition active:scale-90 active:text-foreground';
-  return (
-    <div className="flex h-12 min-w-0 items-stretch overflow-hidden rounded-xl border border-input bg-surface focus-within:border-neon focus-within:ring-2 focus-within:ring-neon/30">
-      <button type="button" aria-label={`Bajar ${label.toLowerCase()}`} onClick={() => onStep(-1)} className={btn}>
-        <Minus className="size-4" />
-      </button>
-      <input
-        type="text"
-        aria-label={label}
-        inputMode={decimal ? 'decimal' : 'numeric'}
-        enterKeyHint="next"
-        value={value}
-        placeholder={placeholder}
-        onChange={(e) => onChange(e.target.value.replace(/[^\d.,]/g, ''))}
-        onFocus={(e) => e.target.select()}
-        className="tabular w-full min-w-0 bg-transparent text-center text-lg font-semibold outline-none placeholder:text-[15px] placeholder:text-muted-foreground/50"
-      />
-      <button type="button" aria-label={`Subir ${label.toLowerCase()}`} onClick={() => onStep(1)} className={btn}>
-        <Plus className="size-4" />
-      </button>
-    </div>
-  );
-}
-
-function NumInput({ label, value, onChange, placeholder }: { label: string; value: string; onChange: (v: string) => void; placeholder?: string }) {
-  return (
-    <input
-      type="text"
-      aria-label={label}
-      inputMode="numeric"
-      enterKeyHint="next"
-      value={value}
-      placeholder={placeholder}
-      onChange={(e) => onChange(e.target.value.replace(/[^\d.,]/g, ''))}
-      onFocus={(e) => e.target.select()}
-      className="tabular h-12 w-full min-w-0 rounded-xl border border-input bg-surface px-2 text-center text-lg font-semibold outline-none placeholder:text-muted-foreground/50 focus:border-neon focus:ring-2 focus:ring-neon/30"
-    />
-  );
-}
-
-function SmallBtn({ onClick, children }: { onClick: () => void; children: React.ReactNode }) {
-  return (
-    <button onClick={onClick} className="inline-flex h-8 items-center gap-1.5 rounded-full border bg-surface px-3 text-[13px] font-medium text-foreground/85 hover:border-neon/60">
-      {children}
-    </button>
-  );
-}
