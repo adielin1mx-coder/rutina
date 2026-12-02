@@ -35,8 +35,10 @@ export default defineConfig({
         // Librerías en archivos aparte: se cachean entre despliegues y el chunk de la app queda chico.
         manualChunks(id) {
           if (!id.includes('node_modules')) return;
-          if (/[\/](react|react-dom|scheduler)[\/]/.test(id)) return 'react';
-          if (/[\/](motion|framer-motion|motion-dom|motion-utils)[\/]/.test(id)) return 'motion';
+          // Solo la raíz del paquete: "@base-ui/react/..." también tiene un segmento "react" y
+          // meterlo aquí creaba una dependencia circular entre chunks (página en blanco en producción).
+          if (/node_modules[\\/](react|react-dom|scheduler)[\\/]/.test(id)) return 'react';
+          if (/node_modules[\\/](motion|framer-motion|motion-dom|motion-utils)[\\/]/.test(id)) return 'motion';
           if (id.includes('animejs')) return 'anime';
           if (id.includes('@base-ui') || id.includes('@floating-ui') || id.includes('sonner')) return 'ui';
         },
