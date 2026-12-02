@@ -15,7 +15,10 @@ import { cn } from '@/lib/utils';
 import { scheduledVariant, variantCount, withVariant } from '@/lib/variants';
 import {
   endWorkout,
+  goToStep,
   patchWorkout,
+  pauseWorkout,
+  startRest,
   prefillRir,
   rowsComplete,
   saveDraft,
@@ -29,7 +32,7 @@ import {
 } from '@/lib/workout';
 import { AdviceBox } from '@/features/log/AdviceBadge';
 import { CurrentWeight } from '@/features/log/CurrentWeight';
-import { RestTimer } from '@/features/log/RestTimer';
+import { RestBanner, WorkoutClocks } from './Timers';
 import { emptyRow, SetRows } from '@/features/log/set-editor';
 
 const REASONS = ['Máquina ocupada', 'Molestia o dolor', 'Sin tiempo', 'Otro'];
@@ -75,19 +78,22 @@ export function WorkoutView({ block, today }: { block: Block; today: Date }) {
   const advance = () => {
     const optional = step?.optional;
     const next = optional ? mainCount : nextFrom(workout.index + 1);
-    if (next < mainCount) patchWorkout({ index: next });
-    else patchWorkout({ index: mainCount, phase: plan.length > mainCount ? 'recs' : 'summary' });
+    if (next < mainCount) goToStep({ index: next });
+    else goToStep({ index: mainCount, phase: plan.length > mainCount ? 'recs' : 'summary' });
   };
 
   return (
     <div ref={scroller} className="fixed inset-0 z-50 overflow-y-auto bg-background" style={typeVars(typeOf(day))} role="dialog" aria-modal="true" aria-label={`Entrenamiento de ${day.title}`}>
       <header className="sticky top-0 z-10 border-b border-white/5 bg-background/85 backdrop-blur-xl" style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}>
-        <div className="mx-auto flex h-14 max-w-xl items-center justify-between px-4">
-          <p className="font-display text-[22px] font-black uppercase">
-            <span className="text-(--c)">{day.title}</span> <span className="text-foreground/60">{day.heavy ? 'fuerza' : ''}</span>
-          </p>
+        <div className="mx-auto flex h-16 max-w-xl items-center justify-between gap-3 px-4">
+          <div className="min-w-0">
+            <p className="font-display text-[22px] leading-none font-black uppercase">
+              <span className="text-(--c)">{day.title}</span> <span className="text-foreground/60">{day.heavy ? 'fuerza' : ''}</span>
+            </p>
+            {workout.phase !== 'summary' && <WorkoutClocks workout={workout} showStep={workout.phase === 'main'} />}
+          </div>
           <button
-            onClick={() => patchWorkout({ open: false })}
+            onClick={() => (workout.phase === 'summary' ? patchWorkout({ open: false }) : pauseWorkout())}
             className="inline-flex h-9 items-center gap-1.5 rounded-full border bg-surface px-3 text-[13px] font-semibold"
           >
             {workout.phase === 'summary' ? <X className="size-4" /> : <Pause className="size-4" />}
@@ -127,8 +133,8 @@ export function WorkoutView({ block, today }: { block: Block; today: Date }) {
                 plan={plan}
                 mainCount={mainCount}
                 done={(id) => loggedToday(sessions, id, date)}
-                onPick={(i) => patchWorkout({ index: i, phase: 'main' })}
-                onFinish={() => patchWorkout({ phase: 'summary' })}
+                onPick={(i) => goToStep({ index: i, phase: 'main' })}
+                onFinish={() => goToStep({ phase: 'summary' })}
               />
             )}
             {workout.phase === 'summary' && <SummaryView plan={plan} workout={workout} />}
@@ -217,7 +223,6 @@ function ExerciseStep({
     return prefillRir(ex, Array.from({ length: target }, () => emptyRow(w)));
   };
   const [rows, setRowsState] = useState<Row[]>(() => (draft && draft.variant === variant && draft.rows.length ? draft.rows : initialRows()));
-  const [rest, setRest] = useState(0);
   const [skipOpen, setSkipOpen] = useState(false);
 
   // Cambiar de variante reinicia las series (con el peso de esa variante).
@@ -236,7 +241,7 @@ function ExerciseStep({
   const confirm = (i: number) => {
     setRowsState((r) => r.map((row, j) => (j === i ? { ...row, done: !row.done } : row)));
     if (!rows[i].done) {
-      setRest((n) => n + 1);
+      startRest(fst7 ? 30 : vex.kind === 'isolation' ? 90 : 120);
       navigator.vibrate?.(10);
     }
   };
@@ -326,9 +331,8 @@ function ExerciseStep({
 
       <SetRows ex={vex} unit={unit} rows={rows} setRows={setRows} step={step_} reps={reps} placeholders={(history[0]?.sets ?? []).map((s) => s.reps)} onConfirm={confirm} allowAddRemove={false} />
 
-      <RestTimer presets={fst7 ? [30, 45] : vex.kind === 'isolation' ? [90, 120] : [120, 180]} trigger={rest} />
-
       <div className="sticky bottom-0 -mx-4 space-y-2 bg-gradient-to-t from-background via-background to-transparent px-4 pt-6 pb-[calc(env(safe-area-inset-bottom,0px)+0.75rem)]">
+        <RestBanner workout={workout} />
         <button
           onClick={finish}
           disabled={!complete}
@@ -446,7 +450,9 @@ function RecsChooser({ plan, mainCount, done, onPick, onFinish }: { plan: Step[]
 function SummaryView({ plan, workout }: { plan: Step[]; workout: Workout }) {
   const sessions = useStore((s) => s.sessions);
   const [now] = useState(() => Date.now());
-  const sum = summaryOf(sessions, plan, workout.date, workout.startedAt, now, workout.skipped);
+  // Al entrar al resumen se guardó la hora de término (stepStartedAt); las pausas no cuentan.
+  const end = workout.stepStartedAt ?? now;
+  const sum = summaryOf(sessions, plan, workout.date, workout.startedAt + (workout.pausedMs ?? 0), end, workout.skipped);
   const dayName = WEEK.find((w) => w.day === workout.dayId)?.label ?? '';
 
   return (

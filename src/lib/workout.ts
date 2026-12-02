@@ -1,7 +1,9 @@
 import { useSyncExternalStore } from 'react';
 import type { Day, DayId, Exercise } from '@/data/rutina';
 import type { Rec } from '@/data/recomendaciones';
-import { bestE1rm, type Session, type Unit } from './progression';
+import { exerciseById } from '@/data/catalog';
+import { bestE1rm, liftedBar, type Session, type Unit } from './progression';
+import { withVariant } from './variants';
 
 /*
  * Entrenamiento guiado: la sesión se hace en orden y no se avanza sin registrar
@@ -53,12 +55,15 @@ export function summaryOf(sessions: Record<string, Session>, plan: Step[], date:
   let sets = 0;
   const records: Summary['records'] = [];
   for (const s of today) {
+    const base = exerciseById(s.exerciseId);
+    const bar = base ? liftedBar(withVariant(base, s.variant ?? 0).equip, s.unit) : 0;
     sets += s.sets.length;
-    volume[s.unit] = (volume[s.unit] ?? 0) + s.sets.reduce((n, x) => n + x.w * x.reps, 0);
+    // Volumen de lo levantado: con barra se suma la barra a los discos anotados.
+    volume[s.unit] = (volume[s.unit] ?? 0) + s.sets.reduce((n, x) => n + (x.w + bar) * x.reps, 0);
     if (s.fst7) continue;
     const before = all.filter((o) => o.exerciseId === s.exerciseId && (o.variant ?? 0) === (s.variant ?? 0) && o.unit === s.unit && !o.fst7 && o.date < date);
-    const best = before.length ? Math.max(...before.map(bestE1rm)) : null;
-    const mine = bestE1rm(s);
+    const best = before.length ? Math.max(...before.map((o) => bestE1rm(o, bar))) : null;
+    const mine = bestE1rm(s, bar);
     if (best !== null && mine > best + 1e-9) records.push({ exerciseId: s.exerciseId, variant: s.variant ?? 0, e1rm: Math.round(mine * 10) / 10, unit: s.unit });
   }
   const main = plan.filter((p) => !p.optional);
@@ -91,7 +96,36 @@ export interface Workout {
   drafts: Record<string, Draft>;
   /** La pantalla del entrenamiento está abierta (false = en pausa, viendo la app). */
   open: boolean;
+  /** Cronómetro: tiempo total en pausa y desde cuándo está pausado. */
+  pausedMs?: number;
+  pausedAt?: number | null;
+  /** Inicio del ejercicio actual (para "tiempo en este ejercicio"). */
+  stepStartedAt?: number;
+  /** Fin del descanso en curso (ms) y su duración. */
+  restUntil?: number | null;
+  restTotal?: number;
 }
+
+/* ---------- Cronómetros (puros) ---------- */
+
+const pausedNow = (w: Workout, now: number) => (w.pausedAt ? now - w.pausedAt : 0);
+
+/** Tiempo entrenando, sin contar las pausas. */
+export const elapsedMs = (w: Workout, now: number) => Math.max(0, now - w.startedAt - (w.pausedMs ?? 0) - pausedNow(w, now));
+
+/** Tiempo en el ejercicio actual, sin contar las pausas. */
+export const stepMs = (w: Workout, now: number) => Math.max(0, now - (w.stepStartedAt ?? w.startedAt) - pausedNow(w, now));
+
+/** Segundos de descanso que faltan (0 si no hay). */
+export const restLeft = (w: Workout, now: number) => (w.restUntil ? Math.max(0, Math.ceil((w.restUntil - now) / 1000)) : 0);
+
+export const clock = (ms: number) => {
+  const t = Math.floor(ms / 1000);
+  const h = Math.floor(t / 3600);
+  const m = Math.floor((t % 3600) / 60);
+  const sec = String(t % 60).padStart(2, '0');
+  return h ? `${h}:${String(m).padStart(2, '0')}:${sec}` : `${m}:${sec}`;
+};
 
 const KEY = 'rutina.workout.v1';
 const SKIPS = 'rutina.skips.v1';
@@ -136,8 +170,39 @@ export function currentWorkout(date: string) {
 }
 
 export function startWorkout(date: string, dayId: DayId, index: number) {
-  commit({ date, dayId, startedAt: Date.now(), index, phase: 'main', skipped: {}, drafts: {}, open: true });
+  const now = Date.now();
+  commit({ date, dayId, startedAt: now, index, phase: 'main', skipped: {}, drafts: {}, open: true, pausedMs: 0, pausedAt: null, stepStartedAt: now, restUntil: null });
 }
+
+/** Pausar: el cronómetro se detiene hasta continuar. */
+export function pauseWorkout() {
+  if (!workout || workout.pausedAt) return workout && commit({ ...workout, open: false });
+  commit({ ...workout, open: false, pausedAt: Date.now() });
+}
+
+/** Continuar: suma la pausa y corre el inicio del ejercicio y el descanso lo mismo. */
+export function resumeWorkout() {
+  if (!workout) return;
+  const now = Date.now();
+  const gap = workout.pausedAt ? now - workout.pausedAt : 0;
+  commit({
+    ...workout,
+    open: true,
+    pausedAt: null,
+    pausedMs: (workout.pausedMs ?? 0) + gap,
+    stepStartedAt: (workout.stepStartedAt ?? workout.startedAt) + gap,
+    restUntil: workout.restUntil ? workout.restUntil + gap : null,
+  });
+}
+
+/** Pasa a otro paso: el tiempo del ejercicio vuelve a cero y se cancela el descanso. */
+export const goToStep = (patch: Partial<Workout>) => workout && commit({ ...workout, ...patch, stepStartedAt: Date.now(), restUntil: null });
+
+/** Descanso: empieza, suma segundos o se salta. */
+export const startRest = (seconds: number) => workout && commit({ ...workout, restUntil: Date.now() + seconds * 1000, restTotal: seconds });
+export const addRest = (seconds: number) =>
+  workout?.restUntil && commit({ ...workout, restUntil: workout.restUntil + seconds * 1000, restTotal: (workout.restTotal ?? 0) + seconds });
+export const skipRest = () => workout && commit({ ...workout, restUntil: null });
 
 /** Texto del entrenamiento pausado: día y cuántos ejercicios de la rutina ya están registrados hoy. */
 export function pausedSummary(w: Workout, day: Day, sessions: Record<string, { exerciseId: string; date: string }>) {

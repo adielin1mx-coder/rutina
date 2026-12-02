@@ -16,7 +16,9 @@ fuente: [src/lib/progression.ts, src/lib/progression.test.ts]
 | `down` | Dos sesiones seguidas por debajo del mínimo sin haber subido peso | Bajar ~7.5% |
 | `hold` | Lo demás | Mantener; +1 rep empezando por la serie más floja |
 
-**Incrementos reales** (`increment`): lb → 5; kg → 2 por mancuerna, 2.5 lo demás. Se redondea al incremento.
+**Incrementos reales** (`increment`): barra y Smith → un par de los discos más chicos (5 kg / 10 lb); el resto → 2.5 kg / 5 lb. Se redondea al incremento.
+
+**Barra olímpica**: se anotan solo los discos; para los porcentajes (+5%, salto >10%, descarga, bajar) se suma la barra (20 kg / 45 lb) por dentro. El e1RM, la gráfica, el volumen y los récords también la suman. Los registros anteriores al 2026-12-09 se corrigieron una vez (`lib/migrations.ts`: se resta la barra a las sesiones con `ts` anterior a la compilación y se marcan pendientes para subirse a la hoja).
 
 Otros: `workingWeight` (máximo de la sesión), `e1rm` (Epley: w·(1+reps/30)), `weightTrend` (peso actual, cambio desde el inicio y vs. la sesión anterior, últimos 8 puntos).
 

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { DAYS, exerciseById } from '@/data/rutina';
 import { recsFor } from '@/data/recomendaciones';
 import type { Session } from './progression';
-import { pausedSummary, prefillRir, rowReady, rowsComplete, summaryOf, workoutPlan, type Row, type Workout } from './workout';
+import { clock, elapsedMs, pausedSummary, restLeft, stepMs, prefillRir, rowReady, rowsComplete, summaryOf, workoutPlan, type Row, type Workout } from './workout';
 
 const row = (w: string, reps: string, rir: string, done = false): Row => ({ w, reps, rir, done });
 
@@ -46,7 +46,7 @@ describe('plan y resumen', () => {
     );
     const sum = summaryOf(sessions, plan, '2026-12-03', 0, 45 * 60000, { 'remo-pecho-apoyado': 'Máquina ocupada' });
     expect(sum.sets).toBe(2);
-    expect(sum.volume.kg).toBe(85 * 6 + 50 * 10);
+    expect(sum.volume.kg).toBe((85 + 20) * 6 + 50 * 10); // la barra se suma a los discos
     expect(sum.records.map((r) => r.exerciseId)).toEqual(['press-banca']); // la variante 1 del jalón no tiene historial previo
     expect(sum.skipped).toBe(1);
     expect(sum.minutes).toBe(45);
@@ -63,5 +63,22 @@ describe('pausa', () => {
       c: { exerciseId: 'remo-sentado-polea', date: '2026-12-01' },
     };
     expect(pausedSummary(w, DAYS.jalon, sessions).text).toBe(`Jalón pausado: 2 de ${DAYS.jalon.exercises.length}`);
+  });
+});
+
+describe('cronómetros', () => {
+  const base: Workout = { date: 'x', dayId: 'torso', startedAt: 0, index: 0, phase: 'main', skipped: {}, drafts: {}, open: true, pausedMs: 60_000, pausedAt: null, stepStartedAt: 300_000, restUntil: 400_000 };
+  it('el total no cuenta las pausas', () => {
+    expect(elapsedMs(base, 600_000)).toBe(540_000);
+    expect(elapsedMs({ ...base, pausedAt: 500_000 }, 600_000)).toBe(440_000);
+  });
+  it('tiempo del ejercicio y descanso restante', () => {
+    expect(stepMs(base, 360_000)).toBe(60_000);
+    expect(restLeft(base, 390_500)).toBe(10);
+    expect(restLeft(base, 410_000)).toBe(0);
+  });
+  it('formato', () => {
+    expect(clock(65_000)).toBe('1:05');
+    expect(clock(3_725_000)).toBe('1:02:05');
   });
 });

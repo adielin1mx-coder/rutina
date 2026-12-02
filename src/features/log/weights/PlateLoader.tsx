@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { RotateCcw, Undo2 } from 'lucide-react';
 import { fmtWeight, type Unit } from '@/lib/progression';
-import { loadedTotal, plateLoad, plateSpec, plateSpecs } from '@/lib/plates';
+import { plateLoad, platesTotal, plateSpec, plateSpecs } from '@/lib/plates';
 import { cn } from '@/lib/utils';
 
 const W = 320;
@@ -14,29 +14,30 @@ const MAX = 84; // diámetro de un disco grande
 
 const thick = (size: number) => (size >= 1 ? 10 : size >= 0.6 ? 7 : 5);
 
-/** Discos por lado a partir de un total (del más pesado, junto al collarín, al más ligero). */
-function fromTotal(total: number, unit: Unit, bar: number) {
-  const load = plateLoad(total, unit, bar ? 'barbell' : 'smith');
+/** Discos por lado a partir del peso de discos (del más pesado, junto al collarín, al más ligero). */
+function fromTotal(plates: number, unit: Unit) {
+  const load = plateLoad(plates, unit, 'smith');
   return load ? load.perSide.map((p) => p.w) : [];
 }
 
 /**
- * Barra con discos. Cada botón agrega un par (uno por lado) que entra deslizándose a la manga;
- * "Quitar" saca el último par. El total incluye la barra (20 kg / 45 lb) solo con barra olímpica.
+ * Barra con discos. El peso anotado es el total de discos (los dos lados). Cada botón agrega un par
+ * (uno por lado) que entra deslizándose a la manga; "Quitar" saca el último par.
+ * La barra (20 kg / 45 lb) solo se suma para mostrar el total levantado.
  */
 export default function PlateLoader({ weight, unit, bar, onChange }: { weight: number; unit: Unit; bar: number; onChange: (w: number) => void }) {
-  const [side, setSide] = useState<number[]>(() => fromTotal(weight, unit, bar));
+  const [side, setSide] = useState<number[]>(() => fromTotal(weight, unit));
 
   // Si el peso cambia desde afuera (teclado, − / +, otra serie), se reacomodan los discos.
   useEffect(() => {
-    if (Math.abs(loadedTotal(bar, side) - weight) > 1e-6) setSide(fromTotal(weight, unit, bar));
+    if (Math.abs(platesTotal(side) - weight) > 1e-6) setSide(fromTotal(weight, unit));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [weight, unit, bar]);
 
   const used = side.reduce((n, w) => n + thick(plateSpec(w, unit).size) + 1.5, 0);
   const set = (next: number[]) => {
     setSide(next);
-    onChange(loadedTotal(bar, next));
+    onChange(platesTotal(next));
     navigator.vibrate?.(6);
   };
   const add = (w: number) => {
@@ -52,7 +53,7 @@ export default function PlateLoader({ weight, unit, bar, onChange }: { weight: n
     offset += t + 1.5;
     return item;
   });
-  const label = `${fmtWeight(weight)} ${unit}: ${bar ? `barra de ${bar} ${unit}` : 'sin barra'}${side.length ? ` y ${side.map(fmtWeight).join(' + ')} por lado` : ''}`;
+  const label = `${fmtWeight(weight)} ${unit} de discos${side.length ? `: ${side.map(fmtWeight).join(' + ')} por lado` : ''}${bar ? `; con la barra, ${fmtWeight(weight + bar)} ${unit}` : ''}`;
 
   return (
     <div>
@@ -91,10 +92,18 @@ export default function PlateLoader({ weight, unit, bar, onChange }: { weight: n
         <span>
           <span className="font-semibold">Por lado:</span> <span className="tabular">{side.length ? side.map(fmtWeight).join(' + ') : 'sin discos'}</span>
         </span>
-        <span className="text-muted-foreground">{bar ? `Barra de ${bar} ${unit}` : 'Sin contar la barra'}</span>
+        <span className="text-muted-foreground">
+          {bar ? (
+            <>
+              Con barra: <span className="tabular font-semibold text-foreground">{fmtWeight(weight + bar)} {unit}</span>
+            </>
+          ) : (
+            'Sin contar la barra'
+          )}
+        </span>
       </p>
 
-      <div className="mt-3 grid grid-cols-4 gap-1.5 sm:grid-cols-7" role="group" aria-label="Agregar un par de discos">
+      <div className="mt-3 grid grid-cols-4 gap-1.5 sm:grid-cols-8" role="group" aria-label="Agregar un par de discos">
         {plateSpecs(unit).map((p) => (
           <button
             key={p.w}

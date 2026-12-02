@@ -6,6 +6,8 @@ import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
   base: '/rutina/',
+  // Para migraciones: lo registrado antes de esta compilación usa el formato anterior.
+  define: { __BUILD_TS__: JSON.stringify(Date.now()) },
   plugins: [
     react(),
     tailwindcss(),

@@ -1,33 +1,39 @@
 import { describe, expect, it } from 'vitest';
-import { plateLoad } from './plates';
+import { plateLoad, platesTotal } from './plates';
 
-const ws = (total: number, unit: 'kg' | 'lb' = 'kg', equip: 'barbell' | 'smith' = 'barbell') =>
-  plateLoad(total, unit, equip)?.perSide.map((p) => p.w);
+const ws = (plates: number, unit: 'kg' | 'lb' = 'kg', equip: 'barbell' | 'smith' = 'barbell') =>
+  plateLoad(plates, unit, equip)?.perSide.map((p) => p.w);
 
-describe('plateLoad', () => {
-  it('resta la barra de 20 kg y reparte por lado', () => {
-    expect(ws(100)).toEqual([25, 15]);
-    expect(ws(82.5)).toEqual([25, 5, 1.25]);
+describe('plateLoad (el peso anotado son los discos de los dos lados, sin barra)', () => {
+  it('reparte por lado desde el disco más chico', () => {
+    expect(ws(5)).toEqual([2.5]); // 2.5 por lado: el mínimo
+    expect(ws(10)).toEqual([5]);
+    expect(ws(80)).toEqual([25, 15]);
+    expect(ws(65)).toEqual([25, 5, 2.5]);
   });
 
-  it('solo la barra no lleva discos', () => {
-    expect(ws(20)).toEqual([]);
+  it('cero discos es solo la barra', () => {
+    expect(ws(0)).toEqual([]);
+    expect(plateLoad(0, 'kg', 'barbell')?.bar).toBe(20);
   });
 
-  it('en libras resta 45 lb', () => {
-    expect(ws(225, 'lb')).toEqual([45, 45]);
+  it('en libras, de 5 lb en adelante', () => {
+    expect(ws(10, 'lb')).toEqual([5]);
+    expect(ws(180, 'lb')).toEqual([45, 45]);
+    expect(plateLoad(180, 'lb', 'barbell')?.bar).toBe(45);
   });
 
-  it('en la Smith reparte el total', () => {
+  it('la Smith no suma barra', () => {
+    expect(plateLoad(60, 'kg', 'smith')?.bar).toBe(0);
     expect(ws(60, 'kg', 'smith')).toEqual([25, 5]);
   });
 
   it('marca lo que no se puede armar', () => {
-    expect(plateLoad(21, 'kg', 'barbell')?.rest).toBe(0.5);
+    expect(plateLoad(3, 'kg', 'barbell')?.rest).toBe(1.5);
   });
 
-  it('mancuernas y menos que la barra no aplican', () => {
+  it('mancuernas no aplican; el total de discos es el doble de un lado', () => {
     expect(plateLoad(30, 'kg', 'dumbbell')).toBeNull();
-    expect(plateLoad(15, 'kg', 'barbell')).toBeNull();
+    expect(platesTotal([20, 10])).toBe(60);
   });
 });

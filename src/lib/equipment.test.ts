@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { exerciseById } from '@/data/catalog';
 import { dumbbellRack, pickerKind, stackSelection } from './equipment';
-import { loadedTotal } from './plates';
+import { platesTotal } from './plates';
 import { withVariant } from './variants';
 
 describe('pickerKind', () => {
@@ -32,8 +32,8 @@ describe('pesos', () => {
     expect(dumbbellRack('lb').at(-1)).toBe(120);
   });
 
-  it('total con barra', () => {
-    expect(loadedTotal(20, [20, 10])).toBe(80);
-    expect(loadedTotal(45, [45, 25])).toBe(185);
+  it('peso de discos (sin barra)', () => {
+    expect(platesTotal([20, 10])).toBe(60);
+    expect(platesTotal([45, 25])).toBe(140);
   });
 });

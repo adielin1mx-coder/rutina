@@ -66,11 +66,17 @@ export const FST7_REPS: [number, number] = [10, 12];
 
 /* ---------- Doble progresión ---------- */
 
-/** Incremento real del equipo (mancuernas: por mancuerna). */
+/**
+ * Incremento real del equipo. Barra y Smith: un par de los discos más chicos (2.5 kg o 5 lb por lado).
+ * Mancuernas: el paso del rack (por mancuerna).
+ */
 export function increment(equip: Equip, unit: Unit): number {
-  if (unit === 'lb') return 5;
-  return equip === 'dumbbell' ? 2 : 2.5;
+  if (equip === 'barbell' || equip === 'smith') return unit === 'kg' ? 5 : 10;
+  return unit === 'kg' ? 2.5 : 5;
 }
+
+/** Con barra olímpica el peso anotado son solo los discos: para los porcentajes se cuenta la barra. */
+const barWeight = (equip: Equip, unit: Unit) => (equip === 'barbell' ? (unit === 'kg' ? 20 : 45) : 0);
 
 const roundTo = (x: number, step: number) => Math.round(x / step) * step;
 /** Peso sin ceros de más: 80, 82.5, 81.25 (los discos de 1.25 necesitan dos decimales). */
@@ -78,7 +84,11 @@ const fmt = (x: number) => String(Math.round(x * 100) / 100);
 
 export const workingWeight = (s: Session) => Math.max(...s.sets.map((x) => x.w));
 export const e1rm = (w: number, reps: number) => w * (1 + reps / 30); // Epley
-export const bestE1rm = (s: Session) => Math.max(...s.sets.map((x) => e1rm(x.w, x.reps)));
+/** Mejor 1RM estimado de la sesión. `bar` suma la barra olímpica (con barra se anotan solo los discos). */
+export const bestE1rm = (s: Session, bar = 0) => Math.max(...s.sets.map((x) => e1rm(x.w + bar, x.reps)));
+
+/** Barra que hay que sumar al peso anotado para tener lo levantado. */
+export const liftedBar = (equip: Equip, unit: Unit) => barWeight(equip, unit);
 
 export type Verdict = 'first' | 'up' | 'hold' | 'down' | 'deload';
 
@@ -102,7 +112,8 @@ export interface Advice {
 export function advise(ex: Exercise, history: Session[], block?: BlockInfo): Advice {
   if (block?.deload) {
     const last = history[0];
-    const w = last ? roundTo(workingWeight(last) * 0.9, increment(ex.equip, last.unit)) : undefined;
+    const base = last ? barWeight(ex.equip, last.unit) : 0;
+    const w = last ? Math.max(0, roundTo((workingWeight(last) + base) * 0.9 - base, increment(ex.equip, last.unit))) : undefined;
     return {
       verdict: 'deload',
       title: 'Semana de descarga',
@@ -125,14 +136,15 @@ export function advise(ex: Exercise, history: Session[], block?: BlockInfo): Adv
   const unit = last.unit;
   const w = workingWeight(last);
   const inc = increment(ex.equip, unit);
+  const base = barWeight(ex.equip, unit);
   const working = last.sets.filter((s) => s.w === w);
   const rirOk = (s: SetEntry) => s.rir === undefined || ex.rir === null || s.rir >= ex.rir;
   const allTop = working.length >= Math.min(ex.sets, last.sets.length) && working.every((s) => s.reps >= max && rirOk(s));
 
   if (allTop) {
     const pct = ex.kind === 'heavy' || (ex.kind === 'compound' && ex.equip !== 'dumbbell') ? 0.05 : 0.025;
-    const next = w + Math.max(inc, roundTo(w * pct, inc));
-    const jump = (next - w) / w;
+    const next = w + Math.max(inc, roundTo((w + base) * pct, inc));
+    const jump = (next - w) / (w + base);
     if (jump > 0.1) {
       return {
         verdict: 'hold',
@@ -153,7 +165,7 @@ export function advise(ex: Exercise, history: Session[], block?: BlockInfo): Adv
 
   const below = (s: Session) => s.sets.some((x) => x.reps < min);
   if (below(last) && history[1] && below(history[1]) && workingWeight(history[1]) <= w) {
-    const next = Math.max(inc, roundTo(w * 0.925, inc));
+    const next = Math.max(base ? 0 : inc, roundTo((w + base) * 0.925 - base, inc));
     return {
       verdict: 'down',
       title: `Baja a ${fmt(next)} ${unit}`,

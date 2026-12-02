@@ -202,7 +202,7 @@ function ProgressRow({ ex, rec, block, open, onToggle }: { ex: Exercise; rec: bo
             <div className="space-y-3 px-4 pb-4">
               {h[0] && <AdviceBadge advice={adv} className="sm:hidden" />}
               {h[0] && <p className="text-[13.5px] text-foreground/70">{adv.detail}</p>}
-              <HistoryChart history={h} />
+              <HistoryChart history={h} equip={vex.equip} />
             </div>
           </motion.div>
         )}

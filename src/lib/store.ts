@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { exerciseById } from '@/data/catalog';
 import { withVariant } from './variants';
+import { migrateBarbell } from './migrations';
 import type { Session, Unit } from './progression';
 
 /*
@@ -74,6 +75,27 @@ let state: State = {
   serverOutdated: false,
 };
 const hasPending = () => state.pending.length > 0 || state.deleted.length > 0 || state.mealsPending.length > 0;
+
+/*
+ * Migración única: con barra olímpica ahora se anotan solo los discos (antes el total con barra).
+ * Lo corregido queda pendiente para subirse a la hoja.
+ */
+const MIGRATION_BAR = 'rutina.migr.barra.v1';
+try {
+  if (!localStorage.getItem(MIGRATION_BAR)) {
+    const { sessions, changed } = migrateBarbell(state.sessions, __BUILD_TS__, Date.now());
+    if (changed.length) {
+      state = { ...state, sessions, pending: [...new Set([...state.pending, ...changed])] };
+      save(K.sessions, state.sessions);
+      save(K.pending, state.pending);
+      // Un entrenamiento a medias tenía pesos del formato anterior.
+      localStorage.removeItem('rutina.workout.v1');
+    }
+    localStorage.setItem(MIGRATION_BAR, String(changed.length));
+  }
+} catch {
+  /* sin almacenamiento: no hay nada guardado que corregir */
+}
 state.status = state.sync ? (hasPending() ? 'pending' : 'idle') : 'off';
 
 const listeners = new Set<() => void>();

@@ -21,7 +21,7 @@ export function pickerKind(ex: Exercise): PickerKind | null {
   return null;
 }
 
-/** Peso de la barra que se cuenta en el total (solo barra olímpica). */
+/** Barra que se suma al peso anotado (que son solo los discos) para mostrar el total levantado. */
 export const barFor = (ex: Exercise, unit: Unit) => (ex.equip === 'barbell' ? BAR[unit] : 0);
 
 /** Discos que se pueden agregar, del más pesado al más ligero. */
@@ -37,6 +37,17 @@ export const STACK: Record<Unit, { step: number; plates: number; extra: number }
 export function dumbbellRack(unit: Unit): number[] {
   const [step, max] = unit === 'kg' ? [2.5, 50] : [5, 120];
   return Array.from({ length: Math.round(max / step) }, (_, i) => Math.round((i + 1) * step * 10) / 10);
+}
+
+/**
+ * Color de una mancuerna según su peso, con la misma escala que los discos:
+ * metal, verde, amarillo, azul, rojo y morado para las más pesadas.
+ */
+const DB_COLORS = ['#a7a9ad', '#2fa35a', '#f2c230', '#2f6fd6', '#e5322d', '#9b5de5'];
+const DB_LIMITS: Record<Unit, number[]> = { kg: [5, 10, 17.5, 25, 35], lb: [10, 25, 40, 55, 75] };
+export function dumbbellColor(w: number, unit: Unit) {
+  const i = DB_LIMITS[unit].findIndex((limit) => w <= limit + 1e-9);
+  return DB_COLORS[i < 0 ? DB_COLORS.length - 1 : i];
 }
 
 /** Lo que muestra una pila para un peso: placas con seguro y si lleva la pesa extra. */

@@ -15,10 +15,10 @@ describe('advise', () => {
     expect(advise(banca, []).verdict).toBe('first');
   });
 
-  it('todas al tope → sube 5% redondeado a 2.5 kg', () => {
+  it('todas al tope → sube 5% (contando la barra) redondeado a un par de discos de 2.5', () => {
     const a = advise(banca, [s('2026-10-19', 'press-banca', [[80, 7], [80, 7], [80, 7], [80, 7]])]);
     expect(a.verdict).toBe('up');
-    expect(a.next).toBe(85); // 80 * 1.05 = 84 → redondeo a 2.5 = 85
+    expect(a.next).toBe(85); // 80 de discos + 20 de barra = 100 → +5 → 85 de discos
   });
 
   it('tope pero con RIR menor al objetivo → mantener', () => {
@@ -38,7 +38,7 @@ describe('advise', () => {
       s('2026-10-19', 'press-banca', [[85, 5], [85, 4], [85, 4], [85, 3]]),
     ]);
     expect(a.verdict).toBe('down');
-    expect(a.next).toBe(77.5);
+    expect(a.next).toBe(75); // (85 + 20) × 0.925 − 20 = 77.1 → par de discos más cercano: 75
   });
 
   it('salto mínimo >10% en mancuernas ligeras → alargar el rango', () => {
@@ -47,7 +47,7 @@ describe('advise', () => {
     expect(a.title).toMatch(/alarga/i);
   });
 
-  it('libras usan incrementos de 5 lb', () => {
+  it('libras: discos de 5 lb por lado (pasos de 10)', () => {
     const a = advise(banca, [s('2026-10-19', 'press-banca', [[185, 7], [185, 7], [185, 7], [185, 7]], 'lb')]);
     expect(a.next).toBe(195);
   });

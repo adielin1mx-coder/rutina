@@ -8,7 +8,7 @@ import { emptyRow, rowsFromSets, SetRows, setsFromRows, type Row } from './set-e
 import type { Exercise } from '@/data/rutina';
 import { fst7Allowed, type Block } from '@/hooks/useBlock';
 import { isoDate, shortDate } from '@/lib/date';
-import { advise, bestE1rm, FST7_REPS, FST7_SETS, fmtWeight, increment, weightTrend, type Unit } from '@/lib/progression';
+import { advise, bestE1rm, FST7_REPS, FST7_SETS, fmtWeight, increment, liftedBar, weightTrend, type Unit } from '@/lib/progression';
 import { deleteSession, historyOf, saveSession, setFst7, setUnit, useStore, variantOf } from '@/lib/store';
 import { scheduledVariant, variantCount, withVariant } from '@/lib/variants';
 import { cn } from '@/lib/utils';
@@ -179,7 +179,7 @@ function LoggerBody({ ex, block, today, onClose }: { ex: Exercise; block: Block;
                     </span>
                     {n > 1 && <span className="block truncate text-[12px] text-muted-foreground">{withVariant(ex, variantOf(s)).name}</span>}
                   </span>
-                  <span className="tabular hidden text-muted-foreground sm:inline">e1RM {fmtWeight(Math.round(bestE1rm(s)))}</span>
+                  <span className="tabular hidden text-muted-foreground sm:inline">e1RM {fmtWeight(Math.round(bestE1rm(s, liftedBar(withVariant(ex, variantOf(s)).equip, s.unit))))}</span>
                   <button
                     aria-label="Borrar sesión"
                     onClick={() => {

@@ -4,7 +4,7 @@ import { Pause, Play, RotateCcw, Trophy } from 'lucide-react';
 import { DAYS, type Day } from '@/data/rutina';
 import { isoDate } from '@/lib/date';
 import { useStore } from '@/lib/store';
-import { currentWorkout, patchWorkout, pausedSummary, startWorkout, useWorkout } from '@/lib/workout';
+import { currentWorkout, patchWorkout, pausedSummary, resumeWorkout, startWorkout, useWorkout } from '@/lib/workout';
 
 /** Abre el entrenamiento en el primer ejercicio que falte hoy. */
 export function beginWorkout(day: Day, today: Date, sessions: Record<string, { exerciseId: string; date: string }>) {
@@ -32,7 +32,7 @@ export function StartWorkout({ day, today, label }: { day: Day; today: Date; lab
   const Icon = !mine ? Play : mine.phase === 'summary' ? Trophy : RotateCcw;
 
   const press = () => {
-    if (mine) patchWorkout({ open: true });
+    if (mine) (mine.phase === 'summary' ? patchWorkout({ open: true }) : resumeWorkout());
     else if (other) setConfirm(true);
     else beginWorkout(day, today, sessions);
   };
@@ -48,7 +48,7 @@ export function StartWorkout({ day, today, label }: { day: Day; today: Date; lab
       {otherInfo ? (
         <p className="mt-2 flex items-center justify-center gap-1.5 text-center text-[13px] text-muted-foreground">
           <Pause className="size-3.5" /> {otherInfo.text}.
-          <button onClick={() => patchWorkout({ open: true })} className="font-semibold text-foreground underline underline-offset-2">
+          <button onClick={resumeWorkout} className="font-semibold text-foreground underline underline-offset-2">
             Continuar
           </button>
         </p>
@@ -86,7 +86,7 @@ export function StartWorkout({ day, today, label }: { day: Day; today: Date; lab
               <button
                 onClick={() => {
                   setConfirm(false);
-                  patchWorkout({ open: true });
+                  resumeWorkout();
                 }}
                 className="h-12 w-full rounded-xl border bg-surface text-[15px] font-semibold"
               >

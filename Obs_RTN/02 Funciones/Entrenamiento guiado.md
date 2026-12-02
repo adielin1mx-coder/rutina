@@ -10,7 +10,9 @@ Registrar ya no se hace desde las tarjetas: [[Hoy]] es **vista previa** y el bot
 ## Flujo
 1. **Iniciar** (o **Continuar** / **Ver resumen** si ya hay uno de hoy). Empieza en el primer ejercicio que falte hoy.
 2. Un ejercicio a la vez, en orden. Arriba, la tira de avance: hechos, saltados, el actual y los que faltan, y cuál sigue.
-3. Cada serie lleva peso, reps y **RIR obligatorio**; el botón ✓ solo se activa completa. En ejercicios al fallo la última serie trae RIR 0 (editable). Al marcar una serie arranca solo el descanso.
+3. Cada serie lleva peso, reps y **RIR obligatorio**; el botón ✓ solo se activa completa. En ejercicios al fallo la última serie trae RIR 0 (editable).
+   - Al marcar una serie arranca solo el **descanso grande** abajo (FST-7 30 s, aislamiento 90 s, compuesto 120 s), con +15 s y saltar; vibra y pita al terminar. El fin se guarda como hora: sigue bien con la pantalla apagada.
+   - Arriba, **cronómetro del entrenamiento** y **tiempo en el ejercicio**; las pausas no cuentan.
 4. **Siguiente ejercicio** se activa cuando todas las series objetivo están ✓; guarda la sesión con su variante.
 5. **No puedo hacerlo**: primero ofrece cambiar de variante; si no, saltar con motivo (Máquina ocupada, Molestia o dolor, Sin tiempo, Otro). Los saltos se guardan en `rutina.skips.v1` (solo en el dispositivo).
 6. Al terminar la rutina: [[Recomendaciones opcionales]] para hacer o "Terminar".

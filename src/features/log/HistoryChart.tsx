@@ -1,10 +1,11 @@
 import { CartesianGrid, Line, LineChart, XAxis, YAxis } from 'recharts';
 import { ChartContainer, ChartLegend, ChartLegendContent, ChartTooltip, ChartTooltipContent, type ChartConfig } from '@/components/ui/chart';
 import { shortDate } from '@/lib/date';
-import { bestE1rm, workingWeight, type Session } from '@/lib/progression';
+import type { Equip } from '@/data/rutina';
+import { bestE1rm, liftedBar, workingWeight, type Session } from '@/lib/progression';
 
 const config = {
-  w: { label: 'Peso de trabajo', color: 'var(--neon)' },
+  w: { label: 'Peso levantado', color: 'var(--neon)' },
   e: { label: 'e1RM (Epley)', color: 'var(--chart-3)' },
 } satisfies ChartConfig;
 
@@ -21,13 +22,15 @@ function lastLabel(count: number, unit: string | undefined, fill: string) {
 }
 
 /** Peso de trabajo y 1RM estimado por sesión (misma variante, solo la unidad más reciente). Un solo eje: ambos en la misma unidad. */
-export function HistoryChart({ history }: { history: Session[] }) {
+export function HistoryChart({ history, equip }: { history: Session[]; equip: Equip }) {
   const unit = history[0]?.unit;
+  // Con barra se anotan solo los discos: la gráfica muestra lo levantado (discos + barra).
+  const bar = unit ? liftedBar(equip, unit) : 0;
   const data = history
     .filter((s) => s.unit === unit)
     .slice(0, 16)
     .reverse()
-    .map((s) => ({ d: shortDate(s.date), w: workingWeight(s), e: Math.round(bestE1rm(s) * 10) / 10 }));
+    .map((s) => ({ d: shortDate(s.date), w: workingWeight(s) + bar, e: Math.round(bestE1rm(s, bar) * 10) / 10 }));
 
   if (data.length < 2)
     return <p className="rounded-xl border border-dashed p-4 text-center text-[13.5px] text-muted-foreground">Con 2 sesiones registradas aparece tu gráfica.</p>;
