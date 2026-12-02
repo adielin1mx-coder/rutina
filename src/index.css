@@ -5,7 +5,7 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* Dark athletic premium: casi negro, grafito y un solo acento rojo neón. */
+/* Oscuro de gimnasio: grafito, rojo de marca para acciones; fuerza en naranja para no confundirse con los errores. */
 @theme inline {
   --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
   --font-heading: 'Big Shoulders Display', 'Arial Narrow', sans-serif;
@@ -64,11 +64,11 @@
   --neon-soft: rgb(255 45 45 / 0.14);
   /* Tipo de día (personalizable en Ajustes) */
   --hyp: #a855f7;
-  --str: #ff2d2d;
+  --str: #f2640f;
   --hyp-ink: #ffffff;
   --str-ink: #ffffff;
-  --rec: #22d3ee;
-  --rec-ink: #0a0a0b;
+  --rec: #0aa8c2;
+  --rec-ink: #ffffff;
   --ok: #3ddc84;
   --warn: #ffb020;
   --primary: #ff2d2d;

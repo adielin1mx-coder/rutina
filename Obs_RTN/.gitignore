@@ -1,0 +1,4 @@
+# Estado local de Obsidian (no versionar)
+.obsidian/workspace*.json
+.obsidian/cache
+.trash/

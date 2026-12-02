@@ -10,7 +10,7 @@ export interface HeatCell {
   value: number | null;
   /** Variables `--c`/`--c-ink` con el color del día. */
   vars?: React.CSSProperties;
-  /** Texto corto al tocar el día, p. ej. "Empuje · 4/6 ejercicios". */
+  /** Texto corto al tocar el día, p. ej. "Empuje, 4 de 6 ejercicios". */
   hint: string;
   /** Borde punteado (descanso). */
   rest?: boolean;
@@ -29,7 +29,9 @@ function readMode(key: string): Mode {
 
 /** Fondo según el valor: más color y más brillo cuanto más completo. */
 function fill(v: number | null): React.CSSProperties {
-  if (v === null || v === 0) return {};
+  if (v === null) return {};
+  // 0% (tocaba y no se hizo) lleva textura diagonal: se distingue de "no aplica" sin depender del color.
+  if (v === 0) return { backgroundImage: 'repeating-linear-gradient(135deg, rgb(255 255 255 / 0.09) 0 2px, transparent 2px 6px)' };
   return {
     background: `color-mix(in oklab, var(--c) ${Math.round(18 + 82 * v)}%, var(--surface-2))`,
     color: v >= 0.6 ? 'var(--c-ink)' : undefined,
@@ -98,7 +100,7 @@ export function Heatmap({
   return (
     <section className="grain rounded-2xl border bg-surface p-4 sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-display text-2xl font-black uppercase">{title}</h2>
+        <h2 className="font-display text-2xl font-black">{title}</h2>
         <div className="inline-flex rounded-full border bg-surface-2 p-1">
           {(['semana', 'mes'] as Mode[]).map((m) => (
             <button
@@ -174,7 +176,7 @@ export function Heatmap({
         <p className="min-w-0 text-muted-foreground">
           {selCell ? (
             <>
-              <b className="text-foreground first-letter:uppercase">{parseIso(sel!).toLocaleDateString('es-MX', { weekday: 'short', day: 'numeric', month: 'short' })}</b> · {selCell.hint}
+              <b className="text-foreground first-letter:uppercase">{parseIso(sel!).toLocaleDateString('es-MX', { weekday: 'short', day: 'numeric', month: 'short' })}</b>: {selCell.hint}
             </>
           ) : (
             'Toca un día para ver el detalle'
@@ -188,6 +190,22 @@ export function Heatmap({
           Más
         </span>
       </div>
+
+      <details className="mt-2 text-[13px]">
+        <summary className="cursor-pointer text-muted-foreground select-none">Ver como lista</summary>
+        <ul className="mt-2 divide-y divide-border rounded-xl border">
+          {dates.map((d) => {
+            const c = cell(d);
+            return (
+              <li key={d} className="flex justify-between gap-3 px-3 py-1.5">
+                <span className="first-letter:uppercase">{parseIso(d).toLocaleDateString('es-MX', { weekday: 'short', day: 'numeric', month: 'short' })}</span>
+                <span className="min-w-0 truncate text-muted-foreground">{c.hint}</span>
+                <span className="tabular w-10 shrink-0 text-right font-semibold">{c.value === null ? '–' : `${Math.round(c.value * 100)}%`}</span>
+              </li>
+            );
+          })}
+        </ul>
+      </details>
     </section>
   );
 }

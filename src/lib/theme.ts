@@ -24,15 +24,21 @@ export interface Prefs {
 }
 
 export const DEFAULT_MEALS = ['Desayuno', 'Comida', 'Pre-entreno', 'Post-entreno', 'Cena', 'Colación'];
-export const DEFAULT_PREFS: Prefs = { hyp: '#a855f7', str: '#ff2d2d', rec: '#22d3ee', name: 'Ian', showRecs: true, meals: DEFAULT_MEALS };
-export const PRESETS = ['#ff2d2d', '#ff7a1a', '#ffc21a', '#3ddc84', '#22d3ee', '#3b82f6', '#a855f7', '#f472b6'];
+/** Paleta validada con dataviz (validate_palette.js, oscuro sobre #121214). */
+export const DEFAULT_PREFS: Prefs = { hyp: '#a855f7', str: '#f2640f', rec: '#0aa8c2', name: 'Ian', showRecs: true, meals: DEFAULT_MEALS };
+export const PRESETS = ['#ff2d2d', '#f2640f', '#ffc21a', '#3ddc84', '#0aa8c2', '#3b82f6', '#a855f7', '#f472b6'];
 
 const KEY = 'rutina.prefs';
 const HEX = /^#[0-9a-f]{6}$/i;
 
 function read(): Prefs {
   try {
-    const raw = JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<Prefs>;
+    const raw = JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<Prefs> & { v?: number };
+    // v2 (2026-12-02): los colores por defecto anteriores pasan a la paleta nueva; los elegidos a mano se respetan.
+    if (!raw.v) {
+      if (raw.str === '#ff2d2d') raw.str = DEFAULT_PREFS.str;
+      if (raw.rec === '#22d3ee') raw.rec = DEFAULT_PREFS.rec;
+    }
     return {
       hyp: raw.hyp && HEX.test(raw.hyp) ? raw.hyp : DEFAULT_PREFS.hyp,
       str: raw.str && HEX.test(raw.str) ? raw.str : DEFAULT_PREFS.str,
@@ -77,7 +83,7 @@ export const typeVars = (t: Tone | null) =>
 export function setPrefs(patch: Partial<Prefs>) {
   prefs = { ...prefs, ...patch };
   try {
-    localStorage.setItem(KEY, JSON.stringify(prefs));
+    localStorage.setItem(KEY, JSON.stringify({ ...prefs, v: 2 }));
   } catch {
     /* sin almacenamiento: vale para esta sesión */
   }

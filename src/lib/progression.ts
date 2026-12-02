@@ -17,6 +17,8 @@ export interface Session {
   fst7: boolean;
   sets: SetEntry[];
   ts: number;
+  /** Variante usada (0 o ausente = ejercicio principal). Ver lib/variants.ts. */
+  variant?: number;
 }
 
 /* ---------- Bloques: arranque, descarga y FST-7 ---------- */

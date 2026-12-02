@@ -4,12 +4,9 @@ import { Toaster } from '@/components/ui/sonner';
 import { exerciseById } from '@/data/catalog';
 import type { Exercise } from '@/data/rutina';
 import { WeekView } from '@/features/day/WeekView';
-import { GuideView } from '@/features/guide/GuideView';
 import { LoggerContext } from '@/features/log/logger-context';
 import { SetLogger } from '@/features/log/SetLogger';
-import { SettingsView } from '@/features/settings/SettingsView';
 import { TodayView } from '@/features/today/TodayView';
-import { MealsView } from '@/features/meals/MealsView';
 import { dayFor } from '@/data/schedule';
 import { isoDate } from '@/lib/date';
 import { startSync, useStore } from '@/lib/store';
@@ -20,8 +17,12 @@ import { BottomDock } from '@/layout/BottomDock';
 import { TopBar } from '@/layout/TopBar';
 import { VIEWS, type ViewId } from '@/layout/views';
 
-// Recharts pesa: la vista de progreso se descarga solo al abrirla.
+// Las vistas que no son "Hoy" ni "Semana" se descargan al abrirlas (Progreso trae Recharts).
 const ProgressView = lazy(() => import('@/features/log/ProgressView').then((m) => ({ default: m.ProgressView })));
+const MealsView = lazy(() => import('@/features/meals/MealsView').then((m) => ({ default: m.MealsView })));
+const GuideView = lazy(() => import('@/features/guide/GuideView').then((m) => ({ default: m.GuideView })));
+const SettingsView = lazy(() => import('@/features/settings/SettingsView').then((m) => ({ default: m.SettingsView })));
+const fallback = <div className="h-64 animate-pulse rounded-3xl bg-surface" />;
 
 // Se decide una sola vez al cargar (fuera de React para que StrictMode no lo consuma dos veces).
 const WELCOME = shouldWelcome();
@@ -98,18 +99,16 @@ export default function App() {
           >
             {view === 'hoy' && <TodayView today={today} block={block} onOpenDay={openDay} onMeals={() => setView('comidas')} />}
             {view === 'semana' && <WeekView now={today} selected={selectedDay} onSelect={setSelectedDay} block={block} />}
-            {view === 'progreso' && (
-              <Suspense fallback={<div className="h-64 animate-pulse rounded-3xl bg-surface" />}>
-                <ProgressView block={block} today={today} />
-              </Suspense>
-            )}
-            {view === 'comidas' && <MealsView today={today} />}
-            {view === 'guia' && <GuideView />}
-            {view === 'ajustes' && <SettingsView />}
+            <Suspense fallback={fallback}>
+              {view === 'progreso' && <ProgressView block={block} today={today} />}
+              {view === 'comidas' && <MealsView today={today} />}
+              {view === 'guia' && <GuideView />}
+              {view === 'ajustes' && <SettingsView />}
+            </Suspense>
           </motion.div>
         </AnimatePresence>
       </main>
-      <BottomDock view={view} onChange={setView} today={today} progress={progress} />
+      <BottomDock view={view} onChange={setView} today={today} progress={progress} block={block} />
       <SetLogger ex={logging} block={block} today={today} onClose={() => setLogging(null)} />
       <Toaster />
       {welcome && <WelcomeSplash today={today} onDone={endWelcome} />}

@@ -9,6 +9,7 @@ import { useHideOnScroll } from '@/hooks/useScrollDirection';
 import { useReadyCount } from '@/hooks/useReadyCount';
 import { typeOf, typeVars } from '@/lib/theme';
 import { cn } from '@/lib/utils';
+import type { Block } from '@/hooks/useBlock';
 import { DOCK_LEFT, DOCK_RIGHT, VIEWS, type ViewId } from './views';
 
 const haptic = () => navigator.vibrate?.(8);
@@ -18,9 +19,9 @@ const haptic = () => navigator.vibrate?.(8);
  * con el avance de la sesión. Las demás pestañas comparten un indicador líquido.
  * Se esconde al bajar y vuelve al subir.
  */
-export function BottomDock({ view, onChange, today, progress }: { view: ViewId; onChange: (v: ViewId) => void; today: Date; progress: number }) {
+export function BottomDock({ view, onChange, today, progress, block }: { view: ViewId; onChange: (v: ViewId) => void; today: Date; progress: number; block: Block }) {
   const hidden = useHideOnScroll();
-  const ready = useReadyCount();
+  const ready = useReadyCount(block);
   const wd = today.getDay();
   const day = dayFor(wd);
   const go = (v: ViewId) => {
@@ -119,7 +120,7 @@ function TodayButton({ active, onClick, letter, rest, progress }: { active: bool
         type="button"
         onClick={onClick}
         aria-current={active ? 'page' : undefined}
-        aria-label={`Hoy${rest ? ' · descanso' : ` · ${Math.round(progress * 100)}% registrado`}`}
+        aria-label={`Hoy${rest ? ', descanso' : `, ${Math.round(progress * 100)}% registrado`}`}
         className="relative -mt-9 rounded-full transition-transform active:scale-95"
       >
         <span className={cn('absolute inset-1 rounded-full blur-xl transition-opacity', rest ? 'bg-foreground/10' : 'bg-(--c)/50', active ? 'opacity-100' : 'opacity-50')} />
@@ -136,7 +137,7 @@ function TodayButton({ active, onClick, letter, rest, progress }: { active: bool
               ) : (
                 <span className={cn('font-display text-[26px] font-black', rest && 'text-muted-foreground')}>{letter}</span>
               )}
-              <span className={cn('mt-0.5 text-[9.5px] font-bold tracking-wider uppercase', rest && 'text-muted-foreground')}>Hoy</span>
+              <span className={cn('mt-0.5 text-[10.5px] font-bold', rest && 'text-muted-foreground')}>Hoy</span>
             </span>
           </span>
         </ProgressRing>

@@ -66,7 +66,7 @@ export function SettingsView() {
       <Appearance />
 
       <section className="grain space-y-4 rounded-2xl border bg-surface p-5">
-        <h2 className="font-display text-3xl font-black uppercase">Google Sheet</h2>
+        <h2 className="font-display text-3xl font-black">Google Sheet</h2>
         {sync && outdated && (
           <div className="flex gap-3 rounded-xl border border-warn/40 bg-warn/10 p-3 text-[14px]">
             <AlertTriangle className="mt-0.5 size-5 shrink-0 text-warn" />
@@ -81,7 +81,7 @@ export function SettingsView() {
           <li>Crea una Google Sheet en tu Drive.</li>
           <li>Extensiones › Apps Script › pega el contenido de <code className="text-neon">apps-script/Code.gs</code> del repositorio.</li>
           <li>Configuración del proyecto (engrane) › hasta abajo, “Propiedades de las secuencias de comandos” › Agregar propiedad: nombre <code className="text-neon">TOKEN</code>, valor una frase secreta › Guardar.</li>
-          <li>Implementar › Nueva implementación › Aplicación web · Ejecutar como: Yo · Acceso: Cualquier persona.</li>
+          <li>Implementar › Nueva implementación › Aplicación web, con «Ejecutar como: Yo» y «Acceso: Cualquier persona».</li>
           <li>Copia la URL que termina en <code>/exec</code> y pégala aquí junto con tu TOKEN.</li>
           <li>Cada vez que cambie Code.gs: pégalo de nuevo y en Implementar › Gestionar implementaciones › Editar elige “Nueva versión”.</li>
         </ol>
@@ -95,7 +95,7 @@ export function SettingsView() {
         </a>
 
         <label className="block">
-          <span className="text-[12.5px] font-semibold tracking-wide text-muted-foreground uppercase">URL del Web App</span>
+          <span className="text-[12.5px] font-semibold text-muted-foreground">URL del Web App</span>
           <input
             value={url}
             onChange={(e) => setUrl(e.target.value)}
@@ -104,7 +104,7 @@ export function SettingsView() {
           />
         </label>
         <label className="block">
-          <span className="text-[12.5px] font-semibold tracking-wide text-muted-foreground uppercase">Token</span>
+          <span className="text-[12.5px] font-semibold text-muted-foreground">Token</span>
           <input
             type="password"
             value={token}
@@ -139,14 +139,14 @@ export function SettingsView() {
         {sync && (
           <p className="text-[13px] text-muted-foreground">
             Estado: <b className="text-foreground">{status}</b>
-            {lastSync && ` · última sincronización ${new Date(lastSync).toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' })}`}
+            {lastSync && `. Última sincronización: ${new Date(lastSync).toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' })}`}
             {error && <span className="block text-destructive">{error}</span>}
           </p>
         )}
       </section>
 
       <section className="grain space-y-3 rounded-2xl border bg-surface p-5">
-        <h2 className="font-display text-3xl font-black uppercase">Respaldo</h2>
+        <h2 className="font-display text-3xl font-black">Respaldo</h2>
         <p className="text-[14px] text-muted-foreground">{Object.keys(sessions).length} sesiones guardadas en este dispositivo.</p>
         <div className="flex flex-wrap gap-2">
           <button onClick={exportJson} className="inline-flex h-11 items-center gap-2 rounded-xl border bg-surface-2 px-4 font-semibold">
@@ -164,8 +164,8 @@ export function SettingsView() {
 
 const TONES: Tone[] = ['hyp', 'str', 'rec'];
 const TONE_LABEL: Record<Tone, string> = {
-  hyp: 'Días de hipertrofia · L, M, X',
-  str: 'Días de fuerza · J, V',
+  hyp: 'Días de hipertrofia (L, M, X)',
+  str: 'Días de fuerza (J, V)',
   rec: 'Recomendaciones opcionales',
 };
 
@@ -176,10 +176,10 @@ function Appearance() {
 
   return (
     <section className="grain space-y-5 rounded-2xl border bg-surface p-5">
-      <h2 className="font-display text-3xl font-black uppercase">Apariencia</h2>
+      <h2 className="font-display text-3xl font-black">Apariencia</h2>
 
       <label className="block">
-        <span className="text-[12.5px] font-semibold tracking-wide text-muted-foreground uppercase">Tu nombre</span>
+        <span className="text-[12.5px] font-semibold text-muted-foreground">Tu nombre</span>
         <input
           value={name}
           maxLength={24}
@@ -192,7 +192,7 @@ function Appearance() {
 
       {TONES.map((t) => (
         <div key={t}>
-          <p className="text-[12.5px] font-semibold tracking-wide text-muted-foreground uppercase">{TONE_LABEL[t]}</p>
+          <p className="text-[12.5px] font-semibold text-muted-foreground">{TONE_LABEL[t]}</p>
           <div className="mt-2 flex flex-wrap items-center gap-2">
             {PRESETS.map((c) => (
               <button
@@ -224,7 +224,7 @@ function Appearance() {
         {TONES.map((t) => (
           <div key={t} style={typeVars(t)} className="relative flex flex-col items-start gap-1 overflow-hidden rounded-xl border border-(--c)/40 bg-surface-2 p-3">
             <span className="font-display text-3xl leading-none font-black text-(--c)">{t === 'hyp' ? 'L' : t === 'str' ? 'J' : '+1'}</span>
-            <span className="rounded-md bg-(--c) px-1.5 py-0.5 text-[10px] font-black tracking-wider text-(--c-ink) uppercase">
+            <span className="rounded-md bg-(--c) px-1.5 py-0.5 text-[10px] font-boldr text-(--c-ink)">
               {t === 'rec' ? 'Recomendado' : TYPE_LABEL[t].long}
             </span>
             <span className="absolute inset-x-0 bottom-0 h-[3px] bg-(--c)" />

@@ -46,12 +46,12 @@ export function WeekView({ now, selected, onSelect, block }: { now: Date; select
             <span className="font-display text-[clamp(64px,15vw,104px)] leading-[0.78] font-black text-(--c)">{w.short}</span>
             <div className="min-w-0">
               {day && (
-                <span className="mb-1 inline-block rounded-md bg-(--c) px-2 py-0.5 text-[11px] font-black tracking-wider text-(--c-ink) uppercase">
+                <span className="mb-1 inline-block rounded-md bg-(--c) px-2 py-0.5 text-[11px] font-boldr text-(--c-ink)">
                   {TYPE_LABEL[typeOf(day)].long}
                 </span>
               )}
               <h2 className="font-display text-[clamp(34px,7vw,52px)] leading-none font-black uppercase">
-                {w.name} · {day ? day.title : 'Descanso'}
+                {w.name} <span className="text-foreground/60">{day ? day.title : 'Descanso'}</span>
               </h2>
               {day && (
                 <p className="mt-1 text-[14.5px] text-muted-foreground">
@@ -74,7 +74,7 @@ export function WeekView({ now, selected, onSelect, block }: { now: Date; select
               ))}
               {recs.length > 0 && (
                 <>
-                  <h3 className="font-display pt-4 text-3xl font-black text-rec uppercase">
+                  <h3 className="font-display pt-4 text-3xl font-black text-rec">
                     Recomendadas <span className="text-[15px] font-semibold tracking-normal text-muted-foreground normal-case">· opcional</span>
                   </h3>
                   {recs.map((r, i) => (
@@ -86,7 +86,7 @@ export function WeekView({ now, selected, onSelect, block }: { now: Date; select
           ) : (
             <div className="flex items-center gap-3 rounded-2xl border border-dashed p-5 text-muted-foreground">
               <Moon className="size-5" />
-              Día de descanso. Próxima sesión: {WEEK[nextSession(selected).weekday].name} · {nextSession(selected).day.title}.
+              Día de descanso. Próxima sesión: {nextSession(selected).day.title}, el {WEEK[nextSession(selected).weekday].name.toLowerCase()}.
             </div>
           )}
         </motion.section>

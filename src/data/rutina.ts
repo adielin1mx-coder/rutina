@@ -1,7 +1,10 @@
 /*
- * Transcripción literal de la rutina original (Upper/Lower + PPL).
- * NO modificar ejercicios, series, rangos, agarres, técnicas ni variaciones:
- * lo único que cambió respecto al HTML original es el día de la semana asignado.
+ * Rutina base (Upper/Lower + PPL), transcrita del HTML original.
+ * Cambios respecto al original, todos pedidos por el usuario:
+ *  - el día de la semana asignado;
+ *  - 2026-12-02: cruces en polea de abajo hacia arriba (Torso) y pec deck (Jalón);
+ *  - las variaciones ahora rotan solas (ver lib/variants.ts).
+ * No cambiar ejercicios, series, rangos ni agarres sin que el usuario lo pida.
  */
 
 /** Tipo de carga: define el % de subida y el incremento del equipo. */
@@ -122,6 +125,16 @@ export const DAYS: Record<DayId, Day> = {
           ['Con barra recta en polea', 'prono'],
           ['Unilateral con manija D', 'neutro'],
           ['Extensión cruzada (katana)', 'neutro'],
+        ],
+      }),
+      ex({
+        id: 'cruces-polea-bajo-alto', name: 'Cruces en polea de abajo hacia arriba', sets: 3, reps: [12, 15],
+        grip: 'Supino', effort: 'Fallo + parciales en la última', rir: null, priority: 'Pecho superior',
+        note: 'Poleas abajo; sube en arco hasta la altura de la barbilla con los codos un poco flexionados.',
+        kind: 'isolation', equip: 'cable',
+        variations: [
+          ['Cruce de abajo hacia arriba a una mano en polea', 'supino'],
+          ['Aperturas inclinadas con mancuernas', 'supino al final del recorrido'],
         ],
       }),
       ex({
@@ -366,6 +379,16 @@ export const DAYS: Record<DayId, Day> = {
         ],
       }),
       ex({
+        id: 'pec-deck', name: 'Pec deck', sets: 3, reps: [12, 15],
+        grip: 'Neutro', effort: 'Fallo + drop set en la última', rir: null, priority: 'Pecho',
+        note: 'Misma máquina que los pájaros: cambia el asiento y las manijas. Sin press ese día, el pecho llega fresco.',
+        kind: 'isolation', equip: 'machine',
+        variations: [
+          ['Aperturas en polea media', 'neutro'],
+          ['Aperturas con mancuernas en banco plano', 'neutro'],
+        ],
+      }),
+      ex({
         id: 'curl-inclinado', name: 'Curl inclinado con mancuernas', sets: 3, reps: [10, 12],
         grip: 'Supino', effort: 'Fallo + parciales en la última', rir: null,
         kind: 'isolation', equip: 'dumbbell',
@@ -489,10 +512,10 @@ export const DAYS: Record<DayId, Day> = {
   },
 };
 
-/** Series directas por semana (sin cambios). `indirect`: recibe mucho trabajo indirecto. */
+/** Series directas por semana (Pecho +6 por los cruces y el pec deck, 2026-12-02). `indirect`: recibe mucho trabajo indirecto. */
 export const VOLUME: { muscle: string; sets: number; indirect: boolean }[] = [
+  { muscle: 'Pecho', sets: 20, indirect: false },
   { muscle: 'Espalda (dorsal y media)', sets: 20, indirect: false },
-  { muscle: 'Pecho', sets: 14, indirect: false },
   { muscle: 'Cuádriceps', sets: 14, indirect: false },
   { muscle: 'Isquios y glúteo', sets: 13, indirect: false },
   { muscle: 'Bíceps', sets: 12, indirect: true },
@@ -530,13 +553,14 @@ export const RULES = [
   { name: 'Sin fallo en pesados', text: 'Nunca llevas al fallo la sentadilla, el peso muerto rumano, el press banca con barra, el press militar de pie ni las hiperextensiones con peso.' },
   { name: 'Espalda baja', text: 'Si notas rigidez lumbar en la sentadilla o el rumano de la semana siguiente, baja las hiperextensiones a 2 series o a RIR 2.' },
   { name: 'Si algo falla', text: 'Si una articulación molesta o el rendimiento cae 2 semanas seguidas, quita primero las técnicas y luego una serie por ejercicio.' },
-  { name: 'Variaciones', text: 'Cambia un ejercicio solo por una de sus variaciones y mantenla al menos un bloque de 5–6 semanas para poder medir tu progreso.' },
+  { name: 'Variaciones', text: 'Los pesados (press banca, sentadilla, rumano…) mantienen su variante todo el bloque y cambian al empezar el siguiente. Los demás ejercicios rotan de variante cada semana, siempre en el mismo orden. Cada variante progresa contra la última vez que la hiciste.' },
 ];
 
 /** Prioridades con los días renombrados al nuevo calendario. */
 export const PRIORITIES = [
   { name: 'Hombro frontal', items: ['Press militar en 2º lugar del jueves (Torso), 4 × 6–8.', 'Elevación frontal en polea el lunes (Empuje).'] },
   { name: 'Hombro posterior', items: ['Pec deck invertido el jueves (Torso).', 'Pájaros o face pull a 4 series el martes (Jalón).'] },
+  { name: 'Pecho superior', items: ['Cruces en polea de abajo hacia arriba al final del tren superior del jueves (Torso).', 'Pec deck el martes (Jalón), justo después de los pájaros: misma máquina y el pecho llega fresco.'] },
   { name: 'Espalda media', items: ['Remo con pecho apoyado con agarre abierto y pausa.', 'Remo en máquina abierto el miércoles (Pierna hipertrofia).', 'El remo sentado en polea se queda igual.'] },
   { name: 'Espalda baja', items: ['Peso muerto rumano el viernes (Pierna fuerza).', 'Hiperextensiones a 45° al final del miércoles (Pierna hipertrofia).'] },
 ];

@@ -1,11 +1,7 @@
 import { useMemo } from 'react';
 import { ArrowRight, BatteryCharging, Moon, Rocket, Sparkles, Utensils } from 'lucide-react';
 import { motion } from 'motion/react';
-import { BorderBeam } from '@/components/ui/border-beam';
 import { NumberTicker } from '@/components/ui/number-ticker';
-import { Spotlight } from '@/components/ui/spotlight';
-import { TextEffect } from '@/components/ui/text-effect';
-import { TextShimmer } from '@/components/ui/text-shimmer';
 import { dayFor, nextSession, WEEK } from '@/data/schedule';
 import { ExerciseCard } from '@/features/day/ExerciseCard';
 import type { Block } from '@/hooks/useBlock';
@@ -34,6 +30,7 @@ export function TodayView({ today, block, onOpenDay, onMeals }: { today: Date; b
   const recsDone = recs.filter((r) => loggedToday.has(r.ex.id)).length;
   const type = day ? typeOf(day) : null;
   const dateLabel = today.toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long' });
+  const nextId = day?.exercises.find((e) => !loggedToday.has(e.id))?.id;
 
   const done = day ? day.exercises.filter((e) => loggedToday.has(e.id)).length : 0;
   const totalSets = day ? day.exercises.reduce((n, e) => n + e.sets, 0) : 0;
@@ -43,26 +40,20 @@ export function TodayView({ today, block, onOpenDay, onMeals }: { today: Date; b
       <section
         className={cn('grain relative overflow-hidden rounded-3xl border bg-surface px-5 pt-6 pb-5 sm:px-7 sm:pt-8', type && 'border-(--c)/30')}
       >
-        <Spotlight className="from-(--c)/40 via-(--c)/10 to-transparent blur-2xl" size={260} />
-        {type && <BorderBeam size={120} duration={9} colorFrom="var(--c)" colorTo="#ffffff" />}
+        <div className="pointer-events-none absolute -top-16 -left-10 size-64 rounded-full bg-(--c)/20 blur-3xl" />
         <div className="pointer-events-none absolute -top-24 -right-24 size-72 rounded-full border-[44px] border-(--c)/15" />
 
         <p className="text-[15px] font-semibold">
           Bienvenido, <span className="text-(--c)">{name}</span>
         </p>
-        <p className="mt-1 text-[12.5px] font-semibold tracking-[0.18em] text-muted-foreground uppercase">Hoy · {dateLabel}</p>
-        <TextEffect
-          as="h1"
-          per="char"
-          preset="fade-in-blur"
-          className="font-display text-glow mt-2 text-[clamp(72px,22vw,148px)] leading-[0.82] font-black tracking-tight uppercase"
-        >
+        <p className="mt-1 text-[13px] font-medium text-muted-foreground first-letter:uppercase">{dateLabel}</p>
+        <h1 className="font-display text-glow mt-2 text-[clamp(72px,22vw,148px)] leading-[0.82] font-black tracking-tight uppercase">
           {day ? day.title : 'Descanso'}
-        </TextEffect>
+        </h1>
         <p className="mt-3 max-w-[46ch] text-[15.5px] text-foreground/75">
           {day && type ? (
             <>
-              <span className="mr-1.5 inline-block rounded-md bg-(--c) px-2 py-0.5 align-[2px] text-[11.5px] font-black tracking-wider text-(--c-ink) uppercase">
+              <span className="mr-1.5 inline-block rounded-md bg-(--c) px-2 py-0.5 align-[2px] text-[12.5px] font-bold text-(--c-ink)">
                 {TYPE_LABEL[type].long}
               </span>
               {day.focus.replace(/^(Fuerza|Hipertrofia)\. /, '')}
@@ -84,8 +75,8 @@ export function TodayView({ today, block, onOpenDay, onMeals }: { today: Date; b
             className="mt-6 flex w-full items-center justify-between rounded-2xl border bg-surface-2 p-4 text-left transition hover:border-neon/50"
           >
             <span>
-              <span className="block text-[12px] font-semibold tracking-wide text-muted-foreground uppercase">
-                {next.inDays === 1 ? 'Mañana' : `En ${next.inDays} días`} · {WEEK[next.weekday].name}
+              <span className="block text-[13px] font-medium text-muted-foreground">
+                {next.inDays === 1 ? 'Mañana' : `En ${next.inDays} días`}, {WEEK[next.weekday].name.toLowerCase()}
               </span>
               <span className="font-display text-3xl font-black uppercase">{next.day.title} {next.day.heavy ? 'fuerza' : ''}</span>
             </span>
@@ -122,13 +113,11 @@ export function TodayView({ today, block, onOpenDay, onMeals }: { today: Date; b
       {day && (
         <section className="space-y-3">
           <div className="flex items-end justify-between">
-            <h2 className="font-display text-4xl font-black uppercase">La sesión</h2>
-            <TextShimmer className="text-[13px] font-semibold [--base-color:var(--muted-foreground)] [--base-gradient-color:#fff]" duration={2.5}>
-              {`Duración ${day.minutes}`}
-            </TextShimmer>
+            <h2 className="font-display text-4xl font-black">La sesión</h2>
+            <span className="pb-1 text-[13px] font-medium text-muted-foreground">Duración {day.minutes}</span>
           </div>
           {day.exercises.map((ex, i) => (
-            <ExerciseCard key={ex.id} ex={ex} index={i + 1} block={block} done={loggedToday.has(ex.id)} />
+            <ExerciseCard key={ex.id} ex={ex} index={i + 1} block={block} done={loggedToday.has(ex.id)} next={ex.id === nextId} />
           ))}
         </section>
       )}
@@ -136,9 +125,9 @@ export function TodayView({ today, block, onOpenDay, onMeals }: { today: Date; b
       {recs.length > 0 && (
         <section className="space-y-3">
           <div className="flex flex-wrap items-end justify-between gap-x-3">
-            <h2 className="font-display text-4xl font-black text-rec uppercase">Recomendadas</h2>
+            <h2 className="font-display text-4xl font-black text-rec">Recomendadas</h2>
             <span className="tabular pb-1 text-[13px] font-semibold text-muted-foreground">
-              {recsDone}/{recs.length} hechas · opcional
+              {recsDone} de {recs.length} hechas, opcional
             </span>
           </div>
           {recs.map((r, i) => (
@@ -192,19 +181,21 @@ export function BlockBanner({ block }: { block: Block }) {
     );
   if (block.deload)
     return (
-      <Banner icon={BatteryCharging} tone="warn" title={`Semana ${block.week} · Descarga`}>
+      <Banner icon={BatteryCharging} tone="warn" title={`Semana ${block.week}: descarga`}>
         La mitad de las series, a RIR 3–4 y sin técnicas. Llegas fresco al bloque {block.block + 1}.
       </Banner>
     );
   if (block.rampUp)
     return (
-      <Banner icon={Sparkles} tone="neon" title={`Semana ${block.week} de 2 · Arranque`}>
+      <Banner icon={Sparkles} tone="neon" title={`Semana ${block.week} de 2: arranque`}>
         Todo a RIR 1–2, sin técnicas de intensidad. Desde la semana 3 sigues lo que indica cada ejercicio.
       </Banner>
     );
   return (
-    <Banner icon={Moon} tone="muted" title={`Bloque ${block.block} · semana ${block.weekInBlock} de 6`}>
-      {block.weekInBlock === 5 ? 'La próxima semana es de descarga.' : 'Sigue con la doble progresión: las recomendaciones de cada ejercicio te dicen cuándo subir.'}
+    <Banner icon={Moon} tone="muted" title={`Bloque ${block.block}, semana ${block.weekInBlock} de 6`}>
+      {block.weekInBlock === 5
+        ? 'La próxima semana es de descarga.'
+        : 'Los accesorios cambian de variante cada lunes; los pesados, con cada bloque. Cada variante progresa por su cuenta.'}
     </Banner>
   );
 }

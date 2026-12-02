@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { exerciseById } from '@/data/catalog';
+import { withVariant } from './variants';
 import type { Session, Unit } from './progression';
 
 /*
@@ -101,10 +102,33 @@ export function useStore<T>(select: (s: State) => T): T {
 
 /* ---------- Consultas ---------- */
 
-export const historyOf = (sessions: Record<string, Session>, exerciseId: string, includeFst7 = false) =>
-  Object.values(sessions)
-    .filter((s) => s.exerciseId === exerciseId && (includeFst7 || !s.fst7))
-    .sort((a, b) => (a.date === b.date ? b.ts - a.ts : b.date.localeCompare(a.date)));
+/*
+ * Índice por ejercicio, ordenado de la sesión más reciente a la más antigua.
+ * Se calcula una vez por cada versión del objeto `sessions` (el store lo reemplaza en cada cambio).
+ */
+const indexCache = new WeakMap<Record<string, Session>, Map<string, Session[]>>();
+function byExercise(sessions: Record<string, Session>) {
+  let idx = indexCache.get(sessions);
+  if (!idx) {
+    idx = new Map();
+    for (const s of Object.values(sessions)) {
+      const list = idx.get(s.exerciseId);
+      if (list) list.push(s);
+      else idx.set(s.exerciseId, [s]);
+    }
+    for (const list of idx.values()) list.sort((a, b) => (a.date === b.date ? b.ts - a.ts : b.date.localeCompare(a.date)));
+    indexCache.set(sessions, idx);
+  }
+  return idx;
+}
+
+export const variantOf = (s: Session) => s.variant ?? 0;
+
+/** Historial de un ejercicio (más reciente primero). Con `variant`, solo esa variante. */
+export const historyOf = (sessions: Record<string, Session>, exerciseId: string, includeFst7 = false, variant?: number) =>
+  (byExercise(sessions).get(exerciseId) ?? []).filter(
+    (s) => (includeFst7 || !s.fst7) && (variant === undefined || variantOf(s) === variant),
+  );
 
 export const firstDate = (sessions: Record<string, Session>) =>
   Object.values(sessions).reduce<string | null>((min, s) => (!min || s.date < min ? s.date : min), null);
@@ -217,7 +241,7 @@ async function doFlush() {
       mealsPending: mealsOk
         ? state.mealsPending.filter((d) => !sentMeals.has(d) || JSON.stringify(state.meals[d] ?? []) !== sentMeals.get(d))
         : state.mealsPending,
-      serverOutdated: !json.version,
+      serverOutdated: outdated(json.version),
       lastSync: Date.now(),
     });
     set({ status: !mealsOk && mealDates.length ? 'error' : hasPending() ? 'pending' : 'idle', error: !mealsOk && mealDates.length ? OUTDATED : null });
@@ -228,7 +252,14 @@ async function doFlush() {
 
 const OUTDATED = 'El Apps Script está desactualizado: las comidas no se guardan en la hoja.';
 
-const withName = (s: Session) => ({ ...s, exerciseName: exerciseById(s.exerciseId)?.name ?? s.exerciseId });
+const withName = (s: Session) => {
+  const ex = exerciseById(s.exerciseId);
+  return { ...s, variant: s.variant ?? 0, exerciseName: ex ? withVariant(ex, s.variant ?? 0).name : s.exerciseId };
+};
+
+/** Versión mínima de Code.gs que guarda todo (la 3 agrega la columna de variante). */
+export const SERVER_VERSION = 3;
+const outdated = (version: unknown) => !(typeof version === 'number' && version >= SERVER_VERSION);
 
 /** Descarga el historial de la Sheet y lo combina con lo local (lo pendiente gana). */
 export function pull(): Promise<void> {
@@ -240,7 +271,12 @@ export function pull(): Promise<void> {
       const json = await call({ action: 'list' });
       const remote: Session[] = json.sessions ?? [];
       const merged: Record<string, Session> = {};
-      for (const s of remote) if (!state.deleted.includes(s.id)) merged[s.id] = s;
+      for (const s of remote) {
+        if (state.deleted.includes(s.id)) continue;
+        // Un script anterior a la v3 no guarda la variante: se conserva la que hay en este dispositivo.
+        const local = state.sessions[s.id];
+        merged[s.id] = s.variant === undefined && local?.variant !== undefined ? { ...s, variant: local.variant } : s;
+      }
       for (const id of state.pending) if (state.sessions[id]) merged[id] = state.sessions[id];
 
       let meals = state.meals;
@@ -259,7 +295,7 @@ export function pull(): Promise<void> {
         }
         mealsPending = [...new Set([...state.mealsPending, ...missing])];
       }
-      set({ sessions: merged, meals, mealsPending, serverOutdated: !json.version || !json.meals, lastSync: Date.now(), status: 'idle' });
+      set({ sessions: merged, meals, mealsPending, serverOutdated: outdated(json.version) || !json.meals, lastSync: Date.now(), status: 'idle' });
       void flush();
     } catch (e) {
       set({ status: 'error', error: e instanceof Error ? e.message : String(e) });

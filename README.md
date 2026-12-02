@@ -34,7 +34,7 @@ App personal de entrenamiento: rutina Upper/Lower + PPL de 5 días, registro de 
 
 **Al actualizar `Code.gs`:** pega el código nuevo, guarda y ve a **Implementar › Gestionar implementaciones › (lápiz) Editar › Versión: Nueva versión › Implementar**. Sin una versión nueva, la URL `/exec` sigue ejecutando el código anterior (la app avisa en Ajustes si detecta un script desactualizado).
 
-El script guarda las series en la hoja "Registro" y las comidas en la hoja "Comidas". La URL y el token se guardan solo en tu navegador; no están en este repositorio. Hay que conectarlos una vez en cada dispositivo.
+El script guarda las series en la hoja "Registro" (con la columna `variante` desde la versión 3) y las comidas en la hoja "Comidas". La URL y el token se guardan solo en tu navegador; no están en este repositorio. Hay que conectarlos una vez en cada dispositivo.
 
 ## Desarrollo
 
@@ -47,7 +47,9 @@ npm run deploy   # build + publicar en la rama gh-pages
 
 Parámetros útiles para revisar: `?dia=lunes` simula otro día, `?vista=progreso` abre una vista y `?registrar=press-banca` abre el registrador y `?bienvenida` fuerza la pantalla de bienvenida.
 
-Stack: Vite, React, TypeScript, Tailwind v4, shadcn/ui, Motion, anime.js y componentes de Magic UI y Motion Primitives (los mismos que publica 21st.dev).
+Stack: Vite, React, TypeScript, Tailwind v4, shadcn/ui (Base UI), Motion, anime.js, Recharts y `vite-plugin-pwa` (abre sin conexión). Las figuras de la Guía se generan con el kit de anatomy (`npm run figuras`, MIT, en `figures/kit/`).
+
+Las variantes de cada ejercicio rotan solas: los pesados cambian con cada bloque de 6 semanas y lo demás cada lunes, siempre en el mismo orden; cada variante progresa por su cuenta. Documentación del proyecto en la bóveda de Obsidian `Obs_RTN/`.
 
 ---
 

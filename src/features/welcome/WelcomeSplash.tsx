@@ -136,14 +136,14 @@ export function WelcomeSplash({ today, onDone }: { today: Date; onDone: () => vo
 
         <div className={`w-meta mt-5 flex flex-wrap items-center gap-2 ${hidden}`}>
           {type && (
-            <span className="rounded-md bg-(--c) px-2 py-0.5 text-[12px] font-black tracking-wider text-(--c-ink) uppercase">{TYPE_LABEL[type].long}</span>
+            <span className="rounded-md bg-(--c) px-2 py-0.5 text-[12px] font-boldr text-(--c-ink)">{TYPE_LABEL[type].long}</span>
           )}
           <span className="font-display text-[28px] leading-none font-black uppercase">
-            {WEEK[wd].name} · {day ? day.title : 'Descanso'}
+            {WEEK[wd].name}: {day ? day.title : 'Descanso'}
           </span>
         </div>
         <p className={`w-meta mt-3 max-w-[34ch] text-[17px] leading-snug text-foreground/75 ${hidden}`}>{frase}</p>
-        <p className={`w-meta mt-10 text-[12px] tracking-[0.2em] text-muted-foreground uppercase ${hidden}`}>Toca para entrar</p>
+        <p className={`w-meta mt-10 text-[12px] text-muted-foreground ${hidden}`}>Toca para entrar</p>
       </div>
     </div>
   );

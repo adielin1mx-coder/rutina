@@ -15,14 +15,14 @@
  *   Implementar › Gestionar implementaciones › (lápiz) Editar › Versión: Nueva versión › Implementar.
  * Si no creas una versión nueva, la URL /exec sigue ejecutando el código anterior.
  *
- * Hoja "Registro": cada fila es una serie. Hoja "Comidas": una fila por día con las comidas marcadas.
+ * Hoja "Registro": cada fila es una serie (la columna "variante" dice qué variante del ejercicio se hizo; 0 = principal). Hoja "Comidas": una fila por día con las comidas marcadas.
  * Puedes ver, filtrar o graficar la hoja libremente;
  * no cambies el orden de las columnas.
  */
 
-var VERSION = 2;
+var VERSION = 3;
 var SHEET = 'Registro';
-var HEADERS = ['sessionId', 'fecha', 'ejercicioId', 'ejercicio', 'unidad', 'fst7', 'serie', 'peso', 'reps', 'rir', 'ts'];
+var HEADERS = ['sessionId', 'fecha', 'ejercicioId', 'ejercicio', 'unidad', 'fst7', 'serie', 'peso', 'reps', 'rir', 'ts', 'variante'];
 
 function doPost(e) {
   var lock = LockService.getScriptLock();
@@ -70,6 +70,8 @@ function sheet() {
     sh.getRange('A:A').setNumberFormat('@');
     sh.getRange('B:B').setNumberFormat('@');
   }
+  // v3: columna "variante" al final (las hojas creadas antes no la tienen).
+  if (sh.getRange(1, HEADERS.length).getValue() === '') sh.getRange(1, HEADERS.length).setValue(HEADERS[HEADERS.length - 1]);
   return sh;
 }
 
@@ -78,7 +80,7 @@ function appendSessions(sessions) {
   sessions.forEach(function (s) {
     s.sets.forEach(function (set, i) {
       rows.push([s.id, s.date, s.exerciseId, s.exerciseName || s.exerciseId, s.unit, s.fst7 ? 'sí' : '', i + 1,
-        set.w, set.reps, set.rir === undefined || set.rir === null ? '' : set.rir, s.ts]);
+        set.w, set.reps, set.rir === undefined || set.rir === null ? '' : set.rir, s.ts, Number(s.variant) || 0]);
     });
   });
   if (!rows.length) return;
@@ -121,6 +123,7 @@ function listSessions() {
         fst7: r[5] === 'sí',
         sets: [],
         ts: Number(r[10]) || 0,
+        variant: Number(r[11]) || 0,
       };
       order.push(id);
     }

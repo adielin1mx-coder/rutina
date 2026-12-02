@@ -45,7 +45,7 @@ export function WeekStrip({ today, selected, onSelect }: { today: number; select
               key={wd}
               onClick={() => onSelect(wd)}
               aria-pressed={isSel}
-              aria-label={`${w.name} · ${w.label}`}
+              aria-label={`${w.name}: ${w.label}`}
               style={typeVars(type)}
               className={cn(
                 'relative flex min-h-[82px] min-w-0 flex-col items-start overflow-hidden rounded-xl border p-1.5 text-left transition-colors sm:min-h-[104px] sm:p-2.5',
@@ -69,7 +69,7 @@ export function WeekStrip({ today, selected, onSelect }: { today: number; select
                 {w.short}
               </span>
               {isToday && (
-                <span className={cn('relative mt-0.5 text-[9px] font-bold tracking-wider uppercase sm:text-[9.5px]', isSel && type ? 'text-(--c-ink)/90' : 'text-(--c)')}>
+                <span className={cn('relative mt-0.5 text-[9px] font-boldr sm:text-[9.5px]', isSel && type ? 'text-(--c-ink)/90' : 'text-(--c)')}>
                   Hoy
                 </span>
               )}
@@ -100,8 +100,8 @@ export function WeekStrip({ today, selected, onSelect }: { today: number; select
         })}
       </div>
       <p className="mt-2 text-[13px] text-muted-foreground sm:hidden" style={typeVars(selDay ? typeOf(selDay) : null)}>
-        <b className="text-foreground">{sel.name}</b> · {selDay ? selDay.title : sel.label}
-        {selDay && <span className="font-semibold text-(--c)"> · {TYPE_LABEL[typeOf(selDay)].long}</span>}
+        <b className="text-foreground">{sel.name}</b>: {selDay ? selDay.title : sel.label}
+        {selDay && <span className="font-semibold text-(--c)">, {TYPE_LABEL[typeOf(selDay)].long.toLowerCase()}</span>}
       </p>
     </div>
   );

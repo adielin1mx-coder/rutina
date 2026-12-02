@@ -59,7 +59,7 @@ export function MealsView({ today }: { today: Date }) {
           </span>
         </ProgressRing>
         <div className="min-w-0">
-          <p className="text-[12.5px] font-semibold tracking-[0.16em] text-muted-foreground uppercase">{label}</p>
+          <p className="text-[12.5px] font-semibold text-muted-foreground">{label}</p>
           <p className="font-display mt-1 text-[32px] leading-none font-black uppercase">
             {n >= stats.goal ? 'Completo' : `Faltan ${stats.goal - n}`}
           </p>
@@ -85,7 +85,7 @@ export function MealsView({ today }: { today: Date }) {
 
       <section className="grain rounded-2xl border bg-surface p-5">
         <div className="flex items-center justify-between">
-          <h2 className="font-display text-2xl font-black uppercase">Mis comidas</h2>
+          <h2 className="font-display text-2xl font-black">Mis comidas</h2>
           <button onClick={() => setEditing((e) => !e)} className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-ok">
             <Pencil className="size-4" /> {editing ? 'Listo' : 'Editar'}
           </button>

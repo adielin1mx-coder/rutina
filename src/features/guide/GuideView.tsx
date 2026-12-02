@@ -5,9 +5,11 @@ import { FST7_PLAN } from '@/lib/progression';
 import { exerciseById, DAYS } from '@/data/rutina';
 import { WEEK } from '@/data/schedule';
 import { cn } from '@/lib/utils';
+import { Figure } from '@/components/Figure';
 
 const SECTIONS = [
   ['agarres', 'Agarres'],
+  ['cruces', 'Cruces en polea'],
   ['tecnicas', 'Técnicas'],
   ['volumen', 'Volumen'],
   ['reglas', 'Reglas'],
@@ -53,6 +55,17 @@ export function GuideView() {
             </Card>
           ))}
         </div>
+        <div className="mt-4">
+          <Figure name="agarres" title="Figura interactiva: selector de agarres" minHeight={560} />
+        </div>
+      </Section>
+
+      <Section
+        id="cruces"
+        title="Cruces en polea"
+        intro="Jueves (Torso), antes de las elevaciones de talones: 3 × 12–15 con agarre supino, al fallo y con parciales en la última serie. Van al pecho superior."
+      >
+        <Figure name="poleas" title="Figura interactiva: cruces en polea de abajo hacia arriba" minHeight={580} />
       </Section>
 
       <Section id="tecnicas" title="Técnicas de intensidad" intro="Se aplican solo en la última serie del ejercicio y solo en aislamientos o máquinas.">
@@ -143,7 +156,7 @@ export function GuideView() {
         <div className="mt-2 grid gap-2.5 sm:grid-cols-2">
           {(['odd', 'even'] as const).map((k) => (
             <Card key={k}>
-              <p className="text-[12px] font-semibold tracking-wide text-muted-foreground uppercase">{k === 'odd' ? 'Bloques 1, 3, 5…' : 'Bloques 2, 4, 6…'}</p>
+              <p className="text-[12px] font-semibold text-muted-foreground">{k === 'odd' ? 'Bloques 1, 3, 5…' : 'Bloques 2, 4, 6…'}</p>
               <ul className="mt-2 space-y-2">
                 {FST7_PLAN[k].map((f) => (
                   <li key={f.id} className="text-[14px]">
@@ -177,7 +190,7 @@ const dayName = (exerciseId: string) => {
 function Section({ id, title, intro, children }: { id: string; title: string; intro?: string; children: React.ReactNode }) {
   return (
     <section id={id} className="scroll-mt-28">
-      <h2 className="font-display text-[clamp(36px,8vw,54px)] leading-none font-black uppercase">{title}</h2>
+      <h2 className="font-display text-[clamp(36px,8vw,54px)] leading-none font-black">{title}</h2>
       {intro && <p className="mt-2 mb-4 max-w-[62ch] text-[15px] text-muted-foreground">{intro}</p>}
       {!intro && <div className="mb-4" />}
       {children}

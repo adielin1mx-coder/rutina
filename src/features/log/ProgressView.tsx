@@ -13,7 +13,9 @@ import { recStats, type RecMark } from '@/lib/adherence';
 import { WEEK, WEEK_ORDER } from '@/data/schedule';
 import type { Block } from '@/hooks/useBlock';
 import { advise, weightTrend } from '@/lib/progression';
-import { firstDate, historyOf, useStore } from '@/lib/store';
+import { firstDate, useStore } from '@/lib/store';
+import { useVariant } from '@/hooks/useVariant';
+import { rotationHint } from '@/lib/variants';
 import { cn } from '@/lib/utils';
 import { AdviceBadge } from './AdviceBadge';
 import { CurrentWeight } from './CurrentWeight';
@@ -25,10 +27,9 @@ import { typeOf, typeVars, usePrefs } from '@/lib/theme';
 export function ProgressView({ block, today }: { block: Block; today: Date }) {
   const sessions = useStore((s) => s.sessions);
   const [open, setOpen] = useState<string | null>(null);
-  const logger = useLogger();
 
   const { showRecs } = usePrefs();
-  const ready = useReadyCount();
+  const ready = useReadyCount(block);
   const stats = useMemo(() => {
     const all = Object.values(sessions);
     return { sessions: all.length, days: new Set(all.map((s) => s.date)).size, ready };
@@ -43,7 +44,7 @@ export function ProgressView({ block, today }: { block: Block; today: Date }) {
       value: c.pct,
       vars: typeVars(c.day ? typeOf(c.day) : null),
       rest: !c.day,
-      hint: c.day ? `${c.day.title} · ${c.done}/${c.total} ejercicios` : c.done ? `Descanso · ${c.done} registrados` : 'Descanso',
+      hint: c.day ? `${c.day.title}, ${c.done} de ${c.total} ejercicios` : c.done ? `Descanso, ${c.done} registrados` : 'Descanso',
     };
   };
 
@@ -61,10 +62,10 @@ export function ProgressView({ block, today }: { block: Block; today: Date }) {
         <Tile label="días entrenados" value={stats.days} />
         <Tile label="ejercicios registrados" value={stats.sessions} />
         <Tile label="listos para subir" value={stats.ready} accent />
-        {showRecs && <Tile label={`recomendadas esta semana · de ${recs.week.offered}`} value={recs.week.done} rec />}
+        {showRecs && <Tile label={`recomendadas esta semana, de ${recs.week.offered}`} value={recs.week.done} rec />}
         {showRecs && (
           <Tile
-            label={`recomendadas en total · ${recs.total.done}/${recs.total.offered}`}
+            label={`recomendadas en total, ${recs.total.done} de ${recs.total.offered}`}
             value={recs.total.offered ? Math.round((recs.total.done / recs.total.offered) * 100) : 0}
             suffix="%"
             rec
@@ -90,7 +91,7 @@ export function ProgressView({ block, today }: { block: Block; today: Date }) {
       <section className="grain rounded-2xl border border-warn/30 bg-surface p-4 sm:p-5">
         <div className="flex items-center gap-2 text-warn">
           <Flame className="size-5" />
-          <h2 className="font-display text-2xl font-black uppercase">FST-7 · bloque {block.block}</h2>
+          <h2 className="font-display text-2xl font-black">FST-7 del bloque {block.block}</h2>
         </div>
         <p className="mt-1 text-[14px] text-muted-foreground">
           {block.rampUp
@@ -106,7 +107,7 @@ export function ProgressView({ block, today }: { block: Block; today: Date }) {
             return (
               <li key={f.id} className="rounded-xl border bg-surface-2 p-3">
                 <p className="font-semibold">
-                  {ex.name} <span className="text-muted-foreground">· {WEEK[wd].name}</span>
+                  {ex.name} <span className="font-normal text-muted-foreground">({WEEK[wd].name.toLowerCase()})</span>
                 </p>
                 <p className="mt-0.5 text-[13.5px] text-foreground/70">{f.why}</p>
               </li>
@@ -119,7 +120,7 @@ export function ProgressView({ block, today }: { block: Block; today: Date }) {
         <section className="grain rounded-2xl border border-rec/30 bg-surface p-4 sm:p-5">
           <div className="flex items-center gap-2 text-rec">
             <Lightbulb className="size-5" />
-            <h2 className="font-display text-2xl font-black uppercase">Recomendaciones</h2>
+            <h2 className="font-display text-2xl font-black">Recomendaciones</h2>
           </div>
           <p className="mt-1 text-[14px] text-muted-foreground">
             Opcionales. Cuentan como hechas si las registras en su día. Puntos: las últimas 6 semanas, de la más antigua a la actual.
@@ -152,64 +153,66 @@ export function ProgressView({ block, today }: { block: Block; today: Date }) {
         ];
         return (
           <section key={wd} style={typeVars(typeOf(day))}>
-            <h2 className="font-display mb-2 text-3xl font-black uppercase">
-              <span className="text-(--c)">{WEEK[wd].name}</span> · {day.title}
+            <h2 className="font-display mb-2 text-3xl font-black">
+              <span className="text-(--c)">{WEEK[wd].name}</span> <span className="text-foreground/60">{day.title}</span>
             </h2>
             <ul className="divide-y divide-border overflow-hidden rounded-2xl border bg-surface">
-              {list.map(({ ex, rec }) => {
-                const h = historyOf(sessions, ex.id);
-                const adv = advise(ex, h, block);
-                const trend = weightTrend(h);
-                const isOpen = open === ex.id;
-                return (
-                  <li key={ex.id}>
-                    <button onClick={() => setOpen(isOpen ? null : ex.id)} className="flex w-full items-center gap-3 px-4 py-3 text-left">
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate text-[15px] font-semibold">
-                          {rec && <span className="mr-1.5 rounded bg-rec px-1 py-px text-[10px] font-black tracking-wider text-(--rec-ink) uppercase">Rec</span>}
-                          {ex.name}
-                        </span>
-                        {trend ? (
-                          <span className="mt-1 block">
-                            <CurrentWeight compact trend={trend} reps={h[0].sets.map((s) => s.reps)} />
-                          </span>
-                        ) : (
-                          <span className="tabular text-[13px] text-muted-foreground">{`${ex.sets} × ${ex.reps.join('–')} · sin registros`}</span>
-                        )}
-                      </span>
-                      {h[0] && <AdviceBadge advice={adv} className="hidden sm:inline-flex" />}
-                      <ChevronDown className={cn('size-4 shrink-0 text-muted-foreground transition-transform', isOpen && 'rotate-180')} />
-                    </button>
-                    <AnimatePresence initial={false}>
-                      {isOpen && (
-                        <motion.div
-                          initial={{ height: 0, opacity: 0 }}
-                          animate={{ height: 'auto', opacity: 1 }}
-                          exit={{ height: 0, opacity: 0 }}
-                          className="overflow-hidden"
-                        >
-                          <div className="space-y-3 px-4 pb-4">
-                            {h[0] && <AdviceBadge advice={adv} className="sm:hidden" />}
-                            {h[0] && <p className="text-[13.5px] text-foreground/70">{adv.detail}</p>}
-                            <HistoryChart history={h} />
-                            <button
-                              onClick={() => logger.open(ex)}
-                              className="inline-flex h-9 items-center gap-2 rounded-full bg-neon px-4 text-sm font-semibold text-white"
-                            >
-                              <NotebookPen className="size-4" /> Registrar
-                            </button>
-                          </div>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-                  </li>
-                );
-              })}
+              {list.map(({ ex, rec }) => (
+                <ProgressRow key={ex.id} ex={ex} rec={rec} block={block} open={open === ex.id} onToggle={() => setOpen(open === ex.id ? null : ex.id)} />
+              ))}
             </ul>
           </section>
         );
       })}
     </div>
+  );
+}
+
+/** Fila de un ejercicio con su variante de esta semana: peso actual, consejo y gráfica. */
+function ProgressRow({ ex, rec, block, open, onToggle }: { ex: Exercise; rec: boolean; block: Block; open: boolean; onToggle: () => void }) {
+  const logger = useLogger();
+  const { variant, count, vex, history: h } = useVariant(ex, block);
+  const adv = advise(vex, h, block);
+  const trend = weightTrend(h);
+  return (
+    <li>
+      <button onClick={onToggle} aria-expanded={open} className="flex w-full items-center gap-3 px-4 py-3 text-left">
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-[15px] font-semibold">
+            {rec && <span className="mr-1.5 rounded bg-rec px-1 py-px text-[11px] font-bold text-(--rec-ink)">Rec</span>}
+            {vex.name}
+          </span>
+          {count > 1 && (
+            <span className="block truncate text-[12px] text-muted-foreground">
+              Variante {variant + 1} de {count}, {rotationHint(ex)}
+            </span>
+          )}
+          {trend ? (
+            <span className="mt-1 block">
+              <CurrentWeight compact trend={trend} reps={h[0].sets.map((s) => s.reps)} />
+            </span>
+          ) : (
+            <span className="tabular text-[13px] text-muted-foreground">{`${ex.sets} × ${ex.reps.join('–')}, sin registros de esta variante`}</span>
+          )}
+        </span>
+        {h[0] && <AdviceBadge advice={adv} className="hidden sm:inline-flex" />}
+        <ChevronDown className={cn('size-4 shrink-0 text-muted-foreground transition-transform', open && 'rotate-180')} />
+      </button>
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
+            <div className="space-y-3 px-4 pb-4">
+              {h[0] && <AdviceBadge advice={adv} className="sm:hidden" />}
+              {h[0] && <p className="text-[13.5px] text-foreground/70">{adv.detail}</p>}
+              <HistoryChart history={h} />
+              <button onClick={() => logger.open(ex)} className="inline-flex h-9 items-center gap-2 rounded-full bg-neon px-4 text-sm font-semibold text-white">
+                <NotebookPen className="size-4" /> Registrar
+              </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </li>
   );
 }
 
