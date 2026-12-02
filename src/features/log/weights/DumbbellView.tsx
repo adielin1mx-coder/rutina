@@ -56,7 +56,7 @@ export default function DumbbellView({ weight, unit, onChange }: { weight: numbe
       </svg>
       <p className="-mt-1 text-center text-[12.5px] text-muted-foreground">{unit} por mancuerna</p>
 
-      <div ref={rail} className="no-scrollbar -mx-5 mt-2 flex snap-x gap-2 overflow-x-auto px-5 pb-1" role="group" aria-label="Rack de mancuernas">
+      <div ref={rail} className="no-scrollbar mt-2 flex snap-x gap-2 overflow-x-auto px-3 pb-1 [mask-image:linear-gradient(to_right,transparent,black_14px,black_calc(100%-14px),transparent)]" role="group" aria-label="Rack de mancuernas">
         {rack.map((w) => {
           const on = Math.abs(w - weight) < 1e-6;
           return (
@@ -69,7 +69,7 @@ export default function DumbbellView({ weight, unit, onChange }: { weight: numbe
                 navigator.vibrate?.(6);
               }}
               className={cn(
-                'tabular h-11 min-w-14 shrink-0 snap-center rounded-xl border px-2 text-[15px] font-semibold transition active:scale-95',
+                'tabular h-11 min-w-13 shrink-0 snap-center rounded-xl border px-2 text-[15px] font-semibold transition active:scale-95',
                 on ? 'border-foreground/40 bg-foreground text-background' : 'bg-surface text-muted-foreground',
               )}
             >

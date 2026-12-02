@@ -18,7 +18,8 @@ Registrar ya no se hace desde las tarjetas: [[Hoy]] es **vista previa** y el bot
 
 ## Detalles
 - **Pausar** cierra la pantalla; todo lo escrito queda en `rutina.workout.v1` y se retoma. Un entrenamiento de otro día se descarta solo.
-- Desde [[Semana]] se puede "Hacer este entrenamiento hoy" con otro día (se registra con la fecha de hoy). Solo uno en curso a la vez.
+- Con uno pausado se puede iniciar otro: pregunta "Volver a…" o "Empezar…" (el pausado se cierra; lo registrado se queda). Debajo del botón se ve "Jalón pausado: 3 de 8 · Continuar".
+- Desde [[Semana]] se puede "Hacer este entrenamiento hoy" con otro día (se registra con la fecha de hoy).
 - Lo hecho hoy se corrige con "Editar" en la tarjeta (abre [[Registro de series]]).
 - [[Progreso]] ya no tiene "Registrar".
 - La pantalla se descarga solo al iniciar un entrenamiento. `?entrenar` empieza el de hoy (para pruebas).

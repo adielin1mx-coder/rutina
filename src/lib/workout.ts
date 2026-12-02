@@ -139,6 +139,13 @@ export function startWorkout(date: string, dayId: DayId, index: number) {
   commit({ date, dayId, startedAt: Date.now(), index, phase: 'main', skipped: {}, drafts: {}, open: true });
 }
 
+/** Texto del entrenamiento pausado: día y cuántos ejercicios de la rutina ya están registrados hoy. */
+export function pausedSummary(w: Workout, day: Day, sessions: Record<string, { exerciseId: string; date: string }>) {
+  const logged = new Set(Object.values(sessions).filter((s) => s.date === w.date).map((s) => s.exerciseId));
+  const done = day.exercises.filter((e) => logged.has(e.id)).length;
+  return { title: day.title + (day.heavy ? ' fuerza' : ''), done, total: day.exercises.length, text: `${day.title}${day.heavy ? ' fuerza' : ''} pausado: ${done} de ${day.exercises.length}` };
+}
+
 export const patchWorkout = (patch: Partial<Workout>) => workout && commit({ ...workout, ...patch });
 export const saveDraft = (id: string, draft: Draft) => workout && commit({ ...workout, drafts: { ...workout.drafts, [id]: draft } });
 export const endWorkout = () => commit(null);

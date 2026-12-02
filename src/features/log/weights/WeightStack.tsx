@@ -30,7 +30,7 @@ export default function WeightStack({ weight, unit, onChange }: { weight: number
   };
 
   return (
-    <div className="grid grid-cols-[minmax(0,180px)_1fr] items-start gap-4">
+    <div className="grid min-w-0 grid-cols-[minmax(0,46%)_minmax(0,1fr)] items-start gap-3">
       <svg viewBox={`0 0 160 ${height}`} className="h-auto w-full" role="img" aria-label={`Pila con el seguro en ${fmtWeight(sel.pinned * step)} ${unit}${sel.extra ? ` más la pesa extra de ${fmtWeight(extraW)}` : ''}`}>
         {/* Polea y cable */}
         <circle cx={X0 + PLATE_W / 2} cy={14} r={10} fill="#2a2a2e" stroke="#8d8f94" strokeWidth={2} />
@@ -75,14 +75,14 @@ export default function WeightStack({ weight, unit, onChange }: { weight: number
 
       <div className="space-y-3 pt-1">
         <p className="text-[13px] text-muted-foreground">Toca una placa para poner el seguro. Cada placa: {fmtWeight(step)} {unit}.</p>
-        <p className="font-display tabular text-[40px] leading-none font-black">
+        <p className="font-display tabular text-[clamp(28px,9vw,40px)] leading-none font-black">
           {fmtWeight(weight)} <span className="text-[20px] text-muted-foreground">{unit}</span>
         </p>
         <button
           type="button"
           onClick={toggleExtra}
           aria-pressed={sel.extra}
-          className={cn('h-11 w-full rounded-xl border px-3 text-[13.5px] font-semibold transition active:scale-95', sel.extra ? 'border-warn bg-warn/15 text-warn' : 'bg-surface text-muted-foreground')}
+          className={cn('min-h-11 w-full rounded-xl border px-2 py-1.5 text-[13px] leading-tight font-semibold transition active:scale-95', sel.extra ? 'border-warn bg-warn/15 text-warn' : 'bg-surface text-muted-foreground')}
         >
           {sel.extra ? 'Con' : 'Sin'} pesa extra (+{fmtWeight(extraW)} {unit})
         </button>

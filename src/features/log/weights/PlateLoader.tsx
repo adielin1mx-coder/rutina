@@ -94,13 +94,13 @@ export default function PlateLoader({ weight, unit, bar, onChange }: { weight: n
         <span className="text-muted-foreground">{bar ? `Barra de ${bar} ${unit}` : 'Sin contar la barra'}</span>
       </p>
 
-      <div className="mt-3 grid grid-cols-4 gap-2 sm:grid-cols-7" role="group" aria-label="Agregar un par de discos">
+      <div className="mt-3 grid grid-cols-4 gap-1.5 sm:grid-cols-7" role="group" aria-label="Agregar un par de discos">
         {plateSpecs(unit).map((p) => (
           <button
             key={p.w}
             type="button"
             onClick={() => add(p.w)}
-            className="flex h-12 items-center justify-center gap-1.5 rounded-xl border bg-surface text-[14px] font-semibold transition active:scale-95"
+            className="flex h-12 min-w-0 items-center justify-center gap-1 rounded-xl border bg-surface-2 px-1 text-[14px] font-semibold transition active:scale-95"
             aria-label={`Agregar disco de ${fmtWeight(p.w)} ${unit} por lado`}
           >
             <span className="rounded-full ring-1 ring-white/20" style={{ background: p.color, width: 8 + 10 * p.size, height: 8 + 10 * p.size }} />
@@ -111,7 +111,7 @@ export default function PlateLoader({ weight, unit, bar, onChange }: { weight: n
           type="button"
           onClick={() => side.length && set(side.slice(0, -1))}
           disabled={!side.length}
-          className={cn('flex h-12 items-center justify-center gap-1.5 rounded-xl border bg-surface text-[13px] font-medium text-muted-foreground transition active:scale-95 disabled:opacity-40')}
+          className={cn('flex h-12 min-w-0 items-center justify-center gap-1 rounded-xl border bg-surface-2 px-1 text-[13px] font-medium text-muted-foreground transition active:scale-95 disabled:opacity-40')}
         >
           <Undo2 className="size-4" /> Quitar
         </button>
@@ -119,7 +119,7 @@ export default function PlateLoader({ weight, unit, bar, onChange }: { weight: n
           <button
             type="button"
             onClick={() => set([])}
-            className="flex h-12 items-center justify-center gap-1.5 rounded-xl border bg-surface text-[13px] font-medium text-muted-foreground transition active:scale-95"
+            className="flex h-12 min-w-0 items-center justify-center gap-1 rounded-xl border bg-surface-2 px-1 text-[13px] font-medium text-muted-foreground transition active:scale-95"
           >
             <RotateCcw className="size-4" /> Vaciar
           </button>

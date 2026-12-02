@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { DAYS, exerciseById } from '@/data/rutina';
 import { recsFor } from '@/data/recomendaciones';
 import type { Session } from './progression';
-import { prefillRir, rowReady, rowsComplete, summaryOf, workoutPlan, type Row } from './workout';
+import { pausedSummary, prefillRir, rowReady, rowsComplete, summaryOf, workoutPlan, type Row, type Workout } from './workout';
 
 const row = (w: string, reps: string, rir: string, done = false): Row => ({ w, reps, rir, done });
 
@@ -51,5 +51,17 @@ describe('plan y resumen', () => {
     expect(sum.skipped).toBe(1);
     expect(sum.minutes).toBe(45);
     expect(sum.done).toBe(2);
+  });
+});
+
+describe('pausa', () => {
+  it('resume el entrenamiento pausado', () => {
+    const w: Workout = { date: '2026-12-08', dayId: 'jalon', startedAt: 0, index: 3, phase: 'main', skipped: {}, drafts: {}, open: false };
+    const sessions = {
+      a: { exerciseId: 'dominadas-neutro', date: '2026-12-08' },
+      b: { exerciseId: 'remo-mancuerna', date: '2026-12-08' },
+      c: { exerciseId: 'remo-sentado-polea', date: '2026-12-01' },
+    };
+    expect(pausedSummary(w, DAYS.jalon, sessions).text).toBe(`Jalón pausado: 2 de ${DAYS.jalon.exercises.length}`);
   });
 });

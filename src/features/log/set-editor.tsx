@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Check, Copy, Minus, Plus, Trash2 } from 'lucide-react';
+import { Check, ChevronDown, Copy, Minus, Plus, Trash2 } from 'lucide-react';
 import type { Exercise } from '@/data/rutina';
 import { fmtWeight, type SetEntry, type Unit } from '@/lib/progression';
 import { rowReady, type Row } from '@/lib/workout';
@@ -73,6 +73,26 @@ export function SetRows({
 }) {
   const { activeRow, setActive, update, nudge, pickWeight } = useRowsEditor(rows, setRows);
   const confirmMode = !!onConfirm;
+  // El selector visual se abre debajo de la serie activa; se puede cerrar para solo teclear.
+  const [pickerOpen, setPickerOpen] = useState(true);
+  const activate = (i: number) => {
+    if (rows[i]?.done) return;
+    setActive(i);
+    setPickerOpen(true);
+  };
+  const toggleRow = (i: number) => {
+    if (rows[i]?.done) return;
+    if (i === activeRow) setPickerOpen((o) => !o);
+    else activate(i);
+  };
+  const confirm = (i: number) => {
+    onConfirm!(i);
+    // Al marcar una serie, el selector pasa a la siguiente sin marcar.
+    if (!rows[i].done) {
+      const next = rows.findIndex((r, j) => j > i && !r.done);
+      if (next >= 0) setActive(next);
+    }
+  };
   const cols = confirmMode ? 'grid-cols-[1.4rem_1fr_1fr_3rem_2.75rem]' : 'grid-cols-[1.6rem_1fr_1fr_3.2rem]';
 
   return (
@@ -86,52 +106,84 @@ export function SetRows({
           {confirmMode && <span className="sr-only">Hecha</span>}
         </div>
         <AnimatePresence initial={false}>
-          {rows.map((r, i) => (
-            <motion.div
-              key={i}
-              layout
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: 'auto' }}
-              exit={{ opacity: 0, height: 0 }}
-              className={cn('grid items-center gap-2 py-1', cols, r.done && 'opacity-60')}
-            >
-              <span className="font-display tabular text-2xl font-extrabold text-muted-foreground">{i + 1}</span>
-              <Stepper
-                label={`Peso de la serie ${i + 1}`}
-                active={i === activeRow && !r.done}
-                onActivate={() => setActive(i)}
-                value={r.w}
-                onChange={(v) => update(i, 'w', v)}
-                onStep={(d) => nudge(i, 'w', d * step)}
-                placeholder="0"
-                decimal
-                disabled={r.done}
-              />
-              <Stepper
-                label={`Reps de la serie ${i + 1}`}
-                value={r.reps}
-                onChange={(v) => update(i, 'reps', v)}
-                onStep={(d) => nudge(i, 'reps', d)}
-                placeholder={placeholders[i] ? String(placeholders[i]) : `${reps[0]}–${reps[1]}`}
-                disabled={r.done}
-              />
-              <NumInput label={`RIR de la serie ${i + 1}`} value={r.rir} onChange={(v) => update(i, 'rir', v)} placeholder="RIR" required={confirmMode} disabled={r.done} />
-              {confirmMode && (
-                <button
-                  type="button"
-                  aria-label={r.done ? `Serie ${i + 1} hecha, tocar para corregir` : `Marcar serie ${i + 1} como hecha`}
-                  disabled={!r.done && !rowReady(r)}
-                  onClick={() => onConfirm!(i)}
-                  className={cn(
-                    'grid h-12 place-items-center rounded-xl border transition active:scale-95 disabled:opacity-30',
-                    r.done ? 'border-ok bg-ok text-background' : 'border-ok/50 text-ok',
+          {rows.map((r, i) => {
+            const isActive = i === activeRow && !r.done;
+            return (
+              <motion.div
+                key={i}
+                layout
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: 'auto' }}
+                exit={{ opacity: 0, height: 0 }}
+                className={cn('rounded-2xl transition-colors', isActive && pickerOpen && 'bg-(--c,var(--neon))/[0.06] ring-1 ring-(--c,var(--neon))/40')}
+              >
+                <div className={cn('grid items-center gap-2 px-1 py-1', cols, r.done && 'opacity-60')}>
+                  <button
+                    type="button"
+                    onClick={() => toggleRow(i)}
+                    disabled={r.done}
+                    aria-expanded={isActive && pickerOpen}
+                    aria-label={`Serie ${i + 1}: ${isActive && pickerOpen ? 'ocultar' : 'mostrar'} el selector de peso`}
+                    className="flex flex-col items-center leading-none"
+                  >
+                    <span className={cn('font-display tabular text-2xl font-extrabold', isActive ? 'text-(--c,var(--neon))' : 'text-muted-foreground')}>{i + 1}</span>
+                    {!r.done && <ChevronDown className={cn('size-3.5 text-muted-foreground transition-transform', isActive && pickerOpen && 'rotate-180')} />}
+                  </button>
+                  <Stepper
+                    label={`Peso de la serie ${i + 1}`}
+                    active={isActive}
+                    onActivate={() => activate(i)}
+                    value={r.w}
+                    onChange={(v) => update(i, 'w', v)}
+                    onStep={(d) => nudge(i, 'w', d * step)}
+                    placeholder="0"
+                    decimal
+                    disabled={r.done}
+                  />
+                  <Stepper
+                    label={`Reps de la serie ${i + 1}`}
+                    value={r.reps}
+                    onChange={(v) => update(i, 'reps', v)}
+                    onStep={(d) => nudge(i, 'reps', d)}
+                    placeholder={placeholders[i] ? String(placeholders[i]) : `${reps[0]}–${reps[1]}`}
+                    disabled={r.done}
+                  />
+                  <NumInput label={`RIR de la serie ${i + 1}`} value={r.rir} onChange={(v) => update(i, 'rir', v)} placeholder="RIR" required={confirmMode} disabled={r.done} />
+                  {confirmMode && (
+                    <button
+                      type="button"
+                      aria-label={r.done ? `Serie ${i + 1} hecha, tocar para corregir` : `Marcar serie ${i + 1} como hecha`}
+                      disabled={!r.done && !rowReady(r)}
+                      onClick={() => confirm(i)}
+                      className={cn(
+                        'grid h-12 place-items-center rounded-xl border transition active:scale-95 disabled:opacity-30',
+                        r.done ? 'border-ok bg-ok text-background' : 'border-ok/50 text-ok',
+                      )}
+                    >
+                      <Check className="size-5" strokeWidth={3} />
+                    </button>
                   )}
-                >
-                  <Check className="size-5" strokeWidth={3} />
-                </button>
-              )}
-            </motion.div>
-          ))}
+                </div>
+                {/* El selector visual vive debajo de la serie que estás editando */}
+                <AnimatePresence initial={false}>
+                  {isActive && pickerOpen && (
+                    <motion.div
+                      key="picker"
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: 'auto', opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                      className="overflow-hidden"
+                    >
+                      <div className="px-1 pt-1 pb-2">
+                        <WeightPicker ex={ex} unit={unit} weight={Number(r.w) || 0} row={i} rows={rows.length} onChange={pickWeight} />
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </motion.div>
+            );
+          })}
         </AnimatePresence>
         {allowAddRemove && (
           <div className="mt-2 flex flex-wrap gap-2">
@@ -149,10 +201,6 @@ export function SetRows({
           </div>
         )}
       </div>
-
-      {rows.length > 0 && (
-        <WeightPicker ex={ex} unit={unit} weight={Number(rows[activeRow]?.w) || 0} row={activeRow} rows={rows.length} onChange={pickWeight} />
-      )}
     </>
   );
 }

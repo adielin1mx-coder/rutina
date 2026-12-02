@@ -13,7 +13,8 @@ Drawer (`SetLogger`, Base UI) para **corregir** lo registrado hoy (botón "Edita
   - **Discos** (barra, Smith, prensa/Hammer/hack): botones de 25/20/15/10/5/2.5/1.25 kg o 45/35/25/10/5/2.5 lb; cada toque mete un par que entra deslizándose a la manga. "Quitar" saca el último par. Con barra olímpica el total suma 20 kg / 45 lb.
   - **Pila** (poleas y máquinas de placas): 20 placas de 5 kg o 10 lb; tocar una placa desliza el seguro y levanta las de arriba. Pesa extra de 2.5 kg / 5 lb.
   - **Mancuerna**: crece según el peso; rack de 2.5 en 2.5 kg hasta 50 o de 5 en 5 lb hasta 120.
-  - Edita la serie activa y las siguientes que tenían el mismo peso. Tocar el peso de otra serie la vuelve activa.
+  - Se abre **debajo de la serie que estás editando** (fila resaltada). Tocar el peso de otra serie lo mueve ahí; el número de la serie lo abre o cierra. En el entrenamiento, al marcar ✓ pasa solo a la siguiente serie.
+  - Edita la serie activa y las siguientes que tenían el mismo peso.
   - Cada selector se descarga solo cuando el ejercicio lo usa.
 - Precarga el peso recomendado por [[Doble progresión]] (`AdviceBox`) y muestra el peso actual con tendencia (`CurrentWeight`).
 - Interruptor **FST-7** solo cuando el bloque lo permite (`fst7Allowed`) → [[Bloques y descargas]]. Las series FST-7 no cuentan para la progresión.
