@@ -16,7 +16,8 @@ import { BottomDock } from '@/layout/BottomDock';
 import { TopBar } from '@/layout/TopBar';
 import { VIEWS, type ViewId } from '@/layout/views';
 import { currentWorkout, useWorkout } from '@/lib/workout';
-import { beginWorkout } from '@/features/workout/StartWorkout';
+import { beginWorkout } from '@/hooks/useStartWorkout';
+import { useProgram } from '@/lib/program';
 
 // Las vistas que no son "Hoy" ni "Semana" se descargan al abrirlas (Progreso trae Recharts).
 const ProgressView = lazy(() => import('@/features/log/ProgressView').then((m) => ({ default: m.ProgressView })));
@@ -97,13 +98,14 @@ export default function App() {
 
   // Avance de la sesión de hoy para el anillo del dock.
   const sessions = useStore((s) => s.sessions);
+  const program = useProgram();
   const progress = useMemo(() => {
-    const day = dayFor(today.getDay());
+    const day = dayFor(today.getDay(), program);
     if (!day) return 0;
     const date = isoDate(today);
     const logged = new Set(Object.values(sessions).filter((x) => x.date === date).map((x) => x.exerciseId));
     return day.exercises.filter((e) => logged.has(e.id)).length / day.exercises.length;
-  }, [sessions, today]);
+  }, [sessions, today, program]);
 
   const logger = useMemo(() => ({ open: setLogging }), []);
 
@@ -111,7 +113,7 @@ export default function App() {
   const workout = useWorkout();
   useEffect(() => {
     currentWorkout(isoDate(today));
-    const day = dayFor(today.getDay());
+    const day = dayFor(today.getDay(), program);
     if (new URLSearchParams(window.location.search).has('entrenar') && day && !currentWorkout(isoDate(today))) beginWorkout(day, today, sessions);
     // Solo al abrir y al cambiar de día
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -141,7 +143,7 @@ export default function App() {
           </motion.div>
         </AnimatePresence>
       </main>
-      <BottomDock view={view} onChange={setView} today={today} progress={progress} block={block} />
+      <BottomDock view={view} onChange={setView} today={today} progress={progress} block={block} onOpenDay={openDay} />
       {loggerUsed && (
         <Suspense fallback={logging ? loggerFallback : null}>
           <SetLogger ex={logging} block={block} today={today} onClose={() => setLogging(null)} />

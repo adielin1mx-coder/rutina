@@ -5,6 +5,8 @@ import type { Exercise } from '@/data/rutina';
 import { fmtWeight, type SetEntry, type Unit } from '@/lib/progression';
 import { rowReady, type Row } from '@/lib/workout';
 import { cn } from '@/lib/utils';
+import { rirText, type PlannedSet } from '@/lib/setPlan';
+import { TechNote } from './SetPlanList';
 import { WeightPicker } from './weights/WeightPicker';
 
 export type { Row };
@@ -58,6 +60,7 @@ export function SetRows({
   step,
   reps,
   placeholders = [],
+  plan = [],
   onConfirm,
   allowAddRemove = true,
 }: {
@@ -68,6 +71,8 @@ export function SetRows({
   step: number;
   reps: [number, number];
   placeholders?: number[];
+  /** RIR esperado y técnica de cada serie. */
+  plan?: PlannedSet[];
   onConfirm?: (i: number) => void;
   allowAddRemove?: boolean;
 }) {
@@ -148,7 +153,7 @@ export function SetRows({
                     placeholder={placeholders[i] ? String(placeholders[i]) : `${reps[0]}–${reps[1]}`}
                     disabled={r.done}
                   />
-                  <NumInput label={`RIR de la serie ${i + 1}`} value={r.rir} onChange={(v) => update(i, 'rir', v)} placeholder="RIR" required={confirmMode} disabled={r.done} />
+                  <NumInput label={`RIR de la serie ${i + 1}`} value={r.rir} onChange={(v) => update(i, 'rir', v)} placeholder={plan[i] ? rirText(plan[i].rir) : 'RIR'} required={confirmMode} disabled={r.done} />
                   {confirmMode && (
                     <button
                       type="button"
@@ -164,6 +169,12 @@ export function SetRows({
                     </button>
                   )}
                 </div>
+                {plan[i] && !r.done && (
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-1 pb-1.5 pl-[2.4rem] text-[12.5px] text-muted-foreground">
+                    <span>{plan[i].rir[1] === 0 ? 'Meta: llega al fallo (RIR 0)' : `Meta: RIR ${rirText(plan[i].rir)}`}</span>
+                    {plan[i].tech && <TechNote tech={plan[i].tech} set={i + 1} />}
+                  </div>
+                )}
                 {/* El selector visual vive debajo de la serie que estás editando */}
                 <AnimatePresence initial={false}>
                   {isActive && pickerOpen && (

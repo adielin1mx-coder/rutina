@@ -5,7 +5,9 @@ import type { Block } from '@/hooks/useBlock';
 import { ExerciseCard } from './ExerciseCard';
 import { WeekStrip } from './WeekStrip';
 import { TYPE_LABEL, typeOf, typeVars, usePrefs } from '@/lib/theme';
-import { recsFor } from '@/data/recomendaciones';
+import { recsOf } from '@/data/programas';
+import { useProgram } from '@/lib/program';
+import { ProgramPicker } from './ProgramPicker';
 import { dateOfWeekday, doneInWeek, doneOn } from '@/lib/adherence';
 import { useStore } from '@/lib/store';
 import { ALL_EXERCISES } from '@/data/rutina';
@@ -13,12 +15,13 @@ import { StartWorkout } from '@/features/workout/StartWorkout';
 
 export function WeekView({ now, selected, onSelect, block }: { now: Date; selected: number; onSelect: (wd: number) => void; block: Block }) {
   const today = now.getDay();
-  const day = dayFor(selected);
+  const program = useProgram();
+  const day = dayFor(selected, program);
   const w = WEEK[selected];
   const sessions = useStore((s) => s.sessions);
   const { showRecs } = usePrefs();
   const date = dateOfWeekday(now, selected);
-  const recs = day && showRecs ? recsFor(day.id) : [];
+  const recs = day && showRecs ? recsOf(day) : [];
   // Rutina: hecho si se registró en ese día de esta semana. Recomendación exclusiva: cualquier día de la semana.
   const recDone = (id: string) => (ALL_EXERCISES.some((e) => e.id === id) ? doneOn(sessions, id, date) : doneInWeek(sessions, id, now));
 
@@ -30,6 +33,8 @@ export function WeekView({ now, selected, onSelect, block }: { now: Date; select
           Cada músculo se entrena 2 veces por semana. Lunes a miércoles son de volumen; jueves y viernes son pesados.
         </p>
       </header>
+
+      <ProgramPicker />
 
       <WeekStrip today={today} selected={selected} onSelect={onSelect} />
 
@@ -88,7 +93,7 @@ export function WeekView({ now, selected, onSelect, block }: { now: Date; select
           ) : (
             <div className="flex items-center gap-3 rounded-2xl border border-dashed p-5 text-muted-foreground">
               <Moon className="size-5" />
-              Día de descanso. Próxima sesión: {nextSession(selected).day.title}, el {WEEK[nextSession(selected).weekday].name.toLowerCase()}.
+              Día de descanso. Próxima sesión: {nextSession(selected, program).day.title}, el {WEEK[nextSession(selected, program).weekday].name.toLowerCase()}.
             </div>
           )}
         </motion.section>

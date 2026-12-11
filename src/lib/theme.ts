@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import type React from 'react';
 import type { Day } from '@/data/rutina';
+import type { Sex } from '@/data/estandares';
 
 /** Tipo de día: hipertrofia (volumen) o fuerza (pesado). */
 export type DayType = 'hyp' | 'str';
@@ -21,11 +22,14 @@ export interface Prefs {
   showRecs: boolean;
   /** Comidas que se deben hacer al día (solo nombres, para el checklist). */
   meals: string[];
+  /** Para los rangos por músculo. Solo en este dispositivo: no se sincroniza. */
+  sex: Sex | null;
+  bodyKg: number | null;
 }
 
 export const DEFAULT_MEALS = ['Desayuno', 'Comida', 'Pre-entreno', 'Post-entreno', 'Cena', 'Colación'];
 /** Paleta validada con dataviz (validate_palette.js, oscuro sobre #121214). */
-export const DEFAULT_PREFS: Prefs = { hyp: '#a855f7', str: '#f2640f', rec: '#0aa8c2', name: 'Ian', showRecs: true, meals: DEFAULT_MEALS };
+export const DEFAULT_PREFS: Prefs = { hyp: '#a855f7', str: '#f2640f', rec: '#0aa8c2', name: 'Ian', showRecs: true, meals: DEFAULT_MEALS, sex: null, bodyKg: null };
 export const PRESETS = ['#ff2d2d', '#f2640f', '#ffc21a', '#3ddc84', '#0aa8c2', '#3b82f6', '#a855f7', '#f472b6'];
 
 const KEY = 'rutina.prefs';
@@ -48,6 +52,8 @@ function read(): Prefs {
         Array.isArray(raw.meals) && raw.meals.some((m) => typeof m === 'string' && m.trim())
           ? raw.meals.filter((m) => typeof m === 'string' && m.trim()).map((m) => m.trim().slice(0, 30))
           : DEFAULT_MEALS,
+      sex: raw.sex === 'hombre' || raw.sex === 'mujer' ? raw.sex : null,
+      bodyKg: typeof raw.bodyKg === 'number' && raw.bodyKg >= 30 && raw.bodyKg <= 300 ? raw.bodyKg : null,
       name: typeof raw.name === 'string' && raw.name.trim() ? raw.name.trim().slice(0, 24) : DEFAULT_PREFS.name,
     };
   } catch {

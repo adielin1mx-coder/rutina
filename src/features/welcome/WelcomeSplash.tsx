@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef } from 'react';
 import { createTimeline, stagger } from 'animejs';
 import { fraseDelDia } from '@/data/frases';
 import { dayFor, WEEK } from '@/data/schedule';
+import { activeProgram } from '@/lib/program';
 import { prefersReducedMotion } from '@/hooks/useAnime';
 import { TYPE_LABEL, typeOf, typeVars, usePrefs } from '@/lib/theme';
 
@@ -37,7 +38,7 @@ export function WelcomeSplash({ today, onDone }: { today: Date; onDone: () => vo
   const leaving = useRef(false);
   const finished = useRef(false);
   const wd = today.getDay();
-  const day = dayFor(wd);
+  const day = dayFor(wd, activeProgram());
   const type = day ? typeOf(day) : null;
   const frase = fraseDelDia(today, type ?? 'rest');
   const reduced = prefersReducedMotion();

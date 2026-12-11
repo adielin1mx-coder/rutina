@@ -48,15 +48,16 @@ export interface RecStats {
   perRec: { rec: Rec; weeks: RecMark[]; pct: number | null }[];
 }
 
-/** Conteo de recomendaciones: esta semana, histórico y las últimas `span` semanas por recomendación. */
-export function recStats(sessions: Record<string, Session>, today: Date, first: string | null, span = 6): RecStats {
+/** Conteo de recomendaciones: esta semana, histórico y las últimas `span` semanas por recomendación.
+ * `list`: las que ofrece el programa activo. */
+export function recStats(sessions: Record<string, Session>, today: Date, first: string | null, span = 6, list: Rec[] = RECS): RecStats {
   const thisMon = mondayOf(today);
   const firstMon = first ? mondayOf(parseIso(first)) : thisMon;
   const nWeeks = Math.max(1, Math.round((thisMon.getTime() - firstMon.getTime()) / (7 * 86_400_000)) + 1);
   const weekAt = (back: number) => new Date(thisMon.getFullYear(), thisMon.getMonth(), thisMon.getDate() - back * 7);
 
   const count = (back: number) =>
-    RECS.reduce(
+    list.reduce(
       (acc, r) => {
         const m = recMark(sessions, r, weekAt(back), today, first);
         if (m !== 'na') acc.offered++;
@@ -73,7 +74,7 @@ export function recStats(sessions: Record<string, Session>, today: Date, first: 
     total.offered += c.offered;
   }
 
-  const perRec = RECS.map((rec) => {
+  const perRec = list.map((rec) => {
     const weeks = Array.from({ length: span }, (_, i) => recMark(sessions, rec, weekAt(span - 1 - i), today, first));
     let done = 0;
     let offered = 0;

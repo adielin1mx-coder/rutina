@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { ArrowRight, BatteryCharging, Moon, Rocket, Sparkles, Utensils } from 'lucide-react';
+import { ArrowRight, BatteryCharging, Moon, Rocket, Sparkles, Target, Utensils } from 'lucide-react';
 import { motion } from 'motion/react';
 import { NumberTicker } from '@/components/ui/number-ticker';
 import { dayFor, nextSession, WEEK } from '@/data/schedule';
@@ -10,14 +10,18 @@ import { useStore } from '@/lib/store';
 import { cn } from '@/lib/utils';
 import { WeekStrip } from '@/features/day/WeekStrip';
 import { TYPE_LABEL, typeOf, typeVars, usePrefs } from '@/lib/theme';
-import { recsFor } from '@/data/recomendaciones';
+import { PROGRAMS, recsOf } from '@/data/programas';
+import { useProgram } from '@/lib/program';
 import { mealsDone } from '@/lib/adherence';
-import { StartWorkout } from '@/features/workout/StartWorkout';
+import { PausedNote } from '@/features/workout/StartWorkout';
+import { useStartWorkout } from '@/hooks/useStartWorkout';
 
 export function TodayView({ today, block, onOpenDay, onMeals }: { today: Date; block: Block; onOpenDay: (weekday: number) => void; onMeals: () => void }) {
   const wd = today.getDay();
-  const day = dayFor(wd);
-  const next = nextSession(wd);
+  const program = useProgram();
+  const day = dayFor(wd, program);
+  const next = nextSession(wd, program);
+  const { otherInfo } = useStartWorkout(day, today);
   const date = isoDate(today);
   const sessions = useStore((s) => s.sessions);
   const loggedToday = useMemo(
@@ -27,7 +31,7 @@ export function TodayView({ today, block, onOpenDay, onMeals }: { today: Date; b
   const { name, showRecs, meals: mealNames } = usePrefs();
   const meals = useStore((s) => s.meals);
   const mealsToday = mealsDone(meals, mealNames, date);
-  const recs = day && showRecs ? recsFor(day.id) : [];
+  const recs = day && showRecs ? recsOf(day) : [];
   const recsDone = recs.filter((r) => loggedToday.has(r.ex.id)).length;
   const type = day ? typeOf(day) : null;
   const dateLabel = today.toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long' });
@@ -90,6 +94,15 @@ export function TodayView({ today, block, onOpenDay, onMeals }: { today: Date; b
           {recs.length > 0 && <Bar label="Recomendadas (opcional)" done={recsDone} total={recs.length} color="var(--rec)" thin />}
         </div>
 
+        {day && (
+          <button
+            onClick={() => onOpenDay(wd)}
+            className="mt-4 mr-2 inline-flex items-center gap-1.5 rounded-full border bg-background/40 px-3 py-1.5 text-[13px] font-semibold transition hover:border-foreground/30"
+          >
+            <Target className="size-4 text-muted-foreground" />
+            {program === 'og' ? 'Rutina OG' : `Prioridad: ${PROGRAMS[program].name.toLowerCase()}`}
+          </button>
+        )}
         <button
           onClick={onMeals}
           className="mt-4 inline-flex items-center gap-2 rounded-full border bg-background/40 px-3 py-1.5 text-[13px] font-semibold transition hover:border-foreground/30"
@@ -111,7 +124,7 @@ export function TodayView({ today, block, onOpenDay, onMeals }: { today: Date; b
 
       <WeekStrip today={wd} selected={wd} onSelect={onOpenDay} />
 
-      {day && <StartWorkout day={day} today={today} />}
+      {otherInfo && <PausedNote text={otherInfo.text} />}
 
       {day && (
         <section className="space-y-3">
@@ -167,7 +180,7 @@ function Bar({ label, done, total, color, thin }: { label: string; done: number;
 function Stat({ label, value, text }: { label: string; value?: number; text?: string }) {
   return (
     <div className="rounded-2xl border bg-background/40 p-3">
-      <p className="font-display tabular text-[34px] leading-none font-black">
+      <p className={cn('font-display tabular leading-none font-black whitespace-nowrap', text ? 'text-[clamp(24px,7vw,34px)] leading-[34px]' : 'text-[34px]')}>
         {value !== undefined ? <NumberTicker value={value} className="text-foreground" /> : text}
       </p>
       <p className="mt-1 text-[12px] text-muted-foreground">{label}</p>
@@ -179,7 +192,7 @@ export function BlockBanner({ block }: { block: Block }) {
   if (!block.started)
     return (
       <Banner icon={Rocket} tone="neon" title="El registro empieza esta semana">
-        Pulsa <b>Registrar</b> en cada ejercicio y anota el peso y las reps que hiciste. Con la primera semana completa empiezan las recomendaciones para subir peso.
+        Toca el botón central para iniciar y anota el peso, las reps y el RIR de cada serie. Con la primera semana completa empiezan las recomendaciones para subir peso.
       </Banner>
     );
   if (block.deload)

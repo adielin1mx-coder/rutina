@@ -3,9 +3,10 @@ import { Skeleton } from './Skeleton';
 
 /**
  * Figura interactiva hecha con anatomy (public/figuras/*.html, generadas con `npm run figuras`).
+ * `hash` elige qué muestra una figura con varias escenas (ejecucion.html#<movimiento>/<implemento>).
  * Va en un iframe perezoso: no carga hasta acercarse a la pantalla y ajusta su alto al contenido.
  */
-export function Figure({ name, title, minHeight = 420 }: { name: string; title: string; minHeight?: number }) {
+export function Figure({ name, hash, title, minHeight = 420 }: { name: string; hash?: string; title: string; minHeight?: number }) {
   const frame = useRef<HTMLIFrameElement>(null);
   const [height, setHeight] = useState(minHeight);
   const [loaded, setLoaded] = useState(false);
@@ -26,7 +27,7 @@ export function Figure({ name, title, minHeight = 420 }: { name: string; title: 
       <iframe
         ref={frame}
         title={title}
-        src={`${import.meta.env.BASE_URL}figuras/${name}.html`}
+        src={`${import.meta.env.BASE_URL}figuras/${name}.html${hash ? `#${hash}` : ''}`}
         loading="lazy"
         onLoad={() => setLoaded(true)}
         style={{ height }}

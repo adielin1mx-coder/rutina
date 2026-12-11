@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { AlertTriangle, Check, Download, ExternalLink, Link2Off, RefreshCw, RotateCcw, Upload } from 'lucide-react';
 import { toast } from 'sonner';
 import { importMeals, pull, saveSession, setSyncConfig, useStore } from '@/lib/store';
+import { BodyForm } from '@/features/body/BodyForm';
 import { Switch } from '@/components/ui/switch';
 import type { Session } from '@/lib/progression';
 import { DEFAULT_PREFS, inkOn, PRESETS, setPrefs, TYPE_LABEL, typeVars, usePrefs, type Tone } from '@/lib/theme';
@@ -64,6 +65,12 @@ export function SettingsView() {
       </header>
 
       <Appearance />
+
+      <section className="grain space-y-3 rounded-2xl border bg-surface p-5">
+        <h2 className="font-display text-3xl font-black">Tu cuerpo</h2>
+        <p className="text-[14px] text-muted-foreground">Se usa para los rangos por músculo en Progreso.</p>
+        <BodyForm onSaved={() => toast.success('Datos guardados')} />
+      </section>
 
       <section className="grain space-y-4 rounded-2xl border bg-surface p-5">
         <h2 className="font-display text-3xl font-black">Google Sheet</h2>

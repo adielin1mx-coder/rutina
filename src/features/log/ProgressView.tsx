@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { lazy, Suspense, useMemo, useState } from 'react';
+import { ViewSkeleton } from '@/components/Skeleton';
 import { AnimatePresence, motion } from 'motion/react';
 import { Check, ChevronDown, Flame, Lightbulb, X } from 'lucide-react';
 import { NumberTicker } from '@/components/ui/number-ticker';
@@ -6,8 +7,9 @@ import { Heatmap, type HeatCell } from '@/components/Heatmap';
 import { isoDate } from '@/lib/date';
 import { loggedByDate, trainingCell } from '@/lib/heatmap';
 import { DAYS, type Exercise } from '@/data/rutina';
+import { dayOf, daysOf, recsOf } from '@/data/programas';
+import { programOn, useProgram, useProgramLog } from '@/lib/program';
 import { exerciseById } from '@/data/catalog';
-import { recsFor } from '@/data/recomendaciones';
 import { useReadyCount } from '@/hooks/useReadyCount';
 import { recStats, type RecMark } from '@/lib/adherence';
 import { WEEK, WEEK_ORDER } from '@/data/schedule';
@@ -23,7 +25,45 @@ import { HistoryChart } from './HistoryChart';
 import { BlockBanner } from '@/features/today/TodayView';
 import { typeOf, typeVars, usePrefs } from '@/lib/theme';
 
+const MusclesView = lazy(() => import('@/features/body/MusclesView'));
+
+const TABS = [
+  ['musculos', 'Músculos'],
+  ['registro', 'Registro'],
+] as const;
+type Tab = (typeof TABS)[number][0];
+
+/** Progreso: el rango de cada músculo y el registro de pesos. `?tab=registro` abre el registro. */
 export function ProgressView({ block, today }: { block: Block; today: Date }) {
+  const [tab, setTab] = useState<Tab>(() => (new URLSearchParams(window.location.search).get('tab') === 'registro' ? 'registro' : 'musculos'));
+  return (
+    <div className="space-y-6">
+      <h1 className="font-display text-[clamp(52px,13vw,88px)] leading-[0.85] font-black uppercase">Progreso</h1>
+      <div role="tablist" aria-label="Progreso" className="grid grid-cols-2 rounded-xl border bg-surface p-1">
+        {TABS.map(([id, label]) => (
+          <button
+            key={id}
+            role="tab"
+            aria-selected={tab === id}
+            onClick={() => setTab(id)}
+            className={cn('h-10 rounded-lg text-[15px] font-semibold transition-colors', tab === id ? 'bg-foreground text-background' : 'text-muted-foreground')}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      {tab === 'musculos' ? (
+        <Suspense fallback={<ViewSkeleton />}>
+          <MusclesView today={today} />
+        </Suspense>
+      ) : (
+        <LogTab block={block} today={today} />
+      )}
+    </div>
+  );
+}
+
+function LogTab({ block, today }: { block: Block; today: Date }) {
   const sessions = useStore((s) => s.sessions);
   const [open, setOpen] = useState<string | null>(null);
 
@@ -33,12 +73,14 @@ export function ProgressView({ block, today }: { block: Block; today: Date }) {
     const all = Object.values(sessions);
     return { sessions: all.length, days: new Set(all.map((s) => s.date)).size, ready };
   }, [sessions, ready]);
-  const recs = useMemo(() => recStats(sessions, today, firstDate(sessions)), [sessions, today]);
+  const program = useProgram();
+  const programLog = useProgramLog();
+  const recs = useMemo(() => recStats(sessions, today, firstDate(sessions), 6, daysOf(program).flatMap(recsOf)), [sessions, today, program]);
   const logged = useMemo(() => loggedByDate(sessions), [sessions]);
   const first = useMemo(() => firstDate(sessions), [sessions]);
   const todayIso = isoDate(today);
   const heatCell = (date: string): HeatCell => {
-    const c = trainingCell(logged, date, todayIso, first);
+    const c = trainingCell(logged, date, todayIso, first, (d) => programOn(programLog, d));
     return {
       value: c.pct,
       vars: typeVars(c.day ? typeOf(c.day) : null),
@@ -50,8 +92,7 @@ export function ProgressView({ block, today }: { block: Block; today: Date }) {
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="font-display text-[clamp(52px,13vw,88px)] leading-[0.85] font-black uppercase">Progreso</h1>
-        <p className="mt-3 max-w-[60ch] text-[15.5px] text-muted-foreground">
+        <p className="max-w-[60ch] text-[15.5px] text-muted-foreground">
           Doble progresión: cuando completes todas las series en el tope del rango, sube entre 2.5 y 5% y vuelve al mínimo.
         </p>
       </header>
@@ -144,11 +185,11 @@ export function ProgressView({ block, today }: { block: Block; today: Date }) {
       )}
 
       {WEEK_ORDER.filter((wd) => WEEK[wd].day).map((wd) => {
-        const day = DAYS[WEEK[wd].day!];
+        const day = dayOf(WEEK[wd].day!, program);
         // Las recomendaciones que repiten un ejercicio de la rutina (talones) ya tienen su fila en su día original.
         const list: { ex: Exercise; rec: boolean }[] = [
           ...day.exercises.map((ex) => ({ ex, rec: false })),
-          ...(showRecs ? recsFor(day.id).filter((r) => r.ex.id.startsWith('rec-')).map((r) => ({ ex: r.ex, rec: true })) : []),
+          ...(showRecs ? recsOf(day).filter((r) => r.ex.id.startsWith('rec-')).map((r) => ({ ex: r.ex, rec: true })) : []),
         ];
         return (
           <section key={wd} style={typeVars(typeOf(day))}>

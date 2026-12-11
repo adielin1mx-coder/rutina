@@ -1,6 +1,6 @@
 ---
 tags: [funcion]
-actualizado: 2026-12-08
+actualizado: 2026-12-11
 fuente: [src/features/workout/WorkoutView.tsx, src/features/workout/StartWorkout.tsx, src/lib/workout.ts, src/lib/workout.test.ts, src/features/log/set-editor.tsx]
 ---
 # Entrenamiento guiado
@@ -25,3 +25,8 @@ Registrar ya no se hace desde las tarjetas: [[Hoy]] es **vista previa** y el bot
 - Lo hecho hoy se corrige con "Editar" en la tarjeta (abre [[Registro de series]]).
 - [[Progreso]] ya no tiene "Registrar".
 - La pantalla se descarga solo al iniciar un entrenamiento. `?entrenar` empieza el de hoy (para pruebas).
+
+## 2026-12-11
+- Se inicia con el **botón central** del dock: desde otra vista lleva a Hoy y en Hoy inicia, continúa o abre el resumen (`hooks/useStartWorkout.tsx`). En descanso abre la próxima sesión. Semana conserva su botón para hacer otro día.
+- Cada serie muestra su meta de RIR y, en la última, la técnica (drop set, parciales o myo-reps) con su instrucción. En arranque y descarga ya no se precarga RIR 0.
+- "Cómo se hace" abre la figura del movimiento → [[Figuras anatomy]].

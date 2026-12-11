@@ -4,6 +4,7 @@ import { animate, stagger } from 'animejs';
 import { dayFor, WEEK, WEEK_ORDER } from '@/data/schedule';
 import { prefersReducedMotion, useAnime } from '@/hooks/useAnime';
 import { TYPE_LABEL, typeOf, typeVars } from '@/lib/theme';
+import { useProgram } from '@/lib/program';
 import { cn } from '@/lib/utils';
 
 /**
@@ -11,6 +12,7 @@ import { cn } from '@/lib/utils';
  * El seleccionado se rellena con ese color y hoy late con un anillo.
  */
 export function WeekStrip({ today, selected, onSelect }: { today: number; selected: number; onSelect: (wd: number) => void }) {
+  const program = useProgram();
   const grid = useAnime<HTMLDivElement>((el) =>
     animate(el.children, {
       opacity: [0, 1],
@@ -29,14 +31,14 @@ export function WeekStrip({ today, selected, onSelect }: { today: number; select
   }, [today, selected]);
 
   const sel = WEEK[selected];
-  const selDay = dayFor(selected);
+  const selDay = dayFor(selected, program);
 
   return (
     <div>
       <div ref={grid} className="grid grid-cols-7 gap-1.5">
         {WEEK_ORDER.map((wd) => {
           const w = WEEK[wd];
-          const day = dayFor(wd);
+          const day = dayFor(wd, program);
           const type = day ? typeOf(day) : null;
           const isSel = wd === selected;
           const isToday = wd === today;

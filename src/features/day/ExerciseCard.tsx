@@ -10,6 +10,9 @@ import { useStore } from '@/lib/store';
 import { fst7Allowed, type Block } from '@/hooks/useBlock';
 import { useVariant } from '@/hooks/useVariant';
 import { rotationHint, withVariant } from '@/lib/variants';
+import { setPlan, techOf } from '@/lib/setPlan';
+import { HowTo } from '@/features/guide/HowTo';
+import { SetPlanList } from '@/features/log/SetPlanList';
 import { cn } from '@/lib/utils';
 
 /**
@@ -109,6 +112,8 @@ export function ExerciseCard({
               {recommendedFst7 && !fst7On && <Chip kind="fst">FST-7 recomendado</Chip>}
             </div>
 
+            <SetPlanList plan={setPlan(vex, { fst7: fst7On, rampUp: block.rampUp, deload: block.deload })} later={fst7On ? undefined : techOf(ex)} className="col-start-2 mt-3 sm:col-span-2" />
+
             {ex.note && variant === 0 && <p className="col-start-2 mt-2.5 text-[14.5px] text-muted-foreground sm:col-span-2">{ex.note}</p>}
             {extra && (
               <p className="col-start-2 mt-2.5 flex gap-2 rounded-xl border border-rec/25 bg-rec/5 p-2.5 text-[13.5px] text-foreground/80 sm:col-span-2">
@@ -140,6 +145,8 @@ export function ExerciseCard({
             !compact && <span className="text-[13px] text-muted-foreground">Sin registros de esta variante</span>
           )}
         </div>
+
+        {!compact && <HowTo ex={ex} variant={variant} className="col-span-full mt-2" />}
 
         {!compact && count > 1 && (
           <>

@@ -1,4 +1,5 @@
-import { DAYS, type Day, type DayId } from './rutina';
+import type { Day, DayId } from './rutina';
+import { dayOf, type ProgramId } from './programas';
 
 /** Índice de JS: 0 = domingo … 6 = sábado. */
 export const WEEK: { short: string; name: string; slug: string; day: DayId | null; label: string; tag: string }[] = [
@@ -14,16 +15,16 @@ export const WEEK: { short: string; name: string; slug: string; day: DayId | nul
 /** Orden de lunes a domingo para mostrar la semana. */
 export const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0];
 
-export const dayFor = (weekday: number): Day | null => {
+export const dayFor = (weekday: number, program: ProgramId): Day | null => {
   const id = WEEK[weekday].day;
-  return id ? DAYS[id] : null;
+  return id ? dayOf(id, program) : null;
 };
 
 /** Próximo día con entrenamiento a partir de mañana. */
-export function nextSession(weekday: number): { weekday: number; day: Day; inDays: number } {
+export function nextSession(weekday: number, program: ProgramId): { weekday: number; day: Day; inDays: number } {
   for (let i = 1; i <= 7; i++) {
     const wd = (weekday + i) % 7;
-    const day = dayFor(wd);
+    const day = dayFor(wd, program);
     if (day) return { weekday: wd, day, inDays: i };
   }
   throw new Error('Semana sin entrenamientos');

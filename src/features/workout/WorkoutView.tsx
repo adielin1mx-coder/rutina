@@ -2,13 +2,13 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowRight, Check, CircleSlash, Flame, Lightbulb, Pause, Trophy, X } from 'lucide-react';
 import { toast } from 'sonner';
-import { DAYS } from '@/data/rutina';
-import { recsFor } from '@/data/recomendaciones';
+import { dayOf, recsOf } from '@/data/programas';
 import { exerciseById } from '@/data/catalog';
 import { WEEK } from '@/data/schedule';
 import { fst7Allowed, type Block } from '@/hooks/useBlock';
 import { isoDate } from '@/lib/date';
-import { advise, FST7_REPS, FST7_SETS, fmtWeight, increment, weightTrend, type Unit } from '@/lib/progression';
+import { setPlan } from '@/lib/setPlan';
+import { advise, FST7_REPS, fmtWeight, increment, weightTrend, type Unit } from '@/lib/progression';
 import { historyOf, saveSession, setUnit, useStore } from '@/lib/store';
 import { typeOf, typeVars, usePrefs } from '@/lib/theme';
 import { cn } from '@/lib/utils';
@@ -18,6 +18,7 @@ import {
   goToStep,
   patchWorkout,
   pauseWorkout,
+  programOfWorkout,
   startRest,
   prefillRir,
   rowsComplete,
@@ -32,6 +33,7 @@ import {
 } from '@/lib/workout';
 import { AdviceBox } from '@/features/log/AdviceBadge';
 import { CurrentWeight } from '@/features/log/CurrentWeight';
+import { HowTo } from '@/features/guide/HowTo';
 import { RestBanner, WorkoutClocks } from './Timers';
 import { emptyRow, SetRows } from '@/features/log/set-editor';
 
@@ -64,8 +66,8 @@ export function WorkoutView({ block, today }: { block: Block; today: Date }) {
   }, [workout?.index, workout?.phase]);
 
   if (!workout || !workout.open) return null;
-  const day = DAYS[workout.dayId];
-  const plan = workoutPlan(day, showRecs ? recsFor(day.id) : []);
+  const day = dayOf(workout.dayId, programOfWorkout(workout));
+  const plan = workoutPlan(day, showRecs ? recsOf(day) : []);
   const date = workout.date;
   const mainCount = plan.filter((p) => !p.optional).length;
   const step = plan[workout.index];
@@ -213,14 +215,15 @@ function ExerciseStep({
   const advice = advise(vex, history, block);
   const trend = weightTrend(history);
   const unit: Unit = unitPref ?? history[0]?.unit ?? historyOf(sessions, ex.id, true)[0]?.unit ?? 'kg';
-  const target = fst7 ? FST7_SETS : block.deload ? Math.ceil(ex.sets / 2) : ex.sets;
+  const plan = setPlan(vex, { fst7, rampUp: block.rampUp, deload: block.deload });
+  const target = plan.length;
   const reps: [number, number] = fst7 ? FST7_REPS : ex.reps;
   const step_ = increment(vex.equip, unit);
 
   const initialRows = () => {
     const prev = history[0];
     const w = !fst7 && advice.next !== undefined ? fmtWeight(advice.next) : prev ? fmtWeight(Math.max(...prev.sets.map((s) => s.w))) : '';
-    return prefillRir(ex, Array.from({ length: target }, () => emptyRow(w)));
+    return prefillRir(ex, Array.from({ length: target }, () => emptyRow(w)), plan);
   };
   const [rows, setRowsState] = useState<Row[]>(() => (draft && draft.variant === variant && draft.rows.length ? draft.rows : initialRows()));
   const [skipOpen, setSkipOpen] = useState(false);
@@ -313,6 +316,8 @@ function ExerciseStep({
         </div>
       )}
 
+      <HowTo ex={ex} variant={variant} />
+
       {!fst7 && trend && <CurrentWeight trend={trend} reps={history[0].sets.map((s) => s.reps)} />}
       {!fst7 && <AdviceBox advice={advice} />}
 
@@ -329,7 +334,7 @@ function ExerciseStep({
         ))}
       </div>
 
-      <SetRows ex={vex} unit={unit} rows={rows} setRows={setRows} step={step_} reps={reps} placeholders={(history[0]?.sets ?? []).map((s) => s.reps)} onConfirm={confirm} allowAddRemove={false} />
+      <SetRows ex={vex} unit={unit} rows={rows} setRows={setRows} step={step_} reps={reps} placeholders={(history[0]?.sets ?? []).map((s) => s.reps)} plan={plan} onConfirm={confirm} allowAddRemove={false} />
 
       <div className="sticky bottom-0 -mx-4 space-y-2 bg-gradient-to-t from-background via-background to-transparent px-4 pt-6 pb-[calc(env(safe-area-inset-bottom,0px)+0.75rem)]">
         <RestBanner workout={workout} />

@@ -38,6 +38,8 @@ App web personal de entrenamiento: rutina **Upper/Lower + PPL de 5 días**, regi
 
 ### Decisiones
 - [[ADR-001 Datos locales con Sheet opcional]] · [[ADR-002 Vistas por estado sin router]] · [[ADR-003 GitHub Pages en rutina]] · [[ADR-004 Rutina base intacta]] · [[ADR-005 Apps Script con text-plain]] · [[ADR-006 Variantes rotativas mixtas]] · [[ADR-007 Registro lineal obligatorio]]
+- [[ADR-008 Programas por prioridad y OG]]
+- [[ADR-009 Rangos por músculo]]
 
 ### Operación
 - [[Ejecutar en desarrollo]] · [[Pruebas]] · [[Despliegue]] · [[Actualizar Code.gs]]

@@ -1,6 +1,6 @@
 ---
 tags: [datos]
-actualizado: 2026-12-02
+actualizado: 2026-12-11
 fuente: [src/data/rutina.ts, src/data/schedule.ts, src/data/catalog.ts, src/data/recomendaciones.ts, src/data/frases.ts]
 ---
 # Rutina y calendario
@@ -19,6 +19,19 @@ Rutina base transcrita del original (Upper/Lower + PPL). Cambios, todos pedidos 
 - `DAYS`: `torso`, `pierna-fuerza`, `empuje`, `jalon`, `pierna-hipertrofia`. Cada día: `title`, `focus`, `minutes`, `heavy` (fuerza o volumen) y `exercises`.
 - `Exercise`: `id`, `name`, `sets`, `reps [min,max]`, `grip`, `effort`, `rir` (null = al fallo), `priority?`, `note?`, `variations`, `kind` (`heavy | compound | isolation`) y `equip` (`barbell | smith | dumbbell | machine | cable | bodyweight`). `kind` y `equip` definen el % de subida y el incremento → [[Doble progresión]].
 - También: `VOLUME`, `GRIPS`, `TECHNIQUES`, `RULES`, `PRIORITIES` (para [[Guía]]) y `ALL_EXERCISES`.
+
+## `data/programas.ts` (2026-12-11)
+Programas por prioridad encima de la rutina original (OG) → [[ADR-008 Programas por prioridad y OG]]. Ejercicios nuevos, siempre al final del día:
+
+| Día | En todos menos OG | Solo con prioridad |
+|---|---|---|
+| Empuje | Rotación externa | Pecho: fondos inclinados |
+| Jalón | Curl inverso | Espalda: pullover |
+| Pierna hipertrofia | Abductores | Hombro: laterales en polea |
+| Torso | – | – |
+| Pierna fuerza | Tibial, Pallof | Brazos: curl martillo · Piernas: extensión unilateral |
+
+`data/musculos.ts`: músculo principal de cada ejercicio. `lib/setPlan.ts`: RIR y técnica de **cada serie**, calculados del texto `effort` (única fuente).
 
 ## `data/schedule.ts`
 `WEEK` indexado como JS (0 = domingo): letra, nombre, `slug` (para `?dia=`), día de rutina y etiqueta. `WEEK_ORDER` = L→D. `dayFor`, `nextSession`, `weekdayOf`.

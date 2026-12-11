@@ -1,6 +1,8 @@
 import { motion } from 'motion/react';
 import { Flame } from 'lucide-react';
-import { GRIPS, PRIORITIES, RULES, TECHNIQUES, VOLUME } from '@/data/rutina';
+import { GRIPS, PRIORITIES, RULES, TECHNIQUES } from '@/data/rutina';
+import { changesOf, PROGRAMS, volumeOf } from '@/data/programas';
+import { useProgram } from '@/lib/program';
 import { FST7_PLAN } from '@/lib/progression';
 import { exerciseById, DAYS } from '@/data/rutina';
 import { WEEK } from '@/data/schedule';
@@ -17,6 +19,9 @@ const SECTIONS = [
   ['fst7', 'FST-7'],
 ] as const;
 
+/** Tope de la escala del volumen (series por semana). */
+const VOLUME_MAX = 28;
+
 /** Navegación interna por JS (el visor del celular bloquea los enlaces con #). */
 function jump(id: string) {
   const el = document.getElementById(id);
@@ -26,6 +31,9 @@ function jump(id: string) {
 }
 
 export function GuideView() {
+  const program = useProgram();
+  const raised = changesOf(program).filter((c) => c.to > c.from);
+  const volume = volumeOf(program);
   return (
     <div className="space-y-12">
       <header>
@@ -79,20 +87,20 @@ export function GuideView() {
         </div>
       </Section>
 
-      <Section id="volumen" title="Volumen semanal" intro="Series directas por semana con los ajustes de prioridad. La banda punteada marca el rango de 10–20 series que recomienda Nippard para los músculos grandes.">
+      <Section id="volumen" title="Volumen semanal" intro={`Series directas por semana con ${program === 'og' ? 'la rutina OG' : `prioridad en ${PROGRAMS[program].name.toLowerCase()}`}. La banda punteada marca el rango de 10–20 series que recomienda Nippard para los músculos grandes.`}>
         <div className="space-y-2.5">
-          {VOLUME.map((v, i) => (
+          {volume.map((v, i) => (
             <div key={v.muscle} className="grid grid-cols-[7.5rem_1fr_2.25rem] items-center gap-3 text-[14px] sm:grid-cols-[11rem_1fr_2.75rem]">
               <span className="leading-tight">{v.muscle}</span>
               <div className="relative h-3.5 overflow-hidden rounded-full bg-surface-2">
                 <motion.div
                   className={cn('absolute inset-y-0 left-0 rounded-full', v.indirect ? 'bg-muted-foreground/60' : 'bg-neon shadow-[0_0_12px_var(--neon)]')}
                   initial={{ width: 0 }}
-                  whileInView={{ width: `${(v.sets / 22) * 100}%` }}
+                  whileInView={{ width: `${(v.sets / VOLUME_MAX) * 100}%` }}
                   viewport={{ once: true }}
                   transition={{ duration: 0.9, delay: i * 0.04, ease: [0.22, 1, 0.36, 1] }}
                 />
-                <span className="absolute inset-y-0 border-x border-dashed border-foreground/50" style={{ left: `${(10 / 22) * 100}%`, width: `${(10 / 22) * 100}%` }} />
+                <span className="absolute inset-y-0 border-x border-dashed border-foreground/50" style={{ left: `${(10 / VOLUME_MAX) * 100}%`, width: `${(10 / VOLUME_MAX) * 100}%` }} />
               </div>
               <b className="font-display tabular text-right text-2xl font-black">{v.sets}</b>
             </div>
@@ -118,6 +126,18 @@ export function GuideView() {
         intro="Los ejercicios con barra roja a la izquierda son los que atacan tus puntos rezagados. El hombro lateral, que ya está bien desarrollado, queda en volumen de mantenimiento."
       >
         <div className="grid gap-2.5 sm:grid-cols-2">
+          {raised.length > 0 && (
+            <Card className="border-t-4 border-t-neon sm:col-span-2">
+              <h3 className="font-display text-[22px] font-extrabold">Ahora: {PROGRAMS[program].name.toLowerCase()}</h3>
+              <ul className="mt-1 list-disc space-y-1 pl-4 text-[14.5px] text-muted-foreground">
+                {raised.map((c) => (
+                  <li key={c.day + c.name}>
+                    {c.name}, {WEEK.find((w) => w.day === c.day)!.name.toLowerCase()}: {c.from ? `de ${c.from} a ${c.to} series` : `${c.to} series, nuevo`}.
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          )}
           {PRIORITIES.map((p) => (
             <Card key={p.name} className="border-t-4 border-t-neon">
               <h3 className="font-display text-[22px] font-extrabold">{p.name}</h3>

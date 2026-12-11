@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { DAYS, exerciseById } from '@/data/rutina';
 import { recsFor } from '@/data/recomendaciones';
 import type { Session } from './progression';
+import { setPlan } from './setPlan';
 import { clock, elapsedMs, pausedSummary, restLeft, stepMs, prefillRir, rowReady, rowsComplete, summaryOf, workoutPlan, type Row, type Workout } from './workout';
 
 const row = (w: string, reps: string, rir: string, done = false): Row => ({ w, reps, rir, done });
@@ -22,10 +23,12 @@ describe('reglas de las series', () => {
 
   it('al fallo, la última serie trae RIR 0', () => {
     const curl = exerciseById('curl-inclinado')!; // rir null
-    const out = prefillRir(curl, [row('10', '', ''), row('10', '', ''), row('10', '', '')]);
-    expect(out.map((r) => r.rir)).toEqual(['', '', '0']);
+    const rows = [row('10', '', ''), row('10', '', ''), row('10', '', '')];
+    expect(prefillRir(curl, rows, setPlan(curl)).map((r) => r.rir)).toEqual(['', '', '0']);
+    // En arranque y descarga no se llega al fallo: nada se precarga.
+    expect(prefillRir(curl, rows, setPlan(curl, { rampUp: true })).map((r) => r.rir)).toEqual(['', '', '']);
     const banca = exerciseById('press-banca')!; // RIR 1: no se precarga
-    expect(prefillRir(banca, [row('80', '', '')])[0].rir).toBe('');
+    expect(prefillRir(banca, [row('80', '', '')], setPlan(banca))[0].rir).toBe('');
   });
 });
 

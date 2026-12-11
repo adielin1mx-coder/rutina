@@ -57,3 +57,64 @@ export function stackSelection(weight: number, unit: Unit) {
   const rest = Math.round((weight - pinned * step) * 100) / 100;
   return { pinned, extra: rest >= extra - 1e-9, rest };
 }
+
+/* ---------- Caída de la mancuerna ---------- */
+
+export interface DropMotion {
+  /** Segundos desde que se suelta hasta que toca el piso. */
+  fall: number;
+  /** Altura de cada rebote, como fracción de la caída (vacío = cae en seco). */
+  bounces: number[];
+  /** Cuánto se aplasta al tocar el piso (0–1). */
+  squash: number;
+  /** Sacudida del piso, en unidades del dibujo. */
+  shake: number;
+  /** Polvo que levanta (0–1). */
+  dust: number;
+  /** Vibración del teléfono al tocar el piso, en ms. */
+  buzz: number;
+}
+
+/** Cómo cae según su peso: la ligera flota y rebota; la pesada cae en seco y sacude el piso. `share` = peso / máximo del rack. */
+export function dropMotion(share: number): DropMotion {
+  const s = Math.min(1, Math.max(0, share));
+  const mix = (light: number, heavy: number) => light + (heavy - light) * s;
+  const first = 0.3 - 0.285 * Math.sqrt(s);
+  return {
+    fall: mix(0.46, 0.22),
+    bounces: [first, first * 0.25].filter((b) => b > 0.025),
+    squash: mix(0, 0.07),
+    shake: s < 0.3 ? 0 : mix(0, 5),
+    dust: s < 0.3 ? 0 : s,
+    buzz: Math.round(mix(5, 45)),
+  };
+}
+
+/** Recorrido de la caída: `y` va de -height (arriba) a 0 (en el piso) y nunca pasa de ahí. */
+export function dropPath(height: number, m: DropMotion) {
+  const y = [-height, 0];
+  const at = [0, m.fall];
+  for (const b of m.bounces) {
+    const half = m.fall * Math.sqrt(b); // misma gravedad que la caída
+    const t = at[at.length - 1];
+    y.push(-height * b, 0);
+    at.push(t + half, t + 2 * half);
+  }
+  const duration = at[at.length - 1];
+  // Cae acelerando y sube frenando.
+  const ease = y.slice(1).map((v) => (v === 0 ? ('easeIn' as const) : ('easeOut' as const)));
+  return { y, times: at.map((t) => t / duration), ease, duration };
+}
+
+/** Medidas del dibujo de la mancuerna, para que quepa completa arriba y en el piso. */
+export const DUMBBELL_BOX = { w: 300, h: 176, floor: 158 };
+export function dumbbellShape(weight: number, unit: Unit) {
+  const rack = dumbbellRack(unit);
+  const share = Math.min(1, Math.max(0, weight) / rack[rack.length - 1]);
+  const size = Math.sqrt(share);
+  const headH = 34 + 62 * size; // alto de cada cabeza
+  const headW = 14 + 26 * size; // grosor de cada cabeza
+  const mid = DUMBBELL_BOX.floor - headH / 2; // centro con la mancuerna en el piso
+  const top = Math.max(34, 6 + headH / 2); // centro más alto sin cortar la cabeza ni el número
+  return { share, headH, headW, mid, height: mid - top };
+}

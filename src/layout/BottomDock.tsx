@@ -1,9 +1,11 @@
 import { useEffect, useRef } from 'react';
 import { motion } from 'motion/react';
 import { animate } from 'animejs';
-import { Check } from 'lucide-react';
+import { Check, Moon, Play, RotateCcw, Trophy } from 'lucide-react';
 import { ProgressRing } from '@/components/ProgressRing';
-import { dayFor, WEEK } from '@/data/schedule';
+import { dayFor, nextSession, WEEK } from '@/data/schedule';
+import { useStartWorkout, type StartState } from '@/hooks/useStartWorkout';
+import { useProgram } from '@/lib/program';
 import { prefersReducedMotion } from '@/hooks/useAnime';
 import { useHideOnScroll } from '@/hooks/useScrollDirection';
 import { useReadyCount } from '@/hooks/useReadyCount';
@@ -15,18 +17,41 @@ import { DOCK_LEFT, DOCK_RIGHT, VIEWS, type ViewId } from './views';
 const haptic = () => navigator.vibrate?.(8);
 
 /**
- * Dock flotante con botón central: "Hoy" sobresale con el color del tipo de día y un anillo
- * con el avance de la sesión. Las demás pestañas comparten un indicador líquido.
- * Se esconde al bajar y vuelve al subir.
+ * Dock flotante con botón central: sobresale con el color del tipo de día y un anillo con el avance.
+ * Desde otra vista lleva a Hoy; estando en Hoy, inicia el entrenamiento (o lo continúa). Las demás pestañas comparten un indicador líquido.
+ * Se esconde al bajar y vuelve al subir; en Hoy se queda, porque ahí es el botón de iniciar.
  */
-export function BottomDock({ view, onChange, today, progress, block }: { view: ViewId; onChange: (v: ViewId) => void; today: Date; progress: number; block: Block }) {
-  const hidden = useHideOnScroll();
+export function BottomDock({
+  view,
+  onChange,
+  today,
+  progress,
+  block,
+  onOpenDay,
+}: {
+  view: ViewId;
+  onChange: (v: ViewId) => void;
+  today: Date;
+  progress: number;
+  block: Block;
+  onOpenDay: (weekday: number) => void;
+}) {
+  const program = useProgram();
   const ready = useReadyCount(block);
   const wd = today.getDay();
-  const day = dayFor(wd);
+  const day = dayFor(wd, program);
+  const hidden = useHideOnScroll() && view !== 'hoy';
+  const start = useStartWorkout(day, today);
   const go = (v: ViewId) => {
     haptic();
     onChange(v);
+  };
+
+  const center = () => {
+    if (view !== 'hoy') return go('hoy');
+    haptic();
+    if (day) start.press();
+    else onOpenDay(nextSession(wd, program).weekday);
   };
 
   return (
@@ -48,12 +73,13 @@ export function BottomDock({ view, onChange, today, progress, block }: { view: V
           {DOCK_LEFT.map((id) => (
             <Tab key={id} id={id} active={view === id} onClick={() => go(id)} badge={id === 'progreso' ? ready : 0} />
           ))}
-          <TodayButton active={view === 'hoy'} onClick={() => go('hoy')} letter={WEEK[wd].short} rest={!day} progress={progress} />
+          <CenterButton active={view === 'hoy'} onClick={center} letter={WEEK[wd].short} rest={!day} progress={progress} start={start.state} />
           {DOCK_RIGHT.map((id) => (
             <Tab key={id} id={id} active={view === id} onClick={() => go(id)} />
           ))}
         </div>
       </div>
+      {start.dialog}
     </nav>
   );
 }
@@ -104,9 +130,17 @@ function Tab({ id, active, onClick, badge = 0 }: { id: ViewId; active: boolean; 
   );
 }
 
-function TodayButton({ active, onClick, letter, rest, progress }: { active: boolean; onClick: () => void; letter: string; rest: boolean; progress: number }) {
+const START: Record<StartState, { icon: typeof Play; text: string; label: string }> = {
+  start: { icon: Play, text: 'Iniciar', label: 'Iniciar entrenamiento' },
+  resume: { icon: RotateCcw, text: 'Continuar', label: 'Continuar entrenamiento' },
+  summary: { icon: Trophy, text: 'Resumen', label: 'Ver el resumen' },
+};
+
+function CenterButton({ active, onClick, letter, rest, progress, start }: { active: boolean; onClick: () => void; letter: string; rest: boolean; progress: number; start: StartState }) {
   const btn = useRef<HTMLButtonElement>(null);
   const complete = !rest && progress >= 1;
+  const { icon: Icon, text, label } = START[start];
+  const pct = `${Math.round(progress * 100)}% registrado`;
   useEffect(() => {
     if (!complete || !btn.current || prefersReducedMotion()) return;
     const a = animate(btn.current, { scale: [1, 1.12, 1], duration: 700, ease: 'outElastic(1, .5)' });
@@ -120,7 +154,7 @@ function TodayButton({ active, onClick, letter, rest, progress }: { active: bool
         type="button"
         onClick={onClick}
         aria-current={active ? 'page' : undefined}
-        aria-label={`Hoy${rest ? ', descanso' : `, ${Math.round(progress * 100)}% registrado`}`}
+        aria-label={!active ? `Hoy, ${rest ? 'descanso' : pct}` : rest ? 'Ver la próxima sesión' : `${label}, ${pct}`}
         className="relative -mt-9 rounded-full transition-transform active:scale-95"
       >
         <span className={cn('absolute inset-1 rounded-full blur-xl transition-opacity', rest ? 'bg-foreground/10' : 'bg-(--c)/50', active ? 'opacity-100' : 'opacity-50')} />
@@ -132,12 +166,14 @@ function TodayButton({ active, onClick, letter, rest, progress }: { active: bool
             )}
           >
             <span className="flex flex-col items-center leading-none">
-              {complete ? (
+              {active ? (
+                rest ? <Moon className="size-6 text-muted-foreground" /> : <Icon className={cn('size-6', start === 'start' && 'fill-current')} strokeWidth={2.5} />
+              ) : complete ? (
                 <Check className="size-6" strokeWidth={3.5} />
               ) : (
                 <span className={cn('font-display text-[26px] font-black', rest && 'text-muted-foreground')}>{letter}</span>
               )}
-              <span className={cn('mt-0.5 text-[10.5px] font-bold', rest && 'text-muted-foreground')}>Hoy</span>
+              <span className={cn('mt-0.5 text-[10.5px] font-bold', rest && 'text-muted-foreground')}>{!active ? 'Hoy' : rest ? 'Próxima' : text}</span>
             </span>
           </span>
         </ProgressRing>

@@ -1,6 +1,6 @@
 ---
 tags: [funcion]
-actualizado: 2026-12-02
+actualizado: 2026-12-11
 fuente: [src/features/today/TodayView.tsx, src/layout/BottomDock.tsx]
 ---
 # Hoy
@@ -16,3 +16,6 @@ Vista inicial y **vista previa** del día: arriba el botón **INICIAR ENTRENAMIE
 - En descanso muestra la próxima sesión (`nextSession`).
 
 El botón central del dock muestra la letra del día y un anillo con el % de ejercicios registrados hoy; al llegar a 100% cambia a ✓.
+
+## 2026-12-11
+- El botón grande de iniciar se quitó: ahora es el botón central del dock. Una etiqueta muestra la prioridad activa y lleva a Semana.

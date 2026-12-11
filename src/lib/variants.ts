@@ -26,6 +26,8 @@ export function inferEquip(name: string, fallback: Equip): Equip {
   const n = name.toLowerCase();
   if (n.includes('smith')) return 'smith';
   if (n.includes('mancuerna')) return 'dumbbell';
+  // Agarres de polea, no barras olímpicas: no suman 20 kg ni llevan discos.
+  if (n.includes('barra v') || n.includes('barra ancha')) return 'cable';
   if (n.includes('polea') || n.includes('cable') || n.includes('cuerda')) return 'cable';
   if (n.includes('máquina') || n.includes('maquina') || n.includes('pec deck') || n.includes('hammer') || n.includes('prensa')) return 'machine';
   if (n.includes('barra') || n.includes('landmine')) return 'barbell';

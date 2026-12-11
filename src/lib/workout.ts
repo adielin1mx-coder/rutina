@@ -1,9 +1,11 @@
 import { useSyncExternalStore } from 'react';
 import type { Day, DayId, Exercise } from '@/data/rutina';
+import type { ProgramId } from '@/data/programas';
 import type { Rec } from '@/data/recomendaciones';
 import { exerciseById } from '@/data/catalog';
 import { bestE1rm, liftedBar, type Session, type Unit } from './progression';
 import { withVariant } from './variants';
+import type { PlannedSet } from './setPlan';
 
 /*
  * Entrenamiento guiado: la sesión se hace en orden y no se avanza sin registrar
@@ -19,10 +21,10 @@ export const rowReady = (r: Row) => r.w !== '' && Number(r.w) >= 0 && Number(r.r
 /** Todas las series objetivo hechas (✓) y completas. */
 export const rowsComplete = (rows: Row[], target: number) => rows.length >= target && rows.slice(0, target).every((r) => r.done && rowReady(r));
 
-/** En ejercicios al fallo (rir null), la última serie trae RIR 0 si está vacía. */
-export function prefillRir(ex: Exercise, rows: Row[]): Row[] {
-  if (ex.rir !== null || !rows.length) return rows;
-  return rows.map((r, i) => (i === rows.length - 1 && r.rir === '' ? { ...r, rir: '0' } : r));
+/** En ejercicios al fallo (rir null), las series planeadas al fallo traen RIR 0 si están vacías. */
+export function prefillRir(ex: Exercise, rows: Row[], plan: PlannedSet[]): Row[] {
+  if (ex.rir !== null) return rows;
+  return rows.map((r, i) => (plan[i]?.rir[1] === 0 && r.rir === '' ? { ...r, rir: '0' } : r));
 }
 
 export interface Step {
@@ -88,6 +90,8 @@ export interface Draft {
 export interface Workout {
   date: string;
   dayId: DayId;
+  /** Programa con el que se inició: cambiar de prioridad no altera una sesión a medias. */
+  program?: ProgramId;
   startedAt: number;
   index: number;
   phase: Phase;
@@ -169,9 +173,12 @@ export function currentWorkout(date: string) {
   return workout;
 }
 
-export function startWorkout(date: string, dayId: DayId, index: number) {
+/** Los entrenamientos guardados antes de los programas eran de la rutina original. */
+export const programOfWorkout = (w: Workout): ProgramId => w.program ?? 'og';
+
+export function startWorkout(date: string, dayId: DayId, index: number, program: ProgramId) {
   const now = Date.now();
-  commit({ date, dayId, startedAt: now, index, phase: 'main', skipped: {}, drafts: {}, open: true, pausedMs: 0, pausedAt: null, stepStartedAt: now, restUntil: null });
+  commit({ date, dayId, program, startedAt: now, index, phase: 'main', skipped: {}, drafts: {}, open: true, pausedMs: 0, pausedAt: null, stepStartedAt: now, restUntil: null });
 }
 
 /** Pausar: el cronómetro se detiene hasta continuar. */

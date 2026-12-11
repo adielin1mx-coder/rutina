@@ -1,6 +1,6 @@
 ---
 tags: [logica, diseño]
-actualizado: 2026-12-02
+actualizado: 2026-12-11
 fuente: [src/lib/heatmap.ts, src/components/Heatmap.tsx, src/lib/heatmap.test.ts]
 ---
 # Mapa de calor
@@ -17,3 +17,6 @@ fuente: [src/lib/heatmap.ts, src/components/Heatmap.tsx, src/lib/heatmap.test.ts
 - Con los ejercicios nuevos, los días de Torso y Jalón anteriores al 2026-12-02 pueden verse un poco menos completos (hay un ejercicio más en el total).
 
 Usado en [[Progreso]] (entrenamientos) y [[Comidas]] (historial). Ideas de mejora en [[Mejoras propuestas]].
+
+## 2026-12-11
+- Cada día se compara con el programa que regía en esa fecha (`programOn`); los ejercicios nuevos no bajan los porcentajes pasados.

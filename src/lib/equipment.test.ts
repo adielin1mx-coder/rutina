@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { exerciseById } from '@/data/catalog';
-import { dumbbellRack, pickerKind, stackSelection } from './equipment';
+import { DUMBBELL_BOX, dropMotion, dropPath, dumbbellRack, dumbbellShape, pickerKind, stackSelection } from './equipment';
 import { platesTotal } from './plates';
 import { withVariant } from './variants';
 
@@ -35,5 +35,31 @@ describe('pesos', () => {
   it('peso de discos (sin barra)', () => {
     expect(platesTotal([20, 10])).toBe(60);
     expect(platesTotal([45, 25])).toBe(140);
+  });
+});
+
+describe('caída de la mancuerna', () => {
+  it('siempre cabe completa en el recuadro, arriba y en el piso', () => {
+    for (const unit of ['kg', 'lb'] as const)
+      for (const w of dumbbellRack(unit)) {
+        const { share, headH, headW, mid, height } = dumbbellShape(w, unit);
+        const path = dropPath(height, dropMotion(share));
+        expect(height).toBeGreaterThan(20);
+        for (const y of path.y) {
+          expect(mid + y - headH / 2).toBeGreaterThanOrEqual(6 - 1e-9);
+          expect(mid + y + headH / 2).toBeLessThanOrEqual(DUMBBELL_BOX.floor + 1e-9);
+        }
+        expect(2 * (48 + headW)).toBeLessThan(DUMBBELL_BOX.w);
+        expect(path.times.at(-1)).toBe(1);
+      }
+  });
+
+  it('la ligera rebota; la pesada cae más rápido, en seco, y sacude el piso', () => {
+    const [light, mid, heavy] = [5, 25, 50].map((w) => dropMotion(w / 50));
+    expect([light, mid, heavy].map((m) => m.bounces.length)).toEqual([2, 1, 0]);
+    expect(heavy.fall).toBeLessThan(light.fall);
+    expect(light.shake).toBe(0);
+    expect(heavy.shake).toBeGreaterThan(mid.shake);
+    expect(heavy.buzz).toBeGreaterThan(light.buzz);
   });
 });

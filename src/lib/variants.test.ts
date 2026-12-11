@@ -44,6 +44,8 @@ describe('withVariant', () => {
     expect(inferEquip('Curl en polea con cuerda', 'dumbbell')).toBe('cable');
     expect(inferEquip('Remo Meadows con barra landmine', 'dumbbell')).toBe('barbell');
     expect(inferEquip('Chin-ups', 'cable')).toBe('cable');
+    expect(inferEquip('Con barra V', 'cable')).toBe('cable');
+    expect(inferEquip('Con barra ancha', 'cable')).toBe('cable');
   });
 });
 

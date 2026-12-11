@@ -1,0 +1,2456 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Ejecución</title><style>
+.iso{
+  --anatomy-page:#0b0b0b;--anatomy-card:#131313;--anatomy-text:#a3a3a3;--anatomy-strong:#e6e6e6;--anatomy-muted:#6e6e6e;
+  --anatomy-paper:#131313;--anatomy-face:#1b1b1b;--anatomy-top:#1c1c1c;
+  --anatomy-shade-0:#0f0f0f;--anatomy-shade-1:#121212;--anatomy-shade-2:#151515;--anatomy-shade-3:#181818;
+  --anatomy-lit-top:#262626;--anatomy-lit-shade:#1d1d1d;
+  --anatomy-hi:#d4d4d4;--anatomy-mid:#6a6a6a;--anatomy-lo:#3e3e3e;--anatomy-faint:#2a2a2a;--anatomy-lit:#ffffff;
+  --anatomy-halo:#050505;--anatomy-halo-opacity:.9;--anatomy-dot:#e6e6e6;
+  --anatomy-red:#ff6b6b;--anatomy-green:#6be0a0;--anatomy-blue:#6b9bff;
+  --anatomy-weight:.6px;--anatomy-ease:cubic-bezier(.32,.72,0,1);
+  --anatomy-mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --anatomy-lift:inset 0 1px 0 0 #ffffff0a,inset 0 0 0 1px #ffffff06,0 0 0 1px #00000026,0 1px 1px -.5px #00000014,0 3px 3px -1.5px #00000014,0 6px 6px -3px #00000014,0 12px 12px -6px #00000014;
+}
+.iso[data-theme="light"]{
+  --anatomy-page:#f2f2ef;--anatomy-card:#fbfbfa;--anatomy-text:#57575a;--anatomy-strong:#18181a;--anatomy-muted:#8c8c90;
+  --anatomy-paper:#fbfbfa;--anatomy-face:#ffffff;--anatomy-top:#ffffff;
+  --anatomy-shade-0:#dcdcd9;--anatomy-shade-1:#e5e5e2;--anatomy-shade-2:#ededea;--anatomy-shade-3:#f4f4f1;
+  --anatomy-lit-top:#ffffff;--anatomy-lit-shade:#eeeeeb;
+  --anatomy-hi:#26262a;--anatomy-mid:#8a8a8f;--anatomy-lo:#b4b4b8;--anatomy-faint:#d4d4d6;--anatomy-lit:#000000;
+  --anatomy-halo:#8a8a80;--anatomy-halo-opacity:.32;--anatomy-dot:#3a3a3e;
+  --anatomy-red:#e5484d;--anatomy-green:#30a46c;--anatomy-blue:#3e63dd;
+  --anatomy-lift:inset 0 1px 0 0 #ffffff,0 0 0 1px #0000000f,0 1px 1px -.5px #0000000a,0 3px 3px -1.5px #0000000a,0 6px 6px -3px #0000000a,0 12px 12px -6px #0000000a;
+}
+.iso-svg{display:block;width:100%;height:auto;overflow:visible}
+.iso-svg path,.iso-svg circle{vector-effect:non-scaling-stroke}
+.iso-fill{fill:var(--anatomy-paper);stroke:none}
+.iso-solid[data-lit]>.iso-fill{fill:var(--anatomy-face)}
+.iso-shade,.iso-top{stroke:none}
+.iso-shade[data-shade="0"]{fill:var(--anatomy-shade-0)}
+.iso-shade[data-shade="1"]{fill:var(--anatomy-shade-1)}
+.iso-shade[data-shade="2"]{fill:var(--anatomy-shade-2)}
+.iso-shade[data-shade="3"]{fill:var(--anatomy-shade-3)}
+.iso-top{fill:var(--anatomy-top)}
+.iso-solid[data-lit]>.iso-top{fill:var(--anatomy-lit-top)}
+.iso-solid[data-lit]>.iso-shade{fill:var(--anatomy-lit-shade)}
+.iso-solid[data-seamless]>.iso-shade,.iso-solid[data-seamless]>.iso-top{stroke-width:.4;stroke-linejoin:round}
+.iso-solid[data-seamless]>.iso-shade[data-shade="0"]{stroke:var(--anatomy-shade-0)}
+.iso-solid[data-seamless]>.iso-shade[data-shade="1"]{stroke:var(--anatomy-shade-1)}
+.iso-solid[data-seamless]>.iso-shade[data-shade="2"]{stroke:var(--anatomy-shade-2)}
+.iso-solid[data-seamless]>.iso-shade[data-shade="3"]{stroke:var(--anatomy-shade-3)}
+.iso-solid[data-seamless]>.iso-top{stroke:var(--anatomy-top)}
+.iso-solid[data-seamless][data-lit]>.iso-top{stroke:var(--anatomy-lit-top)}
+.iso-solid[data-seamless][data-lit]>.iso-shade{stroke:var(--anatomy-lit-shade)}
+.iso-solid[data-lit]>.iso-edge{stroke:var(--anatomy-lit)}
+.iso-halo{fill:var(--anatomy-halo);stroke:none;filter:blur(9px);opacity:var(--anatomy-halo-opacity);transform:translateY(3px)}
+.iso-line{fill:none;stroke:var(--anatomy-lo);stroke-width:var(--anatomy-weight);stroke-linecap:round;stroke-linejoin:round}
+.iso-line[data-tone="hi"]{stroke:var(--anatomy-hi)}
+.iso-line[data-tone="mid"]{stroke:var(--anatomy-mid)}
+.iso-line[data-tone="lo"]{stroke:var(--anatomy-lo)}
+.iso-line[data-tone="faint"]{stroke:var(--anatomy-faint)}
+.iso-line[data-tone="lit"]{stroke:var(--anatomy-lit)}
+.iso-line[data-tone="red"]{stroke:var(--anatomy-red)}
+.iso-line[data-tone="green"]{stroke:var(--anatomy-green)}
+.iso-line[data-tone="blue"]{stroke:var(--anatomy-blue)}
+.iso-line[data-dotted]{stroke-dasharray:.01 3.5;stroke-width:1}
+.iso-line[data-dashed]{stroke-dasharray:3 3}
+.iso-line[data-flow]{stroke-dasharray:2 6}
+.iso-wire-end{fill:var(--anatomy-paper);stroke:var(--anatomy-lo);stroke-width:var(--anatomy-weight)}
+.iso-wire[data-tone="hi"] .iso-wire-end{stroke:var(--anatomy-hi)}
+.iso-wire[data-tone="mid"] .iso-wire-end{stroke:var(--anatomy-mid)}
+.iso-wire[data-tone="faint"] .iso-wire-end{stroke:var(--anatomy-faint)}
+.iso-wire[data-tone="lit"] .iso-wire-end{stroke:var(--anatomy-lit)}
+.iso-dots circle{fill:var(--anatomy-dot);stroke:none;opacity:.32}
+.iso-dots[data-tone="hi"] circle{opacity:.85}
+.iso-dots[data-tone="mid"] circle{opacity:.45}
+.iso-dots[data-tone="lo"] circle{opacity:.22}
+.iso-dots[data-tone="faint"] circle{opacity:.12}
+.iso-face-text{fill:var(--anatomy-mid);font-family:var(--anatomy-mono);letter-spacing:.04em}
+.iso-face-text[data-tone="hi"]{fill:var(--anatomy-hi)}
+.iso-face-text[data-tone="lo"]{fill:var(--anatomy-lo)}
+.iso-face-text[data-tone="faint"]{fill:var(--anatomy-faint)}
+.tb-body{fill:var(--anatomy-shade-2);stroke:none}
+.tb-shine{fill:var(--anatomy-top);stroke:none}
+.tb-shade{fill:var(--anatomy-shade-0);stroke:none}
+.tb-ring{fill:none;stroke:var(--anatomy-lo);stroke-width:.45;stroke-linecap:butt;stroke-linejoin:round}
+.tb-ring[data-tone="mid"]{stroke:var(--anatomy-mid)}
+.tb-ring[data-tone="faint"]{stroke:var(--anatomy-faint)}
+.tb-ring[data-tone="hi"]{stroke:var(--anatomy-hi)}
+@keyframes iso-flow{to{stroke-dashoffset:-32}}
+@keyframes iso-pulse{0%,100%{opacity:.18}12%{opacity:1}40%{opacity:.18}}
+.iso-line[data-flow]{animation:iso-flow 1600ms linear infinite}
+.iso-dots circle[data-pulse]{animation:iso-pulse 1600ms steps(1,end) infinite;animation-delay:var(--pulse-at,0ms)}
+.iso-figure{margin:32px 0 36px}
+.iso-plate{position:relative;padding:52px 24px;border-radius:0;background:var(--anatomy-card);box-shadow:0 0 0 1px var(--anatomy-mid);--anatomy-paper:var(--anatomy-card)}
+.iso-plate-corners{position:absolute;inset:18px 20px;pointer-events:none}
+.iso-plate-corner{position:absolute;color:var(--anatomy-muted);font-family:var(--anatomy-mono);font-size:10.5px;line-height:1;letter-spacing:.04em;white-space:nowrap}
+.iso-plate-corner[data-corner="fig"]{top:0;left:0;color:var(--anatomy-text)}
+.iso-plate-corner[data-corner="title"]{top:0;right:0;text-transform:uppercase;letter-spacing:.1em}
+.iso-plate-corner[data-corner="hint"]{bottom:0;left:0;text-transform:uppercase;letter-spacing:.1em}
+.iso-plate-corner[data-corner="readout"]{right:0;bottom:0;color:var(--anatomy-text);font-variant-numeric:tabular-nums}
+.iso-plate .iso-svg{margin:0 auto}
+.iso-legend{display:grid;gap:8px;margin-top:12px;color:var(--anatomy-muted);font-size:13px;line-height:1.55}
+.iso-keys{display:flex;flex-wrap:wrap;gap:6px 18px}
+.iso-key{display:inline-flex;align-items:center;gap:7px}
+.iso-swatch{width:16px;height:10px;flex:none;overflow:visible}
+.iso-swatch path{fill:none;stroke:var(--anatomy-hi);stroke-width:1;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round}
+.iso-swatch[data-mark="raised"] path,.iso-swatch[data-mark="flat"] path{stroke:var(--anatomy-mid)}
+.iso-swatch[data-mark="lit"] path{stroke:var(--anatomy-lit)}
+.iso-swatch[data-mark="dim"] path{stroke:var(--anatomy-lo)}
+.iso-swatch[data-mark="dotted"] path{stroke-dasharray:.01 3;stroke-width:1.4}
+.iso-swatch[data-mark="dashed"] path{stroke-dasharray:3 2.5}
+.iso-swatch[data-mark="red"] path{stroke:var(--anatomy-red)}
+.iso-swatch[data-mark="green"] path{stroke:var(--anatomy-green)}
+.iso-swatch[data-mark="blue"] path{stroke:var(--anatomy-blue)}
+.iso-swatch-crease{stroke:var(--anatomy-lo)!important}
+@media (max-width:560px){.iso-plate{padding:48px 12px 70px}.iso-plate-corner[data-corner="hint"]{bottom:18px}}
+@media (prefers-reduced-motion:reduce){.iso-line[data-flow],.iso-dots circle[data-pulse]{animation:none}}
+
+*{box-sizing:border-box}
+html{color-scheme:dark}
+body[data-theme="light"]{color-scheme:light}
+body{margin:0;background:var(--anatomy-page);color:var(--anatomy-text);font:14px/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+.iso-page{width:min(650px,100% - 32px);margin:64px auto 96px}
+</style><style>
+.iso-stage{touch-action:pan-y;cursor:ew-resize;outline-offset:6px}
+.iso-plate{padding:44px 10px 46px}
+.iso-plate .iso-plate-corner[data-corner="hint"]{bottom:0}
+.iso-page .iso-figure{margin:0}
+.iso-legend{font-size:14px;color:#b9b4b6}
+.iso-caption{display:block;min-height:3em;color:#f4f1ef;font-size:15px}
+.iso-key b{color:#ff8080;font-weight:600}
+.claves{margin:10px 0 2px;padding-left:18px;color:#b9b4b6;font:14px/1.55 system-ui,sans-serif}
+.mq-skin{fill:#34343a;stroke:#97979f;stroke-width:.8;stroke-linejoin:round}
+.mq-skin-hi{fill:#4a4a52;opacity:.75}
+.mq-lit{fill:#d42626;stroke:#ff9a94;stroke-width:.8;stroke-linejoin:round}
+.mq-lit-hi{fill:#ff5a50;opacity:.85}
+</style><style>
+body{background:transparent!important}
+.iso-page{width:100%!important;margin:0!important}
+</style></head><body class="iso" data-theme="dark"><main class="iso-page"><figure class="iso-figure"><div class="iso-plate"><div class="iso-plate-corners" aria-hidden="true"><span class="iso-plate-corner" data-corner="fig">Fig 3</span><span class="iso-plate-corner" data-corner="title">Ejecución</span><span class="iso-plate-corner" data-corner="hint">Desliza a los lados</span><span class="iso-plate-corner" data-corner="readout" data-readout>inicio</span></div><div class="iso-stage" tabindex="0" role="slider" aria-label="Recorrido del movimiento" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><svg xmlns="http://www.w3.org/2000/svg" class="iso-svg" viewBox="0 0 560 470" role="img" aria-label="Maniquí haciendo el ejercicio"><g data-base></g><g data-live></g></svg></div></div><figcaption class="iso-legend"><span class="iso-keys"><span class="iso-key"><svg class="iso-swatch" data-mark="red" viewBox="0 0 16 10" aria-hidden="true"><path d="M1.5 5h13"/></svg>Trabaja: <b data-musculo></b></span></span><span class="iso-caption" data-step-text></span></figcaption></figure><ul class="claves" data-claves></ul></main><script type="module">const AZIMUTH = 45;
+const ELEVATION = 30;
+const SHADES = 4;
+const RADIANS = Math.PI / 180;
+const UNIT = Math.sqrt(1.6);
+function cameraOf({ scale, azimuth = AZIMUTH, elevation = ELEVATION }) {
+    const a = azimuth * RADIANS;
+    const e = elevation * RADIANS;
+    return { sinA: Math.sin(a), cosA: Math.cos(a), sinE: Math.sin(e), cosE: Math.cos(e), k: scale * UNIT };
+}
+function iso([x, y, z], projection) {
+    const { origin } = projection;
+    const { sinA, cosA, sinE, cosE, k } = cameraOf(projection);
+    return [origin[0] + (x * sinA - y * cosA) * k, origin[1] + ((x * cosA + y * sinA) * sinE - z * cosE) * k];
+}
+function towardViewer(projection) {
+    const { sinA, cosA } = cameraOf(projection);
+    return [cosA, sinA];
+}
+function depthOf([x, y, z], projection) {
+    const { sinA, cosA, sinE, cosE } = cameraOf(projection);
+    return (x * cosA + y * sinA) * cosE + z * sinE;
+}
+const tenth = (value) => {
+    const text = (Math.round(value * 10) / 10).toFixed(1).replace(/\.0$/, "");
+    return text === "-0" ? "0" : text;
+};
+function pathOf(points, closed = false) {
+    if (!points.length)
+        return "";
+    return points.map(([x, y], at) => `${at ? "L" : "M"}${tenth(x)} ${tenth(y)}`).join("") + (closed ? "Z" : "");
+}
+const joinPaths = (paths) => paths.filter(Boolean).join("");
+function roundedPlan({ x, y, w, d, r }, steps = 8) {
+    const radius = Math.max(0, Math.min(r, w / 2, d / 2));
+    const corners = [
+        [x + w - radius, y + radius, -90],
+        [x + w - radius, y + d - radius, 0],
+        [x + radius, y + d - radius, 90],
+        [x + radius, y + radius, 180],
+    ];
+    const out = [];
+    for (const [cx, cy, start] of corners) {
+        const count = radius > 0 ? steps : 0;
+        for (let step = 0; step <= count; step++) {
+            const angle = (start + (count ? (90 * step) / count : 45)) * RADIANS;
+            out.push([cx + radius * Math.cos(angle), cy + radius * Math.sin(angle)]);
+        }
+    }
+    return out;
+}
+function signedArea(points) {
+    let area = 0;
+    for (let index = 0; index < points.length; index++) {
+        const [ax, ay] = points[index];
+        const [bx, by] = points[(index + 1) % points.length];
+        area += ax * by - bx * ay;
+    }
+    return area / 2;
+}
+const oriented = (points) => (signedArea(points) < 0 ? [...points].reverse() : points);
+function convexHull(points) {
+    const sorted = [...points].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    if (sorted.length < 3)
+        return sorted;
+    const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+    const lower = [];
+    for (const point of sorted) {
+        while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], point) <= 0)
+            lower.pop();
+        lower.push(point);
+    }
+    const upper = [];
+    for (let index = sorted.length - 1; index >= 0; index--) {
+        const point = sorted[index];
+        while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], point) <= 0)
+            upper.pop();
+        upper.push(point);
+    }
+    return [...lower.slice(0, -1), ...upper.slice(0, -1)];
+}
+function runsOf(flags, want) {
+    const count = flags.length;
+    const runs = [];
+    const start = flags.findIndex((flag, index) => flag !== flags[(index + count - 1) % count]);
+    if (start < 0)
+        return flags[0] === want ? [Array.from({ length: count + 1 }, (_, index) => index % count)] : [];
+    let run = null;
+    for (let step = 0; step < count; step++) {
+        const index = (start + step) % count;
+        if (flags[index] === want) {
+            if (!run)
+                run = [index];
+            run.push((index + 1) % count);
+        }
+        else if (run) {
+            runs.push(run);
+            run = null;
+        }
+    }
+    if (run)
+        runs.push(run);
+    return runs;
+}
+function extrude(ring, z, height, projection, options = {}) {
+    const convex = options.convex ?? true;
+    const count = ring.length;
+    const counter = signedArea(ring) > 0;
+    const [vx, vy] = towardViewer(projection);
+    const { sinA, cosA } = cameraOf(projection);
+    const normals = ring.map(([ax, ay], index) => {
+        const [bx, by] = ring[(index + 1) % count];
+        const dx = bx - ax;
+        const dy = by - ay;
+        const length = Math.hypot(dx, dy) || 1;
+        return (counter ? [dy / length, -dx / length] : [-dy / length, dx / length]);
+    });
+    const facing = normals.map(([nx, ny]) => nx * vx + ny * vy > 1e-9);
+    const top = ring.map(([x, y]) => iso([x, y, z + height], projection));
+    const bottom = ring.map(([x, y]) => iso([x, y, z], projection));
+    const outline = [];
+    const crease = [];
+    for (const run of runsOf(facing, false))
+        outline.push(pathOf(run.map((index) => top[index])));
+    for (const run of runsOf(facing, true)) {
+        crease.push(pathOf(run.map((index) => top[index])));
+        if (height > 0)
+            outline.push(pathOf(run.map((index) => bottom[index])));
+    }
+    if (height > 0) {
+        for (let index = 0; index < count; index++) {
+            if (facing[(index + count - 1) % count] !== facing[index])
+                outline.push(pathOf([top[index], bottom[index]]));
+        }
+    }
+    let fill;
+    if (convex) {
+        fill = pathOf(convexHull([...top, ...bottom]), true);
+    }
+    else {
+        const parts = [pathOf(oriented(top), true), pathOf(oriented(bottom), true)];
+        for (let index = 0; index < count; index++) {
+            if (!facing[index])
+                continue;
+            const next = (index + 1) % count;
+            parts.push(pathOf(oriented([top[index], top[next], bottom[next], bottom[index]]), true));
+        }
+        fill = parts.join("");
+    }
+    const buckets = Array.from({ length: SHADES }, () => []);
+    if (height > 0) {
+        const [lx, ly] = [-sinA, cosA];
+        for (let index = 0; index < count; index++) {
+            if (!facing[index])
+                continue;
+            const [nx, ny] = normals[index];
+            const lit = (nx * lx + ny * ly + 1) / 2;
+            const shade = Math.min(SHADES - 1, Math.max(0, Math.floor(lit * SHADES)));
+            const next = (index + 1) % count;
+            buckets[shade].push(pathOf(oriented([top[index], top[next], bottom[next], bottom[index]]), true));
+        }
+    }
+    let bevel;
+    if (options.bevel && options.bevel > 0) {
+        const by = options.bevel;
+        const inset = ring.map(([x, y], index) => {
+            const [ax, ay] = normals[(index + count - 1) % count];
+            const [bx, by2] = normals[index];
+            const mx = ax + bx;
+            const my = ay + by2;
+            const length = Math.hypot(mx, my) || 1;
+            return [x - (mx / length) * by, y - (my / length) * by];
+        });
+        const insetTop = inset.map(([x, y]) => iso([x, y, z + height], projection));
+        bevel = runsOf(facing, true)
+            .map((run) => pathOf([top[run[0]], ...run.slice(1, -1).map((index) => insetTop[index]), top[run[run.length - 1]]]))
+            .join("");
+    }
+    return {
+        fill,
+        outline: outline.join(""),
+        crease: crease.join(""),
+        top: pathOf(oriented(top), true),
+        shades: buckets.map((paths) => paths.join("")),
+        bevel,
+    };
+}
+const ringOf = (plan, steps = 8) => roundedPlan(plan, steps);
+function slabOf(plan, z, height, projection, steps = 8, bevel = 0) {
+    return extrude(ringOf(plan, steps), z, height, projection, { convex: true, bevel });
+}
+function circleRing(cx, cy, radius, steps = 40) {
+    return Array.from({ length: steps }, (_, step) => {
+        const angle = (step / steps) * Math.PI * 2;
+        return [cx + radius * Math.cos(angle), cy + radius * Math.sin(angle)];
+    });
+}
+function cylinder(cx, cy, radius, z, height, projection, steps = 32, bevel = 0) {
+    return extrude(circleRing(cx, cy, radius, steps), z, height, projection, { convex: true, bevel });
+}
+const insetPlan = ({ x, y, w, d, r }, by) => ({ x: x + by, y: y + by, w: w - by * 2, d: d - by * 2, r: Math.max(0, r - by) });
+function onTop(points, z, projection, closed = false) {
+    return pathOf(points.map(([x, y]) => iso([x, y, z], projection)), closed);
+}
+const planOutline = (plan, z, projection, steps = 8) => onTop(ringOf(plan, steps), z, projection, true);
+const lineOnTop = (from, to, z, projection) => onTop([from, to], z, projection);
+const segment = (from, to, projection) => pathOf([iso(from, projection), iso(to, projection)]);
+const rise = (at, from, to, projection) => segment([at[0], at[1], from], [at[0], at[1], to], projection);
+const ring = (cx, cy, radius, z, projection, steps = 40) => onTop(circleRing(cx, cy, radius, steps), z, projection, true);
+const pointsAt = (points, projection) => points.map((point) => iso(point, projection));
+function dotGrid(x, y, columns, rows, gap, z, projection) {
+    const dots = [];
+    for (let row = 0; row < rows; row++) {
+        for (let column = 0; column < columns; column++)
+            dots.push(iso([x + column * gap, y + row * gap, z], projection));
+    }
+    return dots;
+}
+function corners({ x, y, w, d }, inset = 0) {
+    return [
+        [x + inset, y + inset],
+        [x + w - inset, y + inset],
+        [x + inset, y + d - inset],
+        [x + w - inset, y + d - inset],
+    ];
+}
+function boxCorners({ x, y, w, d }, z0, z1) {
+    const out = [];
+    for (const px of [x, x + w])
+        for (const py of [y, y + d])
+            for (const z of [z0, z1])
+                out.push([px, py, z]);
+    return out;
+}
+function knurl(cx, cy, radius, z0, z1, count, projection, inset = 0.4) {
+    const [vx, vy] = towardViewer(projection);
+    const lines = [];
+    for (let index = 0; index < count; index++) {
+        const angle = (index / count) * Math.PI * 2;
+        const nx = Math.cos(angle);
+        const ny = Math.sin(angle);
+        if (nx * vx + ny * vy < 0.15)
+            continue;
+        lines.push(segment([cx + radius * nx, cy + radius * ny, z0 + inset], [cx + radius * nx, cy + radius * ny, z1 - inset], projection));
+    }
+    return lines.join("");
+}
+function sideArc(cx, cy, radius, z, projection, steps = 24) {
+    const [vx, vy] = towardViewer(projection);
+    const facing = Math.atan2(vy, vx);
+    const points = [];
+    for (let step = 0; step <= steps; step++) {
+        const angle = facing - Math.PI / 2 + (step / steps) * Math.PI;
+        points.push(iso([cx + radius * Math.cos(angle), cy + radius * Math.sin(angle), z], projection));
+    }
+    return pathOf(points);
+}
+function ringSeam(ring, z, projection) {
+    const count = ring.length;
+    const counter = signedArea(ring) > 0;
+    const [vx, vy] = towardViewer(projection);
+    const facing = ring.map(([ax, ay], index) => {
+        const [bx, by] = ring[(index + 1) % count];
+        const dx = bx - ax;
+        const dy = by - ay;
+        const [nx, ny] = counter ? [dy, -dx] : [-dy, dx];
+        return nx * vx + ny * vy > 1e-9;
+    });
+    return runsOf(facing, true).map((run) => pathOf(run.map((index) => iso([ring[index][0], ring[index][1], z], projection)))).join("");
+}
+const sideSeam = (plan, z, projection, steps = 8) => ringSeam(ringOf(plan, steps), z, projection);
+function sideRing(center, radius, axis, projection, steps = 20) {
+    const [px, py, pz] = center;
+    const points = [];
+    for (let step = 0; step < steps; step++) {
+        const angle = (step / steps) * Math.PI * 2;
+        const u = radius * Math.cos(angle);
+        const v = radius * Math.sin(angle);
+        points.push(iso(axis === "x" ? [px, py + u, pz + v] : [px + u, py, pz + v], projection));
+    }
+    return pathOf(points, true);
+}
+function coil(from, to, center, radius, turns, axis, projection, perTurn = 16) {
+    const count = Math.max(1, Math.round(turns * perTurn));
+    const back = [];
+    const front = [];
+    let run = [];
+    let near = null;
+    for (let index = 0; index <= count; index++) {
+        const share = index / count;
+        const angle = share * turns * Math.PI * 2;
+        const u = radius * Math.cos(angle);
+        const v = radius * Math.sin(angle);
+        const along = from + (to - from) * share;
+        const point = axis === "x" ? [along, center[0] + u, center[1] + v] : [center[0] + u, along, center[1] + v];
+        const normal = axis === "x" ? [0, Math.cos(angle), Math.sin(angle)] : [Math.cos(angle), 0, Math.sin(angle)];
+        const facing = depthOf(normal, projection) > 0;
+        const flat = iso(point, projection);
+        if (near === null)
+            near = facing;
+        if (facing !== near) {
+            run.push(flat);
+            (near ? front : back).push(pathOf(run));
+            run = [flat];
+            near = facing;
+            continue;
+        }
+        run.push(flat);
+    }
+    if (run.length > 1)
+        (near ? front : back).push(pathOf(run));
+    return { back: back.join(""), front: front.join("") };
+}
+function topTicks(from, to, step, every, edge, z, lengths, projection, axis = "x") {
+    const minor = [];
+    const major = [];
+    const first = Math.ceil(from / step) * step;
+    for (let at = first, index = Math.round(first / step); at <= to + 1e-9; at += step, index++) {
+        const big = index % every === 0;
+        const length = big ? lengths[1] : lengths[0];
+        const a = axis === "x" ? [at, edge] : [edge, at];
+        const b = axis === "x" ? [at, edge + length] : [edge + length, at];
+        (big ? major : minor).push(lineOnTop(a, b, z, projection));
+    }
+    return { minor: minor.join(""), major: major.join("") };
+}
+function sideTicks(from, to, step, every, face, top, lengths, projection, axis = "x") {
+    const minor = [];
+    const major = [];
+    const first = Math.ceil(from / step) * step;
+    for (let at = first, index = Math.round(first / step); at <= to + 1e-9; at += step, index++) {
+        const big = index % every === 0;
+        const length = big ? lengths[1] : lengths[0];
+        const a = axis === "x" ? [at, face, top] : [face, at, top];
+        const b = axis === "x" ? [at, face, top - length] : [face, at, top - length];
+        (big ? major : minor).push(segment(a, b, projection));
+    }
+    return { minor: minor.join(""), major: major.join("") };
+}
+function radialTicks(cx, cy, radius, count, every, z, lengths, projection, from = 0, span = Math.PI * 2) {
+    const minor = [];
+    const major = [];
+    const closed = Math.abs(span - Math.PI * 2) < 1e-9;
+    const steps = closed ? count : count + 1;
+    for (let index = 0; index < steps; index++) {
+        const angle = from + (index / count) * span;
+        const big = index % every === 0;
+        const inner = radius - (big ? lengths[1] : lengths[0]);
+        const sx = Math.sin(angle);
+        const sy = -Math.cos(angle);
+        (big ? major : minor).push(lineOnTop([cx + sx * inner, cy + sy * inner], [cx + sx * radius, cy + sy * radius], z, projection));
+    }
+    return { minor: minor.join(""), major: major.join("") };
+}
+const haloOf = (plan, z, height, projection) => slabOf(plan, z, height, projection).fill;
+function axisVector(projection, [dx, dy, dz]) {
+    const origin = iso([0, 0, 0], projection);
+    const moved = iso([dx, dy, dz], projection);
+    return [moved[0] - origin[0], moved[1] - origin[1]];
+}
+const fine = (value) => Math.round(value * 100) / 100;
+function translateAlong(projection, by) {
+    const [x, y] = axisVector(projection, by);
+    return `translate(${fine(x)} ${fine(y)})`;
+}
+const thousandth = (value) => Math.round(value * 1000) / 1000;
+function axesAt(at, z, projection) {
+    const origin = iso([at[0], at[1], z], projection);
+    const along = (point) => {
+        const [px, py] = iso(point, projection);
+        return [px - origin[0], py - origin[1]];
+    };
+    return { origin, x: along([at[0] + 1, at[1], z]), y: along([at[0], at[1] + 1, z]), z: along([at[0], at[1], z + 1]) };
+}
+const matrixOf = (u, v, origin) => `matrix(${thousandth(u[0])} ${thousandth(u[1])} ${thousandth(v[0])} ${thousandth(v[1])} ${thousandth(origin[0])} ${thousandth(origin[1])})`;
+function holdStill(element, [dx, dy]) {
+    const text = dx || dy ? `translate(${-dx} ${-dy})` : "";
+    element.querySelectorAll("[data-hold]").forEach((node) => (text ? node.setAttribute("transform", text) : node.removeAttribute("transform")));
+}
+function topMatrix(at, z, projection, along = "x") {
+    const { origin, x, y } = axesAt(at, z, projection);
+    return along === "x" ? matrixOf(x, y, origin) : matrixOf([-y[0], -y[1]], x, origin);
+}
+function sideMatrix(at, z, projection, face) {
+    const { origin, x, y, z: up } = axesAt(at, z, projection);
+    const down = [-up[0], -up[1]];
+    return face === "left" ? matrixOf(x, down, origin) : matrixOf([-y[0], -y[1]], down, origin);
+}
+function screenRise(height, projection) {
+    const { cosE, k } = cameraOf(projection);
+    return height * cosE * k;
+}
+function fitProjection(points, width, height, { pad = 24, headroom = 0, azimuth = AZIMUTH, elevation = ELEVATION } = {}) {
+    const unit = { origin: [0, 0], scale: 1, azimuth, elevation };
+    const flat = points.map((point) => iso(point, unit));
+    const xs = flat.map(([x]) => x);
+    const ys = flat.map(([, y]) => y);
+    const left = Math.min(...xs);
+    const right = Math.max(...xs);
+    const up = Math.min(...ys);
+    const down = Math.max(...ys);
+    const scale = Math.min((width - pad * 2) / (right - left), (height - pad * 2 - headroom) / (down - up));
+    return {
+        origin: [width / 2 - ((left + right) / 2) * scale, headroom + (height - headroom) / 2 - ((up + down) / 2) * scale],
+        scale,
+        azimuth,
+        elevation,
+    };
+}
+const escape = (text) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const attrs = (pairs) => Object.entries(pairs)
+    .filter(([, value]) => value !== undefined && value !== false)
+    .map(([key, value]) => ` ${key}="${escape(String(value))}"`)
+    .join("");
+function solidSvg(paths, { tone = "hi", crease = "faint", halo = false, lit = false, flat = false, className, inner = "" } = {}) {
+    const parts = [];
+    if (halo)
+        parts.push(`<path class="iso-halo" d="${paths.fill}"/>`);
+    parts.push(`<path class="iso-fill" d="${paths.fill}"/>`);
+    if (!flat) {
+        paths.shades.forEach((d, shade) => {
+            if (d)
+                parts.push(`<path class="iso-shade" data-shade="${shade}" d="${d}"/>`);
+        });
+        parts.push(`<path class="iso-top" d="${paths.top}"/>`);
+    }
+    if (crease !== "none" && paths.crease)
+        parts.push(`<path class="iso-line iso-crease" data-tone="${crease}" d="${paths.crease}"/>`);
+    if (crease !== "none" && paths.bevel)
+        parts.push(`<path class="iso-line iso-bevel" data-tone="${crease}" d="${paths.bevel}"/>`);
+    if (inner)
+        parts.push(inner);
+    parts.push(`<path class="iso-line iso-edge" data-tone="${tone}" d="${paths.outline}"/>`);
+    return `<g${attrs({ class: className ? `iso-solid ${className}` : "iso-solid", "data-lit": lit ? "" : undefined, "data-seamless": paths.seamless ? "" : undefined })}>${parts.join("")}</g>`;
+}
+function lineSvg(d, { tone = "lo", dotted = false, dashed = false, flow = false, className, free } = {}) {
+    if (!d)
+        return "";
+    return `<path${attrs({
+        class: className ? `iso-line ${className}` : "iso-line",
+        "data-tone": tone,
+        "data-free": free === true ? "" : free || undefined,
+        "data-dotted": dotted ? "" : undefined,
+        "data-dashed": dashed ? "" : undefined,
+        "data-flow": flow ? "" : undefined,
+        d,
+    })}/>`;
+}
+function dotsSvg(points, { size = 0.5, tone = "mid", pulse = false } = {}) {
+    const dots = points
+        .map(([x, y, alpha], index) => `<circle cx="${tenth(x)}" cy="${tenth(y)}" r="${size}"${alpha !== undefined && alpha < 1 ? ` fill-opacity="${Math.max(0, alpha).toFixed(2)}"` : ""}${pulse ? ` data-pulse="" style="--pulse-at:${(index * 137) % 1600}ms"` : ""}/>`)
+        .join("");
+    return `<g class="iso-dots" data-tone="${tone}">${dots}</g>`;
+}
+function fadedSvg(list, style = {}) {
+    const groups = new Map();
+    for (const entry of list) {
+        const [d, alpha] = Array.isArray(entry) ? entry : [entry.d, entry.alpha];
+        if (!d || !(alpha > 0.02))
+            continue;
+        const level = Math.min(1, Math.round(alpha * 20) / 20);
+        groups.set(level, (groups.get(level) ?? "") + d);
+    }
+    return [...groups].map(([alpha, d]) => (alpha >= 1 ? lineSvg(d, style) : `<g opacity="${alpha.toFixed(2)}">${lineSvg(d, style)}</g>`)).join("");
+}
+function fadeLineSvg(points, { fade = [0, 0], tone = "lo", className, stops = 6 } = {}) {
+    if (points.length < 2)
+        return "";
+    const ease = (t) => t * t * (3 - 2 * t);
+    const hashOf = (text) => {
+        let hash = 2166136261;
+        for (let index = 0; index < text.length; index++)
+            hash = Math.imul(hash ^ text.charCodeAt(index), 16777619);
+        return (hash >>> 0).toString(36);
+    };
+    const lengths = [0];
+    for (let index = 1; index < points.length; index++)
+        lengths.push(lengths[index - 1] + Math.hypot(points[index][0] - points[index - 1][0], points[index][1] - points[index - 1][1]));
+    const at = (length) => {
+        let index = 1;
+        while (index < points.length - 1 && lengths[index] < length)
+            index++;
+        const span = lengths[index] - lengths[index - 1] || 1;
+        const t = Math.max(0, Math.min(1, (length - lengths[index - 1]) / span));
+        return [points[index - 1][0] + (points[index][0] - points[index - 1][0]) * t, points[index - 1][1] + (points[index][1] - points[index - 1][1]) * t];
+    };
+    const pieceOf = (from, to) => [at(from), ...points.filter((_, index) => lengths[index] > from + 1e-6 && lengths[index] < to - 1e-6), at(to)];
+    const total = lengths[lengths.length - 1];
+    if (total < 1e-6)
+        return "";
+    let [start, end] = Array.isArray(fade) ? fade : [fade, fade];
+    if (start + end > total) {
+        const share = total / (start + end);
+        start *= share;
+        end *= share;
+    }
+    const paint = `var(--anatomy-${tone})`;
+    const ramp = (piece, rising) => {
+        const d = pathOf(piece);
+        const [x1, y1] = piece[0];
+        const [x2, y2] = piece[piece.length - 1];
+        const id = `iso-fade-${hashOf(`${d}|${tone}|${rising}`)}`;
+        const marks = Array.from({ length: stops + 1 }, (_, index) => {
+            const t = index / stops;
+            const alpha = ease(rising ? t : 1 - t);
+            return `<stop offset="${t.toFixed(3)}" stop-opacity="${alpha.toFixed(3)}" style="stop-color:${paint}"/>`;
+        }).join("");
+        const gradient = `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${tenth(x1)}" y1="${tenth(y1)}" x2="${tenth(x2)}" y2="${tenth(y2)}">${marks}</linearGradient>`;
+        return `<defs>${gradient}</defs><path${attrs({ class: className ? `iso-line ${className}` : "iso-line", "data-tone": tone, "data-free": rising ? "start" : "end", d, style: `stroke:url(#${id})` })}/>`;
+    };
+    const parts = [];
+    if (start > 0.05)
+        parts.push(ramp(pieceOf(0, start), true));
+    if (total - end - start > 0.05)
+        parts.push(lineSvg(pathOf(pieceOf(start, total - end)), { tone, className }));
+    if (end > 0.05)
+        parts.push(ramp(pieceOf(total - end, total), false));
+    return `<g class="iso-fade">${parts.join("")}</g>`;
+}
+function wireSvg(from, to, { via = [], tone = "lo", dotted = false, dashed = false, flow = false, ends = "both", size = 1.2 } = {}) {
+    const d = pathOf([from, ...via, to]);
+    const end = ([x, y]) => `<circle class="iso-wire-end" cx="${tenth(x)}" cy="${tenth(y)}" r="${size}"/>`;
+    return `<g class="iso-wire" data-tone="${tone}">${lineSvg(d, { tone, dotted, dashed, flow })}${ends === "both" || ends === "from" ? end(from) : ""}${ends === "both" || ends === "to" ? end(to) : ""}</g>`;
+}
+function faceTextSvg(transform, text, { size = 3, tone = "mid", anchor = "start" } = {}) {
+    return `<text class="iso-face-text" data-tone="${tone}" transform="${transform}" font-size="${size}" text-anchor="${anchor}">${escape(text)}</text>`;
+}
+function groupSvg(children, extra = {}) {
+    return `<g${attrs(extra)}>${Array.isArray(children) ? children.join("") : children}</g>`;
+}
+function figureSvg({ width, height, label, body, standalone = false, className }) {
+    const style = standalone ? `<style>${ISO_CSS}</style>` : "";
+    return `<svg${attrs({
+        xmlns: "http://www.w3.org/2000/svg",
+        class: `iso-svg${standalone ? " iso" : ""}${className ? ` ${className}` : ""}`,
+        "data-theme": standalone || undefined,
+        viewBox: `0 0 ${width} ${height}`,
+        role: "img",
+        "aria-label": label,
+    })}>${style}${Array.isArray(body) ? body.join("") : body}</svg>`;
+}
+function swatchSvg(mark) {
+    if (mark === "raised" || mark === "flat" || mark === "lit") {
+        const body = mark === "flat" ? "M2 6.5 8 3.5 14 6.5 8 9.5Z" : "M2 4.5 8 1.5 14 4.5 14 6 8 9 2 6Z";
+        const crease = mark === "flat" ? "" : `<path class="iso-swatch-crease" d="M2 4.5 8 7.5 14 4.5"/>`;
+        return `<svg class="iso-swatch" data-mark="${mark}" viewBox="0 0 16 10" aria-hidden="true"><path d="${body}"/>${crease}</svg>`;
+    }
+    return `<svg class="iso-swatch" data-mark="${mark}" viewBox="0 0 16 10" aria-hidden="true"><path d="M1.5 5h13"/></svg>`;
+}
+function plateHtml({ fig, title, hint, readout = "", keys = [], caption, body }) {
+    const corner = (name, text, extra = "") => `<span class="iso-plate-corner" data-corner="${name}"${extra}>${escape(text)}</span>`;
+    const legend = keys.length || caption
+        ? `<figcaption class="iso-legend">${keys.length ? `<span class="iso-keys">${keys.map((key) => `<span class="iso-key">${swatchSvg(key.mark)}${escape(key.label)}</span>`).join("")}</span>` : ""}${caption ? `<span class="iso-caption">${escape(caption)}</span>` : ""}</figcaption>`
+        : "";
+    return `<figure class="iso-figure"><div class="iso-plate"><div class="iso-plate-corners" aria-hidden="true">${corner("fig", fig)}${title ? corner("title", title) : ""}${hint ? corner("hint", hint) : ""}${corner("readout", readout, " data-readout")}</div>${body}</div>${legend}</figure>`;
+}
+function pageHtml({ title, theme = "dark", body, script = "", width = 650 }) {
+    return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escape(title)}</title><style>${ISO_CSS}${PAGE_CSS.replace("__WIDTH__", String(width))}</style></head><body class="iso" data-theme="${theme}"><main class="iso-page">${body}</main>${script ? `<script type="module">${script.replace(/<\/(script)/gi, "<\\/$1")}<\/script>` : ""}</body></html>`;
+}
+const PAGE_CSS = `
+*{box-sizing:border-box}
+html{color-scheme:dark}
+body[data-theme="light"]{color-scheme:light}
+body{margin:0;background:var(--anatomy-page);color:var(--anatomy-text);font:14px/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+.iso-page{width:min(__WIDTH__px,100% - 32px);margin:64px auto 96px}
+`;
+const ISO_CSS = `
+.iso{
+  --anatomy-page:#0b0b0b;--anatomy-card:#131313;--anatomy-text:#a3a3a3;--anatomy-strong:#e6e6e6;--anatomy-muted:#6e6e6e;
+  --anatomy-paper:#131313;--anatomy-face:#1b1b1b;--anatomy-top:#1c1c1c;
+  --anatomy-shade-0:#0f0f0f;--anatomy-shade-1:#121212;--anatomy-shade-2:#151515;--anatomy-shade-3:#181818;
+  --anatomy-lit-top:#262626;--anatomy-lit-shade:#1d1d1d;
+  --anatomy-hi:#d4d4d4;--anatomy-mid:#6a6a6a;--anatomy-lo:#3e3e3e;--anatomy-faint:#2a2a2a;--anatomy-lit:#ffffff;
+  --anatomy-halo:#050505;--anatomy-halo-opacity:.9;--anatomy-dot:#e6e6e6;
+  --anatomy-red:#ff6b6b;--anatomy-green:#6be0a0;--anatomy-blue:#6b9bff;
+  --anatomy-weight:.6px;--anatomy-ease:cubic-bezier(.32,.72,0,1);
+  --anatomy-mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --anatomy-lift:inset 0 1px 0 0 #ffffff0a,inset 0 0 0 1px #ffffff06,0 0 0 1px #00000026,0 1px 1px -.5px #00000014,0 3px 3px -1.5px #00000014,0 6px 6px -3px #00000014,0 12px 12px -6px #00000014;
+}
+.iso[data-theme="light"]{
+  --anatomy-page:#f2f2ef;--anatomy-card:#fbfbfa;--anatomy-text:#57575a;--anatomy-strong:#18181a;--anatomy-muted:#8c8c90;
+  --anatomy-paper:#fbfbfa;--anatomy-face:#ffffff;--anatomy-top:#ffffff;
+  --anatomy-shade-0:#dcdcd9;--anatomy-shade-1:#e5e5e2;--anatomy-shade-2:#ededea;--anatomy-shade-3:#f4f4f1;
+  --anatomy-lit-top:#ffffff;--anatomy-lit-shade:#eeeeeb;
+  --anatomy-hi:#26262a;--anatomy-mid:#8a8a8f;--anatomy-lo:#b4b4b8;--anatomy-faint:#d4d4d6;--anatomy-lit:#000000;
+  --anatomy-halo:#8a8a80;--anatomy-halo-opacity:.32;--anatomy-dot:#3a3a3e;
+  --anatomy-red:#e5484d;--anatomy-green:#30a46c;--anatomy-blue:#3e63dd;
+  --anatomy-lift:inset 0 1px 0 0 #ffffff,0 0 0 1px #0000000f,0 1px 1px -.5px #0000000a,0 3px 3px -1.5px #0000000a,0 6px 6px -3px #0000000a,0 12px 12px -6px #0000000a;
+}
+.iso-svg{display:block;width:100%;height:auto;overflow:visible}
+.iso-svg path,.iso-svg circle{vector-effect:non-scaling-stroke}
+.iso-fill{fill:var(--anatomy-paper);stroke:none}
+.iso-solid[data-lit]>.iso-fill{fill:var(--anatomy-face)}
+.iso-shade,.iso-top{stroke:none}
+.iso-shade[data-shade="0"]{fill:var(--anatomy-shade-0)}
+.iso-shade[data-shade="1"]{fill:var(--anatomy-shade-1)}
+.iso-shade[data-shade="2"]{fill:var(--anatomy-shade-2)}
+.iso-shade[data-shade="3"]{fill:var(--anatomy-shade-3)}
+.iso-top{fill:var(--anatomy-top)}
+.iso-solid[data-lit]>.iso-top{fill:var(--anatomy-lit-top)}
+.iso-solid[data-lit]>.iso-shade{fill:var(--anatomy-lit-shade)}
+.iso-solid[data-seamless]>.iso-shade,.iso-solid[data-seamless]>.iso-top{stroke-width:.4;stroke-linejoin:round}
+.iso-solid[data-seamless]>.iso-shade[data-shade="0"]{stroke:var(--anatomy-shade-0)}
+.iso-solid[data-seamless]>.iso-shade[data-shade="1"]{stroke:var(--anatomy-shade-1)}
+.iso-solid[data-seamless]>.iso-shade[data-shade="2"]{stroke:var(--anatomy-shade-2)}
+.iso-solid[data-seamless]>.iso-shade[data-shade="3"]{stroke:var(--anatomy-shade-3)}
+.iso-solid[data-seamless]>.iso-top{stroke:var(--anatomy-top)}
+.iso-solid[data-seamless][data-lit]>.iso-top{stroke:var(--anatomy-lit-top)}
+.iso-solid[data-seamless][data-lit]>.iso-shade{stroke:var(--anatomy-lit-shade)}
+.iso-solid[data-lit]>.iso-edge{stroke:var(--anatomy-lit)}
+.iso-halo{fill:var(--anatomy-halo);stroke:none;filter:blur(9px);opacity:var(--anatomy-halo-opacity);transform:translateY(3px)}
+.iso-line{fill:none;stroke:var(--anatomy-lo);stroke-width:var(--anatomy-weight);stroke-linecap:round;stroke-linejoin:round}
+.iso-line[data-tone="hi"]{stroke:var(--anatomy-hi)}
+.iso-line[data-tone="mid"]{stroke:var(--anatomy-mid)}
+.iso-line[data-tone="lo"]{stroke:var(--anatomy-lo)}
+.iso-line[data-tone="faint"]{stroke:var(--anatomy-faint)}
+.iso-line[data-tone="lit"]{stroke:var(--anatomy-lit)}
+.iso-line[data-tone="red"]{stroke:var(--anatomy-red)}
+.iso-line[data-tone="green"]{stroke:var(--anatomy-green)}
+.iso-line[data-tone="blue"]{stroke:var(--anatomy-blue)}
+.iso-line[data-dotted]{stroke-dasharray:.01 3.5;stroke-width:1}
+.iso-line[data-dashed]{stroke-dasharray:3 3}
+.iso-line[data-flow]{stroke-dasharray:2 6}
+.iso-wire-end{fill:var(--anatomy-paper);stroke:var(--anatomy-lo);stroke-width:var(--anatomy-weight)}
+.iso-wire[data-tone="hi"] .iso-wire-end{stroke:var(--anatomy-hi)}
+.iso-wire[data-tone="mid"] .iso-wire-end{stroke:var(--anatomy-mid)}
+.iso-wire[data-tone="faint"] .iso-wire-end{stroke:var(--anatomy-faint)}
+.iso-wire[data-tone="lit"] .iso-wire-end{stroke:var(--anatomy-lit)}
+.iso-dots circle{fill:var(--anatomy-dot);stroke:none;opacity:.32}
+.iso-dots[data-tone="hi"] circle{opacity:.85}
+.iso-dots[data-tone="mid"] circle{opacity:.45}
+.iso-dots[data-tone="lo"] circle{opacity:.22}
+.iso-dots[data-tone="faint"] circle{opacity:.12}
+.iso-face-text{fill:var(--anatomy-mid);font-family:var(--anatomy-mono);letter-spacing:.04em}
+.iso-face-text[data-tone="hi"]{fill:var(--anatomy-hi)}
+.iso-face-text[data-tone="lo"]{fill:var(--anatomy-lo)}
+.iso-face-text[data-tone="faint"]{fill:var(--anatomy-faint)}
+.tb-body{fill:var(--anatomy-shade-2);stroke:none}
+.tb-shine{fill:var(--anatomy-top);stroke:none}
+.tb-shade{fill:var(--anatomy-shade-0);stroke:none}
+.tb-ring{fill:none;stroke:var(--anatomy-lo);stroke-width:.45;stroke-linecap:butt;stroke-linejoin:round}
+.tb-ring[data-tone="mid"]{stroke:var(--anatomy-mid)}
+.tb-ring[data-tone="faint"]{stroke:var(--anatomy-faint)}
+.tb-ring[data-tone="hi"]{stroke:var(--anatomy-hi)}
+@keyframes iso-flow{to{stroke-dashoffset:-32}}
+@keyframes iso-pulse{0%,100%{opacity:.18}12%{opacity:1}40%{opacity:.18}}
+.iso-line[data-flow]{animation:iso-flow 1600ms linear infinite}
+.iso-dots circle[data-pulse]{animation:iso-pulse 1600ms steps(1,end) infinite;animation-delay:var(--pulse-at,0ms)}
+.iso-figure{margin:32px 0 36px}
+.iso-plate{position:relative;padding:52px 24px;border-radius:0;background:var(--anatomy-card);box-shadow:0 0 0 1px var(--anatomy-mid);--anatomy-paper:var(--anatomy-card)}
+.iso-plate-corners{position:absolute;inset:18px 20px;pointer-events:none}
+.iso-plate-corner{position:absolute;color:var(--anatomy-muted);font-family:var(--anatomy-mono);font-size:10.5px;line-height:1;letter-spacing:.04em;white-space:nowrap}
+.iso-plate-corner[data-corner="fig"]{top:0;left:0;color:var(--anatomy-text)}
+.iso-plate-corner[data-corner="title"]{top:0;right:0;text-transform:uppercase;letter-spacing:.1em}
+.iso-plate-corner[data-corner="hint"]{bottom:0;left:0;text-transform:uppercase;letter-spacing:.1em}
+.iso-plate-corner[data-corner="readout"]{right:0;bottom:0;color:var(--anatomy-text);font-variant-numeric:tabular-nums}
+.iso-plate .iso-svg{margin:0 auto}
+.iso-legend{display:grid;gap:8px;margin-top:12px;color:var(--anatomy-muted);font-size:13px;line-height:1.55}
+.iso-keys{display:flex;flex-wrap:wrap;gap:6px 18px}
+.iso-key{display:inline-flex;align-items:center;gap:7px}
+.iso-swatch{width:16px;height:10px;flex:none;overflow:visible}
+.iso-swatch path{fill:none;stroke:var(--anatomy-hi);stroke-width:1;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round}
+.iso-swatch[data-mark="raised"] path,.iso-swatch[data-mark="flat"] path{stroke:var(--anatomy-mid)}
+.iso-swatch[data-mark="lit"] path{stroke:var(--anatomy-lit)}
+.iso-swatch[data-mark="dim"] path{stroke:var(--anatomy-lo)}
+.iso-swatch[data-mark="dotted"] path{stroke-dasharray:.01 3;stroke-width:1.4}
+.iso-swatch[data-mark="dashed"] path{stroke-dasharray:3 2.5}
+.iso-swatch[data-mark="red"] path{stroke:var(--anatomy-red)}
+.iso-swatch[data-mark="green"] path{stroke:var(--anatomy-green)}
+.iso-swatch[data-mark="blue"] path{stroke:var(--anatomy-blue)}
+.iso-swatch-crease{stroke:var(--anatomy-lo)!important}
+@media (max-width:560px){.iso-plate{padding:48px 12px 70px}.iso-plate-corner[data-corner="hint"]{bottom:18px}}
+@media (prefers-reduced-motion:reduce){.iso-line[data-flow],.iso-dots circle[data-pulse]{animation:none}}
+`;
+const G = (() => {
+
+
+const TAU = Math.PI * 2;
+const LIGHT_UP = 1.2;
+const BANDS = [0, 0.2, 0.42, 0.62];
+
+const dot3 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const add3 = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+const sub3 = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const mul3 = (a, k) => [a[0] * k, a[1] * k, a[2] * k];
+const len3 = (a) => Math.hypot(a[0], a[1], a[2]);
+const unit3 = (a) => {
+  const length = len3(a) || 1;
+  return [a[0] / length, a[1] / length, a[2] / length];
+};
+const cross3 = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const lerp3 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+
+function viewOf(P) {
+  const { sinA, cosA, sinE, cosE } = cameraOf(P);
+  return [cosA * cosE, sinA * cosE, sinE];
+}
+
+function lightOf(P) {
+  const { sinA, cosA } = cameraOf(P);
+  return unit3([-sinA, cosA, LIGHT_UP]);
+}
+
+const scaleOf = (P) => cameraOf(P).k;
+
+function bandOf(score) {
+  let tone = 0;
+  while (tone < BANDS.length && score >= BANDS[tone]) tone++;
+  return tone;
+}
+
+const toneOf = (normal, P) => bandOf(dot3(unit3(normal), lightOf(P)));
+
+function frameAlong(o, a) {
+  const axis = unit3(a);
+  const helper = Math.abs(axis[2]) > 0.9 ? [1, 0, 0] : [0, 0, 1];
+  const u = unit3(cross3(helper, axis));
+  const v = cross3(axis, u);
+  return { o, a: axis, u, v };
+}
+
+const frameOf = (o, a, u, v) => ({ o, a, u, v });
+
+function pointOf(F, s, r, angle) {
+  const c = Math.cos(angle);
+  const n = Math.sin(angle);
+  return [
+    F.o[0] + F.a[0] * s + r * (c * F.u[0] + n * F.v[0]),
+    F.o[1] + F.a[1] * s + r * (c * F.u[1] + n * F.v[1]),
+    F.o[2] + F.a[2] * s + r * (c * F.u[2] + n * F.v[2]),
+  ];
+}
+
+const radialOf = (F, angle) => {
+  const c = Math.cos(angle);
+  const n = Math.sin(angle);
+  return [c * F.u[0] + n * F.v[0], c * F.u[1] + n * F.v[1], c * F.u[2] + n * F.v[2]];
+};
+
+const tangentOf = (F, angle) => {
+  const c = Math.cos(angle);
+  const n = Math.sin(angle);
+  return [-n * F.u[0] + c * F.v[0], -n * F.u[1] + c * F.v[1], -n * F.u[2] + c * F.v[2]];
+};
+
+const angleToward = (F, direction) => Math.atan2(dot3(direction, F.v), dot3(direction, F.u));
+
+function hullTagged(points) {
+  const sorted = [...points].sort((a, b) => a.p[0] - b.p[0] || a.p[1] - b.p[1]);
+  if (sorted.length < 3) return sorted;
+  const cross = (o, a, b) => (a.p[0] - o.p[0]) * (b.p[1] - o.p[1]) - (a.p[1] - o.p[1]) * (b.p[0] - o.p[0]);
+  const lower = [];
+  for (const point of sorted) {
+    while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], point) <= 1e-9) lower.pop();
+    lower.push(point);
+  }
+  const upper = [];
+  for (let index = sorted.length - 1; index >= 0; index--) {
+    const point = sorted[index];
+    while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], point) <= 1e-9) upper.pop();
+    upper.push(point);
+  }
+  return [...lower.slice(0, -1), ...upper.slice(0, -1)];
+}
+
+const hullOf = (points) => hullTagged(points.map((p) => ({ p }))).map(({ p }) => p);
+
+function runsOf(flags) {
+  const count = flags.length;
+  const start = flags.findIndex((flag, index) => flag !== flags[(index + count - 1) % count]);
+  if (start < 0) return flags[0] ? [Array.from({ length: count + 1 }, (_, index) => index % count)] : [];
+  const runs = [];
+  let run = null;
+  for (let step = 0; step < count; step++) {
+    const index = (start + step) % count;
+    if (flags[index]) {
+      if (!run) run = [index];
+      run.push((index + 1) % count);
+    } else if (run) {
+      runs.push(run);
+      run = null;
+    }
+  }
+  if (run) runs.push(run);
+  return runs;
+}
+
+function groupsOf(keys) {
+  const count = keys.length;
+  const out = [];
+  const start = keys.findIndex((key, index) => key !== keys[(index + count - 1) % count]);
+  if (start < 0) {
+    if (keys[0] !== null) out.push({ key: keys[0], run: Array.from({ length: count + 1 }, (_, index) => index % count) });
+    return out;
+  }
+  let current = null;
+  for (let step = 0; step < count; step++) {
+    const index = (start + step) % count;
+    const key = keys[index];
+    if (current && current.key === key) {
+      current.run.push((index + 1) % count);
+      continue;
+    }
+    if (current && current.key !== null) out.push(current);
+    current = { key, run: [index, (index + 1) % count] };
+  }
+  if (current && current.key !== null) out.push(current);
+  return out;
+}
+
+const stepsFor = (radius, least = 16, most = 112, scale = 0) => Math.max(least, Math.min(most, scale ? Math.ceil((TAU * radius * scale) / 3) : Math.round((radius * 1.3) / 4) * 4));
+
+function chains(edges) {
+  const out = [];
+  let current = null;
+  for (const [a, b, keep] of edges) {
+    if (!keep) {
+      if (current) out.push(current);
+      current = null;
+      continue;
+    }
+    if (!current) current = [a];
+    current.push(b);
+  }
+  if (current) out.push(current);
+  if (out.length > 1 && edges[0][2] && edges[edges.length - 1][2]) {
+    const last = out.pop();
+    out[0] = [...last, ...out[0].slice(1)];
+  }
+  return out;
+}
+
+function labelledArcs(nr, na, view, light, gr = nr, ga = na) {
+  const cuts = [];
+  if (Math.abs(gr) > 1e-9) {
+    const visibleCut = -(ga * view.a) / (gr * view.flat);
+    if (visibleCut > -1 && visibleCut < 1) {
+      const d = Math.acos(visibleCut);
+      cuts.push(view.phi - d, view.phi + d);
+    }
+  }
+  if (Math.abs(nr) > 1e-9) {
+    for (const threshold of BANDS) {
+      const c = (threshold - na * light.a) / (nr * light.flat);
+      if (c > -1 && c < 1) {
+        const d = Math.acos(c);
+        cuts.push(light.phi - d, light.phi + d);
+      }
+    }
+  }
+  const wrap = (angle) => ((angle % TAU) + TAU) % TAU;
+  const sorted = [...new Set(cuts.map((angle) => Math.round(wrap(angle) * 1e9) / 1e9))].sort((a, b) => a - b);
+  const label = (angle) => {
+    const facing = gr * view.flat * Math.cos(angle - view.phi) + ga * view.a;
+    if (facing <= 1e-9) return -1;
+    return bandOf(nr * light.flat * Math.cos(angle - light.phi) + na * light.a);
+  };
+  if (!sorted.length) {
+    const tone = label(0);
+    return tone < 0 ? [] : [{ tone, from: 0, to: TAU, full: true }];
+  }
+  const arcs = sorted.map((from, index) => {
+    const to = index + 1 < sorted.length ? sorted[index + 1] : sorted[0] + TAU;
+    return { tone: label((from + to) / 2), from, to };
+  });
+  const merged = [];
+  for (const arc of arcs) {
+    const last = merged[merged.length - 1];
+    if (last && last.tone === arc.tone && Math.abs(last.to - arc.from) < 1e-9) last.to = arc.to;
+    else merged.push({ ...arc });
+  }
+  if (merged.length > 1 && merged[0].tone === merged[merged.length - 1].tone && Math.abs(merged[merged.length - 1].to - TAU - merged[0].from) < 1e-9) {
+    const last = merged.pop();
+    merged[0].from = last.from - TAU;
+  }
+  return merged.filter((arc) => arc.tone >= 0);
+}
+
+function hermiteSlopes(run) {
+  const n = run.length - 1;
+  const h = Array.from({ length: n }, (_, j) => run[j + 1][0] - run[j][0]);
+  const delta = h.map((value, j) => (run[j + 1][1] - run[j][1]) / value);
+  const d = new Array(n + 1).fill(0);
+  const end = (h0, h1, d0, d1) => {
+    let value = ((2 * h0 + h1) * d0 - h0 * d1) / (h0 + h1);
+    if (Math.sign(value) !== Math.sign(d0)) value = 0;
+    else if (Math.sign(d0) !== Math.sign(d1) && Math.abs(value) > Math.abs(3 * d0)) value = 3 * d0;
+    return value;
+  };
+  if (n === 1) d[0] = d[1] = delta[0];
+  else {
+    d[0] = end(h[0], h[1], delta[0], delta[1]);
+    d[n] = end(h[n - 1], h[n - 2], delta[n - 1], delta[n - 2]);
+  }
+  for (let k = 1; k < n; k++) {
+    if (delta[k - 1] * delta[k] <= 0) continue;
+    const w1 = 2 * h[k] + h[k - 1];
+    const w2 = h[k] + 2 * h[k - 1];
+    d[k] = (w1 + w2) / (w1 / delta[k - 1] + w2 / delta[k]);
+  }
+  return d;
+}
+
+function curveRuns(meridian) {
+  const m = meridian.length;
+  const segments = new Array(m - 1).fill(null);
+  let start = 0;
+  while (start < m - 1) {
+    let end = start + 1;
+    while (end < m - 1 && meridian[end][2] && Math.abs(meridian[end + 1][0] - meridian[end][0]) > 1e-9 && Math.abs(meridian[end][0] - meridian[end - 1][0]) > 1e-9) end++;
+    const run = meridian.slice(start, end + 1);
+    const n = run.length - 1;
+    if (n >= 2 && run.every((point, j) => j === 0 || Math.abs(point[0] - run[j - 1][0]) > 1e-9)) {
+      const d = hermiteSlopes(run);
+      for (let j = 0; j < n; j++) {
+        const [s0, r0] = run[j];
+        const [s1, r1] = run[j + 1];
+        const hj = s1 - s0;
+        const d0 = d[j];
+        const d1 = d[j + 1];
+        const radius = (s) => {
+          const t = (s - s0) / hj;
+          return (2 * t ** 3 - 3 * t ** 2 + 1) * r0 + (t ** 3 - 2 * t ** 2 + t) * hj * d0 + (-2 * t ** 3 + 3 * t ** 2) * r1 + (t ** 3 - t ** 2) * hj * d1;
+        };
+        const slope = (s) => {
+          const t = (s - s0) / hj;
+          return ((6 * t ** 2 - 6 * t) * r0 + (6 * t - 6 * t ** 2) * r1) / hj + (3 * t ** 2 - 4 * t + 1) * d0 + (3 * t ** 2 - 2 * t) * d1;
+        };
+        segments[start + j] = { radius, slope };
+      }
+    }
+    start = end;
+  }
+  return segments;
+}
+
+function curved(meridian, P, segments, { error = 0.2, depth = 6 } = {}) {
+  const k = scaleOf(P);
+  const out = [meridian[0]];
+  for (let i = 0; i < meridian.length - 1; i++) {
+    const curve = segments[i];
+    const [s0] = meridian[i];
+    const [s1] = meridian[i + 1];
+    if (curve) {
+      const split = (a, b, level) => {
+        const mid = (a + b) / 2;
+        const chord = (curve.radius(a) + curve.radius(b)) / 2;
+        if (level < depth && Math.abs(curve.radius(mid) - chord) * k > error) {
+          split(a, mid, level + 1);
+          out.push([mid, curve.radius(mid), 1]);
+          split(mid, b, level + 1);
+        }
+      };
+      split(s0, s1, 0);
+    }
+    out.push(meridian[i + 1]);
+  }
+  return out;
+}
+
+function smoothRows(meridian, F, P, { rows = 6, slope = null, radius = null, steps = 48, error = 0.35, depth: deepest = 8, fineness = 0.1 } = {}) {
+  const V = viewOf(P);
+  const L = lightOf(P);
+  const view = { a: dot3(F.a, V), flat: Math.hypot(dot3(F.u, V), dot3(F.v, V)), phi: Math.atan2(dot3(F.v, V), dot3(F.u, V)) };
+  const light = { a: dot3(F.a, L), flat: Math.hypot(dot3(F.u, L), dot3(F.v, L)), phi: Math.atan2(dot3(F.v, L), dot3(F.u, L)) };
+  const m = meridian.length;
+  const faces = [];
+  for (let i = 0; i < m - 1; i++) {
+    const ds = meridian[i + 1][0] - meridian[i][0];
+    const dr = meridian[i + 1][1] - meridian[i][1];
+    const length = Math.hypot(ds, dr) || 1;
+    faces.push([ds / length, -dr / length]);
+  }
+  const splines = slope ? null : curveRuns(meridian);
+  const vertexNormal = (k, own) => {
+    if (k <= 0 || k >= m - 1 || !meridian[k][2]) return own;
+    const a = faces[k - 1];
+    const b = faces[k];
+    const x = a[0] + b[0];
+    const y = a[1] + b[1];
+    const length = Math.hypot(x, y) || 1;
+    return [x / length, y / length];
+  };
+  const normalAt = (i, u) => {
+    const [s0] = meridian[i];
+    const [s1] = meridian[i + 1];
+    const s = s0 + (s1 - s0) * u;
+    const sign = Math.sign(s1 - s0) || 1;
+    const g = slope ? slope(s) : splines[i] ? splines[i].slope(s) : null;
+    if (g !== null) {
+      const length = Math.hypot(1, g);
+      return [sign / length, (-sign * g) / length];
+    }
+    const a = vertexNormal(i, faces[i]);
+    const b = vertexNormal(i + 1, faces[i]);
+    const x = a[0] + (b[0] - a[0]) * u;
+    const y = a[1] + (b[1] - a[1]) * u;
+    const length = Math.hypot(x, y) || 1;
+    return [x / length, y / length];
+  };
+  const pointAt = (i, u, angle) => {
+    const [s0, r0] = meridian[i];
+    const [s1, r1] = meridian[i + 1];
+    const s = s0 + (s1 - s0) * u;
+    return iso(pointOf(F, s, radius ? radius(s) : splines && splines[i] ? splines[i].radius(s) : r0 + (r1 - r0) * u, angle), P);
+  };
+  const buckets = [[], [], [], [], []];
+  const fine = TAU / Math.max(24, Math.min(192, steps * 1.5));
+  const arcPoints = (i, u, from, to) => {
+    const count = Math.max(1, Math.ceil((to - from) / fine));
+    return Array.from({ length: count + 1 }, (_, index) => pointAt(i, u, from + ((to - from) * index) / count));
+  };
+  const centreOf = (arc, reference) => {
+    let mid = (arc.from + arc.to) / 2 - reference;
+    mid = ((mid % TAU) + TAU) % TAU;
+    return mid;
+  };
+  const levelOf = (i, u) => {
+    const [nr, na] = normalAt(i, u);
+    const groups = new Map();
+    for (const arc of labelledArcs(nr, na, view, light, faces[i][0], faces[i][1])) {
+      if (!groups.has(arc.tone)) groups.set(arc.tone, []);
+      groups.get(arc.tone).push(arc);
+    }
+    for (const list of groups.values()) list.sort((x, y) => centreOf(x, light.phi) - centreOf(y, light.phi));
+    return { i, u, groups };
+  };
+  const same = (x, y) => {
+    if (x.groups.size !== y.groups.size) return false;
+    for (const [tone, list] of x.groups) if ((y.groups.get(tone) ?? []).length !== list.length) return false;
+    return true;
+  };
+  const align = (reference, arc) => {
+    const out = { ...arc };
+    const centre = (reference.from + reference.to) / 2;
+    while ((out.from + out.to) / 2 - centre > Math.PI) {
+      out.from -= TAU;
+      out.to -= TAU;
+    }
+    while (centre - (out.from + out.to) / 2 > Math.PI) {
+      out.from += TAU;
+      out.to += TAU;
+    }
+    return out;
+  };
+  const strayOf = (i, a, mid, b) => {
+    let worst = 0;
+    for (const [tone, list] of mid.groups) {
+      list.forEach((arc, index) => {
+        const lo = align(arc, a.groups.get(tone)[index]);
+        const hi = align(arc, b.groups.get(tone)[index]);
+        for (const key of ["from", "to"]) {
+          const p = pointAt(i, mid.u, arc[key]);
+          const p0 = pointAt(i, a.u, lo[key]);
+          const p1 = pointAt(i, b.u, hi[key]);
+          worst = Math.max(worst, Math.hypot(p[0] - (p0[0] + p1[0]) / 2, p[1] - (p0[1] + p1[1]) / 2));
+        }
+      });
+    }
+    return worst;
+  };
+  const sheet = (tone, levels) => {
+    levels[0].groups.get(tone).forEach((arc, index) => {
+      const chain = [arc];
+      for (let k = 1; k < levels.length; k++) chain.push(align(chain[k - 1], levels[k].groups.get(tone)[index]));
+      const last = levels.length - 1;
+      const points = [...arcPoints(levels[0].i, levels[0].u, chain[0].from, chain[0].to)];
+      for (let k = 1; k < last; k++) points.push(pointAt(levels[k].i, levels[k].u, chain[k].to));
+      points.push(...arcPoints(levels[last].i, levels[last].u, chain[last].from, chain[last].to).reverse());
+      for (let k = last - 1; k >= 1; k--) points.push(pointAt(levels[k].i, levels[k].u, chain[k].from));
+      buckets[tone].push(pathOf(oriented(points), true));
+    });
+  };
+  const overlap = (x, y) => Math.min(x.to, y.to) - Math.max(x.from, y.from);
+  const strip = (tone, a, b) => {
+    const below = a.groups.get(tone) ?? [];
+    const above = (b.groups.get(tone) ?? []).map((arc) => ({ arc, used: false }));
+    const quad = (lo, hi) => {
+      const points = [...arcPoints(a.i, a.u, lo.from, lo.to), ...arcPoints(b.i, b.u, hi.from, hi.to).reverse()];
+      buckets[tone].push(pathOf(oriented(points), true));
+    };
+    for (const arc of below) {
+      let best = null;
+      let score = -Infinity;
+      for (const entry of above) {
+        if (entry.used) continue;
+        const aligned = align(arc, entry.arc);
+        const value = overlap(arc, aligned);
+        if (value > score) (score = value), (best = entry);
+      }
+      if (best && score > -0.05) {
+        best.used = true;
+        quad(arc, align(arc, best.arc));
+      } else {
+        const centre = (arc.from + arc.to) / 2;
+        quad(arc, { from: centre, to: centre });
+      }
+    }
+    for (const entry of above) {
+      if (entry.used) continue;
+      const centre = (entry.arc.from + entry.arc.to) / 2;
+      quad({ from: centre, to: centre }, entry.arc);
+    }
+  };
+  const k = scaleOf(P);
+  let run = [];
+  const flush = () => {
+    const tones = [...new Set(run.flatMap((level) => [...level.groups.keys()]))].sort((x, y) => x - y);
+    for (const tone of tones) {
+      const countOf = (level) => (level.groups.get(tone) ?? []).length;
+      let start = 0;
+      for (let at = 1; at <= run.length; at++) {
+        if (at < run.length && countOf(run[at - 1]) === countOf(run[at])) continue;
+        if (at - 1 > start && countOf(run[start])) sheet(tone, run.slice(start, at));
+        if (at < run.length) strip(tone, run[at - 1], run[at]);
+        start = at;
+      }
+    }
+    run = [];
+  };
+  for (let i = 0; i < m - 1; i++) {
+    const ds = meridian[i + 1][0] - meridian[i][0];
+    if (Math.abs(ds) < 1e-9) {
+      flush();
+      continue;
+    }
+    const count = Math.max(1, rows);
+    const reach = (Math.hypot(ds, meridian[i + 1][1] - meridian[i][1]) * k) / count;
+    const limit = Math.max(1, Math.min(deepest, Math.ceil(Math.log2(Math.max(2, reach / fineness)))));
+    const coarse = Array.from({ length: count + 1 }, (_, index) => levelOf(i, index / count));
+    run.push(coarse[0]);
+    const refine = (a, b, depth) => {
+      const mid = levelOf(i, (a.u + b.u) / 2);
+      const split = depth < limit && (!same(a, b) || !same(a, mid) || (depth < 6 && strayOf(i, a, mid, b) > error));
+      if (!split) {
+        run.push(b);
+        return;
+      }
+      refine(a, mid, depth + 1);
+      refine(mid, b, depth + 1);
+    };
+    for (let index = 1; index <= count; index++) refine(coarse[index - 1], coarse[index], 0);
+  }
+  flush();
+  return buckets;
+}
+
+function sideOf(meridian) {
+  const m = meridian.length;
+  let first = 0;
+  let last = m - 1;
+  if (meridian[0][1] <= 1e-9) first = 1;
+  if (meridian[m - 1][1] <= 1e-9) last = m - 2;
+  const side = meridian.slice(first, last + 1);
+  for (let index = 1; index < side.length; index++) if (side[index][0] - side[index - 1][0] <= 1e-9) return null;
+  return side.length >= 3 ? side : null;
+}
+
+function surfaceOf(side, F, P, rims, { samples = 96, slope = null } = {}) {
+  const V = viewOf(P);
+  const aV = dot3(F.a, V);
+  const facing = Math.atan2(dot3(F.v, V), dot3(F.u, V));
+  const [left, right] = silhouettePoints(side, F, P, { samples, slope });
+  if (left.length <= samples || right.length <= samples) return null;
+  const s0 = side[0][0];
+  const s1 = side[side.length - 1][0];
+  const angleOf = (point) => angleToward(F, sub3(point, add3(F.o, mul3(F.a, dot3(sub3(point, F.o), F.a)))));
+  const wrap = (angle) => ((angle % TAU) + TAU) % TAU;
+  const arc = (s, r, from, to, through) => {
+    let sweep = wrap(to - from);
+    if (wrap(through - from) > sweep) sweep -= TAU;
+    const count = Math.max(4, Math.ceil(Math.abs(sweep) / (TAU / 96)), Math.ceil((Math.abs(sweep) * r * scaleOf(P)) / 1.5));
+    return Array.from({ length: count + 1 }, (_, index) => iso(pointOf(F, s, r, from + (sweep * index) / count), P));
+  };
+  const r0 = side[0][1];
+  const r1 = side[side.length - 1][1];
+  const bottom = -aV > 0 ? facing + Math.PI : facing;
+  const top = aV > 0 ? facing + Math.PI : facing;
+  const L = left.map((point) => iso(point, P));
+  const R = right.map((point) => iso(point, P));
+  const topArc = arc(s1, r1, angleOf(left[left.length - 1]), angleOf(right[right.length - 1]), top);
+  const bottomArc = arc(s0, r0, angleOf(right[0]), angleOf(left[0]), bottom);
+  const keepFirst = rims === "all" || rims === "first" || rims === "ends";
+  const keepLast = rims === "all" || rims === "last" || rims === "ends";
+  const fill = pathOf([...L, ...topArc, ...[...R].reverse(), ...bottomArc], true);
+  const outline = [pathOf(L), pathOf(R), keepLast ? pathOf(topArc) : "", keepFirst ? pathOf(bottomArc) : ""].join("");
+  const hull = hullOf([...arc(s0, r0, 0, TAU - 1e-6, Math.PI), ...arc(s1, r1, 0, TAU - 1e-6, Math.PI), ...L, ...R]);
+  let gap = 0;
+  for (const p of [...L, ...R]) {
+    let best = Infinity;
+    for (let index = 0; index < hull.length; index++) {
+      const a = hull[index];
+      const b = hull[(index + 1) % hull.length];
+      const dx = b[0] - a[0];
+      const dy = b[1] - a[1];
+      const t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy || 1)));
+      best = Math.min(best, Math.hypot(p[0] - a[0] - dx * t, p[1] - a[1] - dy * t));
+    }
+    gap = Math.max(gap, best);
+  }
+  return { fill, outline, gap };
+}
+
+const softOf = (meridian) => meridian.some((point) => Boolean(point[2]));
+
+function lathe(meridian, F, P, { steps = stepsFor(Math.max(...meridian.map(([, r]) => r)), 32, 160, scaleOf(P)), fill = "auto", hole = null, bevel = 0, rims = "all", smooth: asked = "auto", waist = 0.5 } = {}) {
+  const smooth = asked === "auto" ? softOf(meridian) : asked;
+  const V = viewOf(P);
+  const L = lightOf(P);
+  const aV = dot3(F.a, V);
+  const uV = dot3(F.u, V);
+  const vV = dot3(F.v, V);
+  const aL = dot3(F.a, L);
+  const uL = dot3(F.u, L);
+  const vL = dot3(F.v, L);
+  const n = steps;
+  const m = meridian.length;
+  const rings = meridian.map(([s, r]) => Array.from({ length: n }, (_, j) => iso(pointOf(F, s, r, (j / n) * TAU), P)));
+  const midC = [];
+  const midS = [];
+  for (let j = 0; j < n; j++) {
+    const t = ((j + 0.5) / n) * TAU;
+    midC.push(Math.cos(t));
+    midS.push(Math.sin(t));
+  }
+  const seen = [];
+  const tones = [];
+  for (let i = 0; i < m - 1; i++) {
+    const ds = meridian[i + 1][0] - meridian[i][0];
+    const dr = meridian[i + 1][1] - meridian[i][1];
+    const length = Math.hypot(ds, dr);
+    const row = [];
+    const toneRow = [];
+    for (let j = 0; j < n; j++) {
+      if (length < 1e-9) {
+        row.push(false);
+        toneRow.push(0);
+        continue;
+      }
+      const facing = ds * (midC[j] * uV + midS[j] * vV) - dr * aV;
+      const lit = (ds * (midC[j] * uL + midS[j] * vL) - dr * aL) / length;
+      row.push(facing > 1e-6 * length);
+      toneRow.push(bandOf(lit));
+    }
+    seen.push(row);
+    tones.push(toneRow);
+  }
+  const buckets = [[], [], [], [], []];
+  const all = [];
+  const smoothed = smooth ? smoothRows(meridian, F, P, { steps, ...(smooth === true ? {} : smooth) }) : null;
+  if (smoothed) smoothed.forEach((list, tone) => list.forEach((d) => (buckets[tone].push(d), all.push(d))));
+  for (let i = 0; i < m - 1; i++) {
+    if (smoothed && Math.abs(meridian[i + 1][0] - meridian[i][0]) > 1e-9) continue;
+    const keys = seen[i].map((visible, j) => (visible ? tones[i][j] : null));
+    for (const { key, run } of groupsOf(keys)) {
+      const a = run.map((j) => rings[i][j]);
+      const b = run.map((j) => rings[i + 1][j]).reverse();
+      const d = pathOf(oriented([...a, ...b]), true);
+      buckets[key].push(d);
+      all.push(d);
+    }
+  }
+  const phi = Math.atan2(vV, uV);
+  const flatV = Math.hypot(uV, vV);
+  const rangeOf = (i) => {
+    const ds = meridian[i + 1][0] - meridian[i][0];
+    const dr = meridian[i + 1][1] - meridian[i][1];
+    if (Math.hypot(ds, dr) < 1e-9) return null;
+    if (Math.abs(ds) < 1e-9 || flatV < 1e-9) return -dr * aV > 1e-9 ? [-1, 1] : null;
+    const c = (dr * aV) / (ds * flatV);
+    return ds > 0 ? [Math.max(-1, c), 1] : [-1, Math.min(1, c)];
+  };
+  const arcsOf = (ranges) => {
+    if (ranges.some((range) => !range)) return [];
+    const lo = Math.max(...ranges.map(([x]) => x));
+    const hi = Math.min(...ranges.map(([, x]) => x));
+    if (lo >= hi - 1e-9) return [];
+    const near = Math.acos(Math.min(1, hi));
+    const far = Math.acos(Math.max(-1, lo));
+    if (hi >= 1 && lo <= -1) return [[phi, phi + TAU]];
+    if (hi >= 1) return [[phi - far, phi + far]];
+    if (lo <= -1) return [[phi + near, phi + TAU - near]];
+    return [[phi + near, phi + far], [phi - far, phi - near]];
+  };
+  const along = (s, r, [from, to]) => {
+    const count = Math.max(2, Math.ceil(((to - from) * Math.max(r, 1e-6) * scaleOf(P)) / 1.5));
+    return Array.from({ length: count + 1 }, (_, j) => iso(pointOf(F, s, r, from + ((to - from) * j) / count), P));
+  };
+  const creases = [];
+  for (let i = 1; i < m - 1; i++) {
+    if (meridian[i][2] || meridian[i][1] <= 1e-9) continue;
+    for (const arc of arcsOf([rangeOf(i - 1), rangeOf(i)])) creases.push(pathOf(along(meridian[i][0], meridian[i][1], arc)));
+  }
+  let bevelPath = "";
+  if (bevel > 0 && m > 2) {
+    const ends = [];
+    if (meridian[0][1] <= 1e-9) ends.push([0, 1, 1]);
+    if (meridian[m - 1][1] <= 1e-9) ends.push([m - 2, m - 2, m - 3]);
+    for (const [cap, rim, side] of ends) {
+      const [s, r] = meridian[rim];
+      for (const arc of arcsOf([rangeOf(cap), rangeOf(side)])) {
+        const inset = along(s, Math.max(0, r - bevel), arc);
+        const edge = along(s, r, arc);
+        bevelPath += pathOf([edge[0], ...inset.slice(1, -1), edge[edge.length - 1]]);
+      }
+    }
+  }
+  const { fill: fillPath, outline } = outlineOf(meridian, F, P, { steps: n, fill, hole, rims, smooth, waist, all });
+  return {
+    fill: fillPath,
+    outline,
+    crease: creases.join(""),
+    top: buckets[4].join(""),
+    shades: buckets.slice(0, 4).map((list) => list.join("")),
+    bevel: bevelPath || undefined,
+    seamless: Boolean(smoothed),
+  };
+}
+
+function shapeOf(meridian, P, smooth) {
+  if (smooth && smooth.radius) {
+    const segments = meridian.slice(0, -1).map(([s0], index) => (Math.abs(meridian[index + 1][0] - s0) > 1e-9 ? { radius: smooth.radius, slope: smooth.slope } : null));
+    return curved(meridian, P, segments);
+  }
+  const curves = smooth && !smooth.slope ? curveRuns(meridian) : null;
+  return curves && curves.some(Boolean) ? curved(meridian, P, curves) : meridian;
+}
+
+function outlineOf(meridian, F, P, { steps = stepsFor(Math.max(...meridian.map(([, r]) => r)), 32, 160, scaleOf(P)), fill = "auto", hole = null, rims = "all", smooth: asked = "auto", waist = 0.5, all = null } = {}) {
+  const smooth = asked === "auto" ? softOf(meridian) : asked;
+  const n = steps;
+  let fillPath;
+  let outline;
+  const shape = shapeOf(meridian, P, smooth);
+  const side = fill === "auto" || fill === "surface" ? sideOf(shape) : null;
+  const surface = side && !hole ? surfaceOf(side, F, P, rims, { slope: smooth && smooth.slope ? smooth.slope : null }) : null;
+  if (surface && (fill === "surface" || surface.gap > waist)) {
+    fillPath = surface.fill;
+    outline = surface.outline;
+  } else if (fill === "hull" || fill === "auto" || fill === "surface") {
+    const most = Math.max(...shape.map(([, r]) => r));
+    const around = Math.min(320, Math.max(n, Math.ceil((TAU * most * scaleOf(P)) / 1.5)));
+    const tagged = [];
+    shape.forEach(([s, r], index) => {
+      for (let j = 0; j < around; j++) tagged.push({ p: iso(pointOf(F, s, r, (j / around) * TAU), P), ring: index });
+    });
+    const hull = hullTagged(tagged);
+    const holePath = hole ? pathOf(Array.from({ length: around }, (_, j) => iso(pointOf(F, hole[0], hole[1], (j / around) * TAU), P)), true) : "";
+    fillPath = pathOf(hull.map(({ p }) => p), true) + holePath;
+    if (rims === "all") {
+      outline = pathOf(hull.map(({ p }) => p), true) + holePath;
+    } else {
+      const keepFirst = rims === "first" || rims === "ends";
+      const keepLast = rims === "last" || rims === "ends";
+      const edges = hull.map((a, index) => {
+        const b = hull[(index + 1) % hull.length];
+        const same = a.ring === b.ring;
+        const keep = !same || (a.ring !== 0 && a.ring !== shape.length - 1) || (keepFirst && a.ring === 0) || (keepLast && a.ring === shape.length - 1);
+        return [a.p, b.p, keep];
+      });
+      outline = chains(edges).map((points) => pathOf(points)).join("") + holePath;
+    }
+  } else {
+    fillPath = all ? all.join("") : (({ shades, top }) => [...shades, top].join(""))(lathe(meridian, F, P, { steps: n, fill: "auto", hole, rims, smooth, waist }));
+    outline = "";
+  }
+  return { fill: fillPath, outline };
+}
+
+const signedArea = (points) => points.reduce((sum, [x, y], index) => {
+  const [nx, ny] = points[(index + 1) % points.length];
+  return sum + x * ny - nx * y;
+}, 0);
+
+const oriented = (points) => (signedArea(points) < 0 ? [...points].reverse() : points);
+
+const saddleStart = (R, a, angle) => Math.sqrt(Math.max(0, R * R - a * a * Math.cos(angle) ** 2));
+
+function saddleOf(F, a, start, s1, P, { steps = stepsFor(a, 24) } = {}) {
+  const V = viewOf(P);
+  const L = lightOf(P);
+  const n = steps;
+  const angle = (j) => (j / n) * TAU;
+  const from = typeof start === "function" ? start : (t) => saddleStart(start, a, t);
+  const low = Array.from({ length: n }, (_, j) => iso(pointOf(F, from(angle(j)), a, angle(j)), P));
+  const high = Array.from({ length: n }, (_, j) => iso(pointOf(F, s1, a, angle(j)), P));
+  const seen = [];
+  const tones = [];
+  for (let j = 0; j < n; j++) {
+    const normal = radialOf(F, angle(j + 0.5));
+    seen.push(dot3(normal, V) > 1e-6);
+    tones.push(bandOf(dot3(normal, L)));
+  }
+  const buckets = [[], [], [], [], []];
+  const fills = [];
+  const keys = seen.map((visible, j) => (visible ? tones[j] : null));
+  for (const { key, run } of groupsOf(keys)) {
+    const d = pathOf(oriented([...run.map((j) => low[j]), ...run.map((j) => high[j]).reverse()]), true);
+    buckets[key].push(d);
+    fills.push(d);
+  }
+  const capSeen = dot3(F.a, V) > 1e-6;
+  if (capSeen) {
+    const d = pathOf(oriented(high), true);
+    buckets[bandOf(dot3(F.a, L))].push(d);
+    fills.push(d);
+  }
+  const front = runsOf(seen);
+  const back = runsOf(seen.map((visible) => !visible));
+  const edges = [];
+  for (const run of front) {
+    edges.push(pathOf(run.map((j) => low[j])));
+    edges.push(pathOf([low[run[0]], high[run[0]]]), pathOf([low[run[run.length - 1]], high[run[run.length - 1]]]));
+  }
+  for (const run of capSeen ? back : front) edges.push(pathOf(run.map((j) => high[j])));
+  return {
+    fill: fills.join(""),
+    outline: edges.join(""),
+    crease: capSeen ? front.map((run) => pathOf(run.map((j) => high[j]))).join("") : "",
+    top: buckets[4].join(""),
+    shades: buckets.slice(0, 4).map((list) => list.join("")),
+    seamless: true,
+  };
+}
+
+function prismOf(F, polygon, s0, s1, P) {
+  const V = viewOf(P);
+  const L = lightOf(P);
+  const ring = oriented(polygon.map(([x, y]) => [x, y]));
+  const n = ring.length;
+  const at = (s, [x, y]) => [F.o[0] + F.a[0] * s + F.u[0] * x + F.v[0] * y, F.o[1] + F.a[1] * s + F.u[1] * x + F.v[1] * y, F.o[2] + F.a[2] * s + F.u[2] * x + F.v[2] * y];
+  const low = ring.map((point) => iso(at(s0, point), P));
+  const high = ring.map((point) => iso(at(s1, point), P));
+  const buckets = [[], [], [], [], []];
+  const seen = [];
+  for (let j = 0; j < n; j++) {
+    const [x0, y0] = ring[j];
+    const [x1, y1] = ring[(j + 1) % n];
+    const normal = unit3(add3(mul3(F.u, y1 - y0), mul3(F.v, -(x1 - x0))));
+    const visible = dot3(normal, V) > 1e-6;
+    seen.push(visible);
+    if (visible) buckets[bandOf(dot3(normal, L))].push(pathOf([low[j], low[(j + 1) % n], high[(j + 1) % n], high[j]], true));
+  }
+  const ends = [[s0, low, mul3(F.a, -1)], [s1, high, F.a]];
+  const capSeen = ends.map(([, , normal]) => dot3(normal, V) > 1e-6);
+  ends.forEach(([, points, normal], index) => capSeen[index] && buckets[bandOf(dot3(normal, L))].push(pathOf(points, true)));
+  const hull = hullOf([...low, ...high]);
+  const creases = [];
+  for (let j = 0; j < n; j++) {
+    const prev = (j - 1 + n) % n;
+    const a = [ring[j][0] - ring[prev][0], ring[j][1] - ring[prev][1]];
+    const b = [ring[(j + 1) % n][0] - ring[j][0], ring[(j + 1) % n][1] - ring[j][1]];
+    const sharp = (a[0] * b[0] + a[1] * b[1]) / (Math.hypot(a[0], a[1]) * Math.hypot(b[0], b[1]) || 1) < Math.cos(0.35);
+    if (sharp && seen[j] && seen[prev]) creases.push(pathOf([low[j], high[j]]));
+    ends.forEach(([, points], index) => capSeen[index] && seen[j] && creases.push(pathOf([points[j], points[(j + 1) % n]])));
+  }
+  return { fill: pathOf(hull, true), outline: pathOf(hull, true), crease: creases.join(""), top: buckets[4].join(""), shades: buckets.slice(0, 4).map((list) => list.join("")) };
+}
+
+function stadium(r0, r1, offset, steps = 32) {
+  const circle = (cx, r) => Array.from({ length: steps }, (_, index) => [cx + r * Math.cos((index / steps) * TAU), r * Math.sin((index / steps) * TAU)]);
+  return hullOf([...circle(0, r0), ...circle(offset, r1)]);
+}
+
+function sphereOf(centre, r, P, { steps = 48 } = {}) {
+  const V = viewOf(P);
+  const L = lightOf(P);
+  const F = frameAlong(centre, V);
+  const flat = (p) => iso(p, P);
+  const rim = Array.from({ length: steps }, (_, index) => pointOf(F, 0, r, (index / steps) * TAU));
+  const outline = pathOf(rim.map(flat), true);
+  const capOf = (threshold) => {
+    const points = rim.filter((p) => dot3(sub3(p, centre), L) / r >= threshold).map(flat);
+    const c = dot3(L, V);
+    const LF = frameAlong(add3(centre, mul3(L, r * threshold)), L);
+    const radius = r * Math.sqrt(Math.max(0, 1 - threshold * threshold));
+    for (let index = 0; index < steps; index++) {
+      const p = pointOf(LF, 0, radius, (index / steps) * TAU);
+      if (dot3(sub3(p, centre), V) >= -1e-9) points.push(flat(p));
+    }
+    if (c > threshold) points.push(flat(add3(centre, mul3(V, r))));
+    return points.length > 2 ? pathOf(hullOf(points), true) : "";
+  };
+  const shades = [outline, capOf(BANDS[1]), capOf(BANDS[2]), capOf(BANDS[3])];
+  return { fill: outline, outline, crease: "", top: "", shades, seamless: true };
+}
+
+const disc = (s0, s1, r, F, P, options = {}) =>
+  lathe(
+    [
+      [s0, 0],
+      [s0, r],
+      [s1, r],
+      [s1, 0],
+    ],
+    F,
+    P,
+    { steps: stepsFor(r, 32, 160, scaleOf(P)), ...options },
+  );
+
+const ringBand = (s0, s1, rIn, rOut, F, P, options = {}) =>
+  lathe(
+    [
+      [s0, rIn],
+      [s0, rOut],
+      [s1, rOut],
+      [s1, rIn],
+    ],
+    F,
+    P,
+    { steps: stepsFor(rOut, 32, 160, scaleOf(P)), hole: null, ...options },
+  );
+
+function solidOf(profile, F, P, options = {}) {
+  const first = profile[0];
+  const last = profile[profile.length - 1];
+  const meridian = [[first[0], 0], ...profile, [last[0], 0]];
+  const most = Math.max(...profile.map(([, r]) => r));
+  return lathe(meridian, F, P, { steps: stepsFor(most, 32, 160, scaleOf(P)), ...options });
+}
+
+function bandOfProfile(profile, F, P, options = {}) {
+  const most = Math.max(...profile.map(([, r]) => r));
+  return lathe(profile, F, P, { steps: stepsFor(most, 32, 160, scaleOf(P)), ...options });
+}
+
+function silhouettePoints(profile, F, P, { samples = 72, slope: given = null, radius = null } = {}) {
+  const V = viewOf(P);
+  const aV = dot3(F.a, V);
+  const uV = dot3(F.u, V);
+  const vV = dot3(F.v, V);
+  const facing = Math.atan2(vV, uV);
+  const flat = Math.hypot(uV, vV) || 1e-9;
+  const s0 = profile[0][0];
+  const s1 = profile[profile.length - 1][0];
+  const radiusAt = radius ?? ((s) => {
+    let index = 1;
+    while (index < profile.length - 1 && profile[index][0] < s) index++;
+    const [sa, ra] = profile[index - 1];
+    const [sb, rb] = profile[index];
+    return ra + ((rb - ra) * (s - sa)) / (sb - sa || 1);
+  });
+  const side = (sign) => {
+    const points = [];
+    for (let step = 0; step <= samples; step++) {
+      const s = s0 + ((s1 - s0) * step) / samples;
+      const h = (s1 - s0) / samples / 2 || 0.01;
+      const slope = given ? given(s) : (radiusAt(Math.min(s1, s + h)) - radiusAt(Math.max(s0, s - h))) / (Math.min(s1, s + h) - Math.max(s0, s - h) || 1);
+      const c = (slope * aV) / flat;
+      if (Math.abs(c) > 1) continue;
+      points.push(pointOf(F, s, radiusAt(s), facing + sign * Math.acos(c)));
+    }
+    return points;
+  };
+  return [side(1), side(-1)];
+}
+
+const silhouetteOf = (profile, F, P, options = {}) =>
+  silhouettePoints(profile, F, P, options)
+    .map((points) => pathOf(points.map((point) => iso(point, P))))
+    .join("");
+
+function profileCurve(profile, { slope = null, radius = null } = {}) {
+  for (let index = 1; index < profile.length; index++) if (profile[index][0] - profile[index - 1][0] <= 1e-9) throw new Error(`profileCurve: s must rise along the profile (point ${index} at s = ${profile[index][0]})`);
+  const segments = curveRuns(profile);
+  const s0 = profile[0][0];
+  const s1 = profile[profile.length - 1][0];
+  const find = (s) => {
+    let lo = 0;
+    let hi = profile.length - 2;
+    while (lo < hi) {
+      const mid = (lo + hi + 1) >> 1;
+      if (profile[mid][0] <= s) lo = mid;
+      else hi = mid - 1;
+    }
+    return lo;
+  };
+  const linear = (index, s) => {
+    const [sa, ra] = profile[index];
+    const [sb, rb] = profile[index + 1];
+    return [ra + ((rb - ra) * (s - sa)) / (sb - sa), (rb - ra) / (sb - sa)];
+  };
+  const radiusAt = radius ?? ((s) => {
+    const at = Math.max(s0, Math.min(s1, s));
+    const index = find(at);
+    return segments[index] ? segments[index].radius(at) : linear(index, at)[0];
+  });
+  const slopeAt = slope ?? ((s) => {
+    const at = Math.max(s0, Math.min(s1, s));
+    const index = find(at);
+    return segments[index] ? segments[index].slope(at) : linear(index, at)[1];
+  });
+  return { s0, s1, radius: radiusAt, slope: slopeAt, analytic: Boolean(slope && radius) };
+}
+
+function bandsOf(profile, cuts, F, P, { slope = null, radius = null, steps, rows = 6, rims = "none", fill = "auto", samples = 72 } = {}) {
+  const curve = profileCurve(profile, { slope, radius });
+  const { s0, s1 } = curve;
+  const stops = [s0, ...[...new Set(cuts)].filter((s) => s > s0 + 1e-6 && s < s1 - 1e-6).sort((a, b) => a - b), s1];
+  const most = Math.max(...profile.map(([, r]) => r), ...stops.map((s) => curve.radius(s)));
+  const n = steps ?? stepsFor(most, 32, 160, scaleOf(P));
+  const knot = (s, soft) => (soft ? [s, curve.radius(s), 1] : [s, curve.radius(s)]);
+  const meridianOf = (a, b) => [knot(a), ...profile.filter(([s]) => s > a + 1e-9 && s < b - 1e-9).map(([s, , soft]) => knot(s, soft)), knot(b)];
+  const shading = { slope: curve.slope, radius: curve.radius, rows };
+  const bands = stops.slice(0, -1).map((a, index) => {
+    const b = stops[index + 1];
+    const meridian = meridianOf(a, b);
+    const paths = lathe(meridian, F, P, { steps: n, rims, fill, smooth: shading });
+    const seam = index < stops.length - 2 ? arcOf(F, b, curve.radius(b), P, { slope: curve.slope(b) }) : "";
+    return { s0: a, s1: b, profile: meridian, paths: { ...paths, outline: "" }, outline: paths.outline, seam };
+  });
+  const sidesOf = (from = s0, to = s1, { ends = false, count = samples } = {}) => {
+    const span = [Math.max(s0, from), Math.min(s1, to)];
+    const dense = Array.from({ length: count + 1 }, (_, index) => knot(span[0] + ((span[1] - span[0]) * index) / count, true));
+    const points = silhouettePoints(dense, F, P, { samples: count, slope: curve.slope, radius: curve.radius });
+    const rim = (s) => arcOf(F, s, curve.radius(s), P, { slope: curve.slope(s) });
+    const rimsAt = ends === true ? span : ends === "first" ? [span[0]] : ends === "last" ? [span[1]] : [];
+    return { d: points.map((list) => pathOf(list.map((point) => iso(point, P)))).join("") + rimsAt.map(rim).join(""), points };
+  };
+  return { bands, sidesOf, radius: curve.radius, slope: curve.slope, steps: n, s0, s1 };
+}
+
+function arcOf(F, s, r, P, { slope = 0, steps = 0, least = 0.02, inward = false, from = 0, to = TAU, trim = 0.3 } = {}) {
+  const V = viewOf(P);
+  const aV = dot3(F.a, V);
+  const uV = dot3(F.u, V);
+  const vV = dot3(F.v, V);
+  const flat = Math.hypot(uV, vV);
+  const phi = Math.atan2(vV, uV);
+  const norm = Math.hypot(1, slope);
+  const full = Math.abs(to - from - TAU) < 1e-9;
+  let visible;
+  if (flat < 1e-9) visible = (inward ? slope * aV / norm > least : -slope * aV / norm > least) ? [[phi, phi + TAU]] : [];
+  else if (inward) {
+    const c = (slope * aV - least * norm) / flat;
+    visible = c <= -1 ? [] : c >= 1 ? [[phi, phi + TAU]] : [[phi + Math.acos(c), phi + TAU - Math.acos(c)]];
+  } else {
+    const c = (least * norm + slope * aV) / flat;
+    visible = c >= 1 ? [] : c <= -1 ? [[phi, phi + TAU]] : [[phi - Math.acos(c), phi + Math.acos(c)]];
+  }
+  const at = (t) => iso(pointOf(F, s, r, t), P);
+  const speed = (t) => {
+    const a = at(t - 1e-3);
+    const b = at(t + 1e-3);
+    return Math.hypot(b[0] - a[0], b[1] - a[1]) / 2e-3;
+  };
+  const count = (span) => Math.max(2, Math.ceil(((steps || stepsFor(r, 24, 112)) * span) / TAU), Math.ceil((span * r * scaleOf(P)) / 1.5));
+  const out = [];
+  for (const [a, b] of visible) {
+    if (b - a >= TAU - 1e-9 && full) {
+      const n = count(TAU);
+      out.push(pathOf(Array.from({ length: n }, (_, j) => at(from + (j / n) * TAU)), true));
+      continue;
+    }
+    const pieces = full ? [[a, b, true, true]] : [];
+    if (!full)
+      for (let turn = -2; turn <= 2; turn++) {
+        const lo = Math.max(a + turn * TAU, from);
+        const hi = Math.min(b + turn * TAU, to);
+        if (hi - lo > 1e-6) pieces.push([lo, hi, lo > from + 1e-9, hi < to - 1e-9]);
+      }
+    for (const [lo, hi, limb0, limb1] of pieces) {
+      const span = hi - lo;
+      const cut0 = limb0 && trim > 0 ? Math.min(span * 0.25, trim / (speed(lo) || 1)) : 0;
+      const cut1 = limb1 && trim > 0 ? Math.min(span * 0.25, trim / (speed(hi) || 1)) : 0;
+      const t0 = lo + cut0;
+      const t1 = hi - cut1;
+      const n = count(t1 - t0);
+      out.push(pathOf(Array.from({ length: n + 1 }, (_, j) => at(t0 + ((t1 - t0) * j) / n))));
+    }
+  }
+  return out.join("");
+}
+
+function circleOf(F, s, r, P, steps = 0) {
+  const count = steps || stepsFor(r, 24, 112);
+  return pathOf(
+    Array.from({ length: count }, (_, j) => iso(pointOf(F, s, r, (j / count) * TAU), P)),
+    true,
+  );
+}
+
+function spokesOf(F, s, r0, r1, count, P, { phase = 0, sweep = 0, from = 0, to = TAU } = {}) {
+  const lines = [];
+  for (let index = 0; index < count; index++) {
+    const t = phase + from + (index / count) * (to - from);
+    lines.push(pathOf([iso(pointOf(F, s, r0, t), P), iso(pointOf(F, s, r1, t + sweep), P)]));
+  }
+  return lines.join("");
+}
+
+const fadeOf = (value, [lo, hi]) => {
+  const t = Math.max(0, Math.min(1, (value - lo) / (hi - lo || 1e-9)));
+  return t * t * (3 - 2 * t);
+};
+
+function ribsOf(F, s0, s1, r, count, P, { phase = 0, twist = 0, least = 0.12, r1 = r, fade = null, seams = false } = {}) {
+  const V = viewOf(P);
+  const lines = [];
+  const slope = (r1 - r) / (s1 - s0 || 1);
+  for (let index = 0; index < count; index++) {
+    const t = phase + (index / count) * TAU;
+    const radial = radialOf(F, t + twist / 2);
+    const normal = unit3([radial[0] - slope * F.a[0], radial[1] - slope * F.a[1], radial[2] - slope * F.a[2]]);
+    const facing = dot3(normal, V);
+    const d = pathOf([iso(pointOf(F, s0, r, t), P), iso(pointOf(F, s1, r1, t + twist), P)]);
+    if (fade) {
+      const alpha = fadeOf(facing, fade);
+      if (alpha > 0.02) lines.push({ d, alpha });
+      continue;
+    }
+    if (facing < least) continue;
+    lines.push(d);
+  }
+  const ends = seams ? [seams === "last" ? "" : arcOf(F, s0, r, P, { slope }), seams === "first" ? "" : arcOf(F, s1, r1, P, { slope })].filter(Boolean) : [];
+  if (fade) return [...lines, ...ends.map((d) => ({ d, alpha: 1 }))];
+  return [...lines, ...ends].join("");
+}
+
+function rodOut(F, from, to, r, P, { stroke = 0, ...options } = {}) {
+  const pad = 0.35 / scaleOf(P);
+  const ring = (s) => Array.from({ length: 48 }, (_, index) => iso(pointOf(F, s, r + pad, (index / 48) * TAU), P));
+  return {
+    paths: disc(from - stroke, to, r, F, P, options),
+    clip: pathOf(hullOf([...ring(from), ...ring(to + stroke)]), true),
+    from,
+    to,
+    stroke,
+    reach: to + stroke,
+  };
+}
+
+function dotsOf(F, s, r, count, P, { phase = 0, slope = 0, least = 0.08, all = false, fade = null } = {}) {
+  const V = viewOf(P);
+  const out = [];
+  for (let index = 0; index < count; index++) {
+    const t = phase + (index / count) * TAU;
+    let alpha = 1;
+    if (!all) {
+      const radial = radialOf(F, t);
+      const normal = unit3([radial[0] - slope * F.a[0], radial[1] - slope * F.a[1], radial[2] - slope * F.a[2]]);
+      const facing = dot3(normal, V);
+      if (fade) alpha = fadeOf(facing, fade);
+      else if (facing < least) continue;
+      if (alpha <= 0.02) continue;
+    }
+    const [x, y] = iso(pointOf(F, s, r, t), P);
+    out.push(alpha < 1 ? [x, y, alpha] : [x, y]);
+  }
+  return out;
+}
+
+function facingOf(F, angle, P, slope = 0) {
+  const radial = radialOf(F, angle);
+  return dot3(unit3([radial[0] - slope * F.a[0], radial[1] - slope * F.a[1], radial[2] - slope * F.a[2]]), viewOf(P));
+}
+
+function fillet(points, radius, perArc = 7, { P = null, tube = 0, margin = 1.3 } = {}) {
+  if (points.length < 3) return points.map((p) => [...p]);
+  const V = P && tube ? viewOf(P) : null;
+  const out = [[...points[0]]];
+  for (let index = 1; index < points.length - 1; index++) {
+    const prev = points[index - 1];
+    const here = points[index];
+    const next = points[index + 1];
+    const into = unit3(sub3(here, prev));
+    const outOf = unit3(sub3(next, here));
+    const cosTurn = Math.max(-1, Math.min(1, dot3(into, outOf)));
+    const turn = Math.acos(cosTurn);
+    if (turn < 1e-3) {
+      out.push([...here]);
+      continue;
+    }
+    const room = Math.min(len3(sub3(here, prev)), len3(sub3(next, here))) * 0.48;
+    const facing = V ? Math.abs(dot3(unit3(cross3(into, outOf)), V)) : 1;
+    const bend = V ? Math.max(radius, (margin * tube) / (0.7 * Math.max(0.05, facing) ** 2)) : radius;
+    const cut = Math.min(bend * Math.tan(turn / 2), room);
+    const a = sub3(here, mul3(into, cut));
+    const b = add3(here, mul3(outOf, cut));
+    const count = Math.max(2, Math.ceil((perArc * turn) / (Math.PI / 2)));
+    for (let step = 0; step <= count; step++) {
+      const t = step / count;
+      const p0 = lerp3(a, here, t);
+      const p1 = lerp3(here, b, t);
+      out.push(lerp3(p0, p1, t));
+    }
+  }
+  out.push([...points[points.length - 1]]);
+  return out;
+}
+
+function resample(points, spacing) {
+  const lengths = [0];
+  for (let index = 1; index < points.length; index++) lengths.push(lengths[index - 1] + len3(sub3(points[index], points[index - 1])));
+  const total = lengths[lengths.length - 1];
+  const count = Math.max(1, Math.round(total / spacing));
+  const out = [];
+  let segment = 1;
+  for (let step = 0; step <= count; step++) {
+    const at = (total * step) / count;
+    while (segment < points.length - 1 && lengths[segment] < at) segment++;
+    const a = points[segment - 1];
+    const b = points[segment];
+    const span = lengths[segment] - lengths[segment - 1] || 1;
+    out.push(lerp3(a, b, Math.min(1, Math.max(0, (at - lengths[segment - 1]) / span))));
+  }
+  return out;
+}
+
+function pathLength(points) {
+  let total = 0;
+  for (let index = 1; index < points.length; index++) total += len3(sub3(points[index], points[index - 1]));
+  return total;
+}
+
+function cut(points, from, to) {
+  const out = [];
+  let walked = 0;
+  for (let index = 1; index < points.length; index++) {
+    const a = points[index - 1];
+    const b = points[index];
+    const length = len3(sub3(b, a));
+    const start = walked;
+    const end = walked + length;
+    if (end >= from && start <= to) {
+      const t0 = Math.max(0, (from - start) / (length || 1));
+      const t1 = Math.min(1, (to - start) / (length || 1));
+      if (!out.length) out.push(lerp3(a, b, t0));
+      out.push(lerp3(a, b, t1));
+    }
+    walked = end;
+  }
+  return out;
+}
+
+const pointAlong = (points, at) => {
+  const piece = cut(points, at, at + 0.01);
+  return piece[0] ?? points[points.length - 1];
+};
+
+function tangentAlong(points, at) {
+  const total = pathLength(points);
+  const a = pointAlong(points, Math.max(0, at - 0.6));
+  const b = pointAlong(points, Math.min(total, at + 0.6));
+  return unit3(sub3(b, a));
+}
+
+function spiral(F, s, r0, r1, a0, a1, steps = 28) {
+  const out = [];
+  for (let index = 0; index <= steps; index++) {
+    const t = index / steps;
+    out.push(pointOf(F, s, r0 + (r1 - r0) * t, a0 + (a1 - a0) * t));
+  }
+  return out;
+}
+
+function arcPoints(F, s, r, a0, a1, steps = 24) {
+  return Array.from({ length: steps + 1 }, (_, index) => pointOf(F, s, r, a0 + ((a1 - a0) * index) / steps));
+}
+
+return { dot3, add3, sub3, mul3, len3, unit3, cross3, lerp3, viewOf, lightOf, scaleOf, bandOf, toneOf, frameAlong, frameOf, pointOf, radialOf, tangentOf, angleToward, hullOf, runsOf, stepsFor, curveRuns, softOf, lathe, outlineOf, saddleStart, saddleOf, prismOf, stadium, sphereOf, disc, ringBand, solidOf, bandOfProfile, silhouettePoints, silhouetteOf, profileCurve, bandsOf, arcOf, circleOf, spokesOf, fadeOf, ribsOf, rodOut, dotsOf, facingOf, fillet, resample, pathLength, cut, pointAlong, tangentAlong, spiral, arcPoints };
+})();
+
+const k = { iso, fitProjection, slabOf, solidSvg, lineSvg, wireSvg, planOutline, insetPlan, boxCorners, haloOf };
+const createManiqui = function createManiqui(k, G) {
+  const RAD = Math.PI / 180;
+  const BONE = { torso: 50, arm: 29, fore: 26, thigh: 42, shin: 42, hand: 6, shoulder: 19, hip: 10 };
+  const add = (a, b, s = 1) => [a[0] + b[0] * s, a[1] + b[1] * s, a[2] + b[2] * s];
+  const sub = (a, b) => add(a, b, -1);
+  const neg = (a) => [-a[0], -a[1], -a[2]];
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const len = (a) => Math.hypot(a[0], a[1], a[2]);
+  const unit = (a) => { const l = len(a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const mix = (a, b, t) => a + (b - a) * t;
+  const mid = (...p) => p.reduce((s, q) => add(s, q, 1 / p.length), [0, 0, 0]);
+  const flip = (v) => [-v[0], v[1], v[2]];
+  /** Parte de `v` perpendicular a `axis`; si casi no hay, usa `or`. */
+  const perp = (v, axis, or) => {
+    const q = add(v, axis, -dot(v, axis));
+    if (len(q) > 0.15) return unit(q);
+    return unit(add(or, axis, -dot(or, axis)));
+  };
+
+  /** Dos huesos: codo o rodilla entre `a` y `b`, doblado hacia `pole`. `over` = cm que faltan para alcanzar. */
+  function bend(a, b, l1, l2, pole) {
+    const to = sub(b, a);
+    const full = len(to);
+    const d = Math.min(full, l1 + l2 - 0.01);
+    const axis = unit(to);
+    const x = (l1 * l1 - l2 * l2 + d * d) / (2 * d);
+    const h = Math.sqrt(Math.max(0, l1 * l1 - x * x));
+    return { joint: add(add(a, axis, x), perp(pole, axis, [0, 0, 1]), h), end: add(a, axis, d), over: full - d };
+  }
+
+  /** Interpola dos posturas con la misma forma; las direcciones se renormalizan al usarse. */
+  function blend(a, b, t) {
+    if (b === undefined) return a;
+    if (typeof a === "number") return mix(a, b, t);
+    if (Array.isArray(a)) return a.map((v, i) => blend(v, b[i], t));
+    if (a && typeof a === "object") return Object.fromEntries(Object.keys(a).map((key) => [key, blend(a[key], b[key], t)]));
+    return a;
+  }
+
+  /** Esqueleto de una postura: posiciones de todas las articulaciones y marcos del tronco. */
+  function skeleton(pose) {
+    const p = [0, pose.p[0], pose.p[1]];
+    const dirs = (deg) => ({ d: [0, Math.sin(deg * RAD), Math.cos(deg * RAD)], f: [0, Math.cos(deg * RAD), -Math.sin(deg * RAD)] });
+    const low = dirs(pose.t);
+    const up = dirs(pose.t2 ?? pose.t);
+    const waist = add(p, low.d, BONE.torso * 0.45);
+    const neck = add(waist, up.d, BONE.torso * 0.55);
+    const lift = pose.sh ?? 0;
+    const gaze = dirs((pose.t2 ?? pose.t) + (pose.look ?? 0)).d;
+    const s = { p, waist, neck, low, up, head: add(add(neck, up.d, 8), gaze, 14), over: 0, sides: [] };
+    for (const side of [1, -1]) {
+      const m = (v) => (side < 0 ? flip(v) : v);
+      const local = (v) => add(add([v[0], 0, 0], up.f, v[1]), up.d, v[2]);
+      const shoulder = add(add(neck, [side * BONE.shoulder, 0, 0]), up.d, lift - 1);
+      const hip = add(p, [side * BONE.hip, 0, 0]);
+      const A = (side < 0 && pose.armL) || pose.arm;
+      const L = (side < 0 && pose.legL) || pose.leg;
+      let elbow, wrist;
+      if (A.h) {
+        const r = bend(shoulder, m(A.h), BONE.arm, BONE.fore, m(A.e));
+        elbow = r.joint;
+        wrist = r.end;
+        s.over = Math.max(s.over, r.over);
+      } else {
+        const v = A.local ? local : (x) => x;
+        elbow = add(shoulder, unit(m(v(A.u))), BONE.arm);
+        wrist = add(elbow, unit(m(v(A.f))), BONE.fore);
+      }
+      const hand = add(wrist, A.w ? unit(m(A.w)) : unit(sub(wrist, elbow)), BONE.hand);
+      let knee, ankle;
+      if (L.a) {
+        const r = bend(hip, m(L.a), BONE.thigh, BONE.shin, m(L.k));
+        knee = r.joint;
+        ankle = r.end;
+        s.over = Math.max(s.over, r.over);
+      } else {
+        knee = add(hip, unit(m(L.u)), BONE.thigh);
+        ankle = add(knee, unit(m(L.f)), BONE.shin);
+      }
+      const toe = L.toe ? m(L.toe) : add(ankle, unit(m(L.td ?? [0.15, 1, -0.2])), 17);
+      s.sides.push({ side, shoulder, elbow, wrist, hand, hip, knee, ankle, toe });
+    }
+    return s;
+  }
+
+  const poseAt = (mov, t) => blend(mov.A, { ...mov.A, ...mov.B }, t);
+
+  /* ---------- Dibujo ---------- */
+
+  const fmt = (n) => Math.round(n * 10) / 10;
+  const outline = (balls, P, shift = [0, 0]) => {
+    const R = G.scaleOf(P);
+    const pts = [];
+    for (const [c, r] of balls) {
+      const [x, y] = k.iso(c, P);
+      for (let i = 0; i < 22; i++) pts.push([x + shift[0] * R + r * R * Math.cos((i / 22) * 2 * Math.PI), y + shift[1] * R + r * R * Math.sin((i / 22) * 2 * Math.PI)]);
+    }
+    return "M" + G.hullOf(pts).map(([x, y]) => `${fmt(x)} ${fmt(y)}`).join("L") + "Z";
+  };
+
+  /** Escena de un movimiento con un implemento en el instante t (0–1). */
+  function scene(mov, impl, t, P) {
+    const V = G.viewOf(P);
+    const pose = poseAt(mov, t);
+    const s = skeleton(pose);
+    const items = [];
+    const put = (svg, at, bias = 0) => items.push({ svg, depth: dot(at, V) + bias });
+    const flesh = (balls, bias = 0, cls = "mq-skin", at = null) => {
+      const r = Math.max(...balls.map((b) => b[1]));
+      put(
+        `<path class="${cls}" d="${outline(balls, P)}"/><path class="${cls}-hi" d="${outline(balls.map(([c, q]) => [c, q * 0.5]), P, [-r * 0.2, -r * 0.26])}"/>`,
+        at ?? mid(...balls.map((b) => b[0])),
+        bias,
+      );
+    };
+    const lit = new Set(mov.lit);
+    /** Músculo: se pinta justo encima de su hueso si mira a la cámara, o justo debajo si no. */
+    const muscle = (name, host, out, balls, side = 1, over = 1.2) => {
+      if (!lit.has(name) || (mov.one && side < 0)) return;
+      flesh(balls, dot(out, V) > -0.12 ? over : -1.2, "mq-lit", host);
+    };
+    const solid = (paths, at, tone = "mid", bias = 0) => put(k.solidSvg(paths, { tone }), at, bias);
+    const rod = (a, b, r, tone = "mid", bias = 0) => solid(G.disc(0, len(sub(b, a)), r, G.frameAlong(a, sub(b, a)), P), mid(a, b), tone, bias);
+    /** Acolchado: caja a lo largo de `d`, con grosor en `n` y ancho en x. */
+    const pad = (from, d, long, n, thick, wide, bias = 0) => {
+      const F = G.frameOf(from, d, [1, 0, 0], n);
+      solid(G.prismOf(F, [[-wide / 2, 0], [wide / 2, 0], [wide / 2, thick], [-wide / 2, thick]], 0, long, P), add(add(from, d, long / 2), n, thick / 2), "mid", bias);
+    };
+    const post = (x, y, z0, z1, w = 5, bias = 0) => {
+      if (z1 - z0 > 1) solid(k.slabOf({ x: x - w / 2, y: y - w / 2, w, d: w, r: 1 }, z0, z1 - z0, P, 4), [x, y, (z0 + z1) / 2], "lo", bias);
+    };
+
+    /* Cuerpo */
+    const { p, waist, neck, low, up } = s;
+    const at = (base, x, f, d, dir = up) => add(add([base[0] + x, base[1], base[2]], dir.f, f), dir.d, d);
+    flesh([[add(p, [-8, 0, 0]), 10], [add(p, [8, 0, 0]), 10], [add(waist, [-6, 0, 0]), 9.5], [add(waist, [6, 0, 0]), 9.5]], -2);
+    flesh([[at(waist, -6, 0, 0), 9], [at(waist, 6, 0, 0), 9], [at(waist, -11, 0, 14), 11], [at(waist, 11, 0, 14), 11], [at(neck, -12, 0, -3), 7], [at(neck, 12, 0, -3), 7]]);
+    const breast = mid(waist, neck);
+    flesh([[at(neck, 0, 0, -2), 5.5], [at(neck, 0, 0, 8), 5]]);
+    flesh([[s.head, 9.5], [at(s.head, 0, 2, 0), 8.5], [at(s.head, 0, 3, -5), 6.5]], 1);
+    for (const q of s.sides) {
+      const x = q.side;
+      muscle("pecho", breast, up.f, [[at(waist, x * 5, 9, 13), 4.6], [at(waist, x * 14, 7.5, 16), 5], [at(waist, x * 6, 8, 21), 4]], x);
+      muscle("abdomen", p, low.f, [[at(p, x * 4, 8.5, 6, low), 3.4], [at(p, x * 4, 8.5, 23, low), 3.8]], x);
+      muscle("abdomen", breast, up.f, [[at(waist, x * 4, 8, 0), 3.6], [at(waist, x * 4, 8.5, 6), 3.6]], x);
+      muscle("oblicuos", p, add([x * 0.9, 0, 0], low.f, 0.4), [[at(p, x * 13, 4, 8, low), 3.6], [at(p, x * 13, 4, 23, low), 4]], x);
+      muscle("dorsal", breast, add([x * 0.5, 0, 0], up.f, -0.9), [[at(waist, x * 16, -5, 17), 4.6], [at(waist, x * 13, -6, 5), 4.6], [at(waist, x * 4, -8, -4), 3]], x);
+      muscle("espalda-media", breast, neg(up.f), [[at(waist, x * 4, -9.5, 22), 4], [at(waist, x * 11, -8, 20), 4], [at(waist, x * 4, -9.5, 9), 3.4]], x);
+      muscle("trapecio", neck, add(up.d, up.f, -1), [[at(neck, x * 3, -4, 5), 3.8], [at(neck, x * 13, -3, 1 + (pose.sh ?? 0) * 0.8), 4.4], [at(neck, x * 3, -7, -9), 3.4]], x);
+      muscle("espalda-baja", p, neg(low.f), [[at(p, x * 4, -8, 7, low), 3.8], [at(p, x * 4, -8, 22, low), 3.6]], x);
+      muscle("gluteo", p, neg(low.f), [[at(p, x * 8, -6, -3, low), 8], [at(p, x * 9, -5, 4, low), 6.5]], x);
+      muscle("gluteo-medio", p, [x, 0, 0], [[at(p, x * 13, -5, 6, low), 5.8], [at(p, x * 13, -5, -1, low), 5.4]], x, 16);
+
+      // Brazo
+      const ua = unit(sub(q.elbow, q.shoulder));
+      const fa = unit(sub(q.wrist, q.elbow));
+      const fold = perp(fa, ua, up.f); // hacia donde dobla el codo
+      const back = neg(fold);
+      const armMid = mid(q.shoulder, q.elbow);
+      flesh([[q.shoulder, 7.4], [add(q.shoulder, ua, 4), 7]]);
+      flesh([[q.shoulder, 6.2], [add(q.shoulder, ua, 12), 5.9], [q.elbow, 4.3]]);
+      flesh([[q.elbow, 4.3], [add(q.elbow, fa, 7), 4.7], [q.wrist, 2.9]]);
+      flesh([[q.wrist, 2.8], [q.hand, 4]], 0.6);
+      const onArm = (n, off, along, r) => [add(add(q.shoulder, ua, along), n, off), r];
+      muscle("biceps", armMid, fold, [onArm(fold, 2.9, 11, 3.6), onArm(fold, 3.2, 17, 4), onArm(fold, 2, 24, 2.6)], x);
+      muscle("triceps", armMid, back, [onArm(back, 2.8, 8, 3.8), onArm(back, 2.8, 16, 4), onArm(back, 1.6, 24, 2.6)], x);
+      const side = perp(add([x, 0, 0], up.d, 0.6), ua, up.d);
+      // Las cabezas del hombro rodean el hueso: si el brazo sube, giran con él y quedan arriba.
+      const ahead = perp(up.f, ua, up.d);
+      muscle("hombro-frontal", q.shoulder, add(ahead, [x * 0.3, 0, 0]), [[add(add(q.shoulder, ahead, 4.2), [x * 1.2, 0, 0]), 4.6], [add(add(q.shoulder, ahead, 3.4), ua, 9), 3.2]], x, 14);
+      muscle("hombro-lateral", q.shoulder, side, [[add(q.shoulder, side, 3.6), 5.2], [add(add(q.shoulder, side, 3.4), ua, 9), 3.4]], x, 14);
+      muscle("hombro-posterior", q.shoulder, neg(up.f), [[add(add(q.shoulder, up.f, -4.2), [x * 1.5, 0, 0]), 4.6], [add(add(q.shoulder, up.f, -3.4), ua, 8), 3.2]], x);
+      muscle("manguito", q.shoulder, neg(up.f), [[at(neck, x * 12, -8, -8), 3.8], [add(q.shoulder, up.f, -4.5), 3.4]], x);
+      muscle("antebrazo", mid(q.elbow, q.wrist), V, [[add(q.elbow, fa, 4), 4.4], [add(q.elbow, fa, 10), 4.4], [add(q.elbow, fa, 21), 3]], x);
+
+      // Pierna
+      const th = unit(sub(q.knee, q.hip));
+      const sh = unit(sub(q.ankle, q.knee));
+      const ham = perp(sh, th, neg(low.f)); // hacia donde dobla la rodilla
+      const quad = neg(ham);
+      const calf = perp(neg(th), sh, neg(low.f));
+      const front = neg(calf);
+      const thighMid = mid(q.hip, q.knee);
+      const shinMid = mid(q.knee, q.ankle);
+      flesh([[q.hip, 9.2], [add(q.hip, th, 14), 8.6], [q.knee, 5.8]]);
+      flesh([[q.knee, 5.6], [add(add(q.knee, sh, 12), calf, 1), 5.8], [q.ankle, 3.4]]);
+      flesh([[q.ankle, 3.6], [add(q.ankle, unit(sub(q.toe, q.ankle)), -3), 3.2], [q.toe, 2.6]]);
+      const onThigh = (n, off, along, r) => [add(add(q.hip, th, along), n, off), r];
+      const onShin = (n, off, along, r) => [add(add(q.knee, sh, along), n, off), r];
+      muscle("cuadriceps", thighMid, quad, [onThigh(quad, 4, 9, 5.4), onThigh(quad, 3.8, 24, 5.4), onThigh(quad, 2.4, 37, 3.6)], x);
+      muscle("isquios", thighMid, ham, [onThigh(ham, 4, 10, 5), onThigh(ham, 3.6, 24, 4.8), onThigh(ham, 2, 36, 3)], x);
+      const inner = unit(add(perp([-x, 0, 0], th, low.f), quad, 0.7));
+      muscle("aductores", thighMid, inner, [onThigh(inner, 4.4, 7, 5), onThigh(inner, 4, 22, 4)], x);
+      muscle("pantorrilla", shinMid, calf, [onShin(calf, 3, 8, 4.4), onShin(calf, 3, 16, 4.2), onShin(calf, 1, 28, 2.2)], x);
+      muscle("tibial", shinMid, front, [onShin(front, 2.6, 7, 3.2), onShin(front, 2.4, 18, 3), onShin(front, 1.2, 30, 2)], x);
+    }
+
+    /* Implemento */
+    const [R, L] = s.sides;
+    const hands = mov.one ? [R] : s.sides;
+    const grip = mid(R.hand, L.hand);
+    const plates = (c, r, dir) => {
+      const F = G.frameOf(c, [dir, 0, 0], [0, dir, 0], [0, 0, 1]);
+      solid(G.disc(0, 4, r, F, P), add(c, [dir * 2, 0, 0]), "hi");
+      solid(G.disc(4.4, 7.4, r * 0.72, F, P), add(c, [dir * 6, 0, 0]), "mid", 0.5);
+    };
+    if (impl === "barra" || impl === "smith") {
+      const c = mov.bar === "espalda" ? at(neck, 0, -10, -1) : mov.bar === "cadera" ? at(p, 0, 14, 0, low) : grip;
+      const half = 52;
+      const g = Math.min(Math.abs(R.hand[0]), half - 8);
+      const on = (x) => [x, c[1], c[2]];
+      rod(on(-g), on(g), 1.3, "hi", 0.3);
+      rod(on(g), on(half + 12), 1.3, "hi");
+      rod(on(-half - 12), on(-g), 1.3, "hi");
+      for (const d of [1, -1]) {
+        plates(on(d * half), mov.disco ?? 17, d);
+        if (impl === "smith") post(d * 41, c[1] - 4, 0, Math.max(185, c[2] + 15), 3.5, -2);
+      }
+    }
+    if (impl === "mancuerna") {
+      for (const q of mov.juntas ? [{ hand: grip, side: 1 }] : hands) {
+        const e = mov.eje ?? [1, 0, 0];
+        const a = unit(q.side < 0 ? flip(e) : e);
+        rod(add(q.hand, a, -7), add(q.hand, a, 7), 1.4, "hi", 0.4);
+        for (const d of [-1, 1]) rod(add(q.hand, a, d * 7), add(q.hand, a, d * 14), 7, "hi");
+      }
+    }
+    if (impl === "disco") rod(add(grip, [-2, 0, 0]), add(grip, [2, 0, 0]), 15, "hi", 1);
+    if (impl === "polea" && mov.polea) {
+      const { p: from, lados, cruz, a: where, ancho = 4 } = mov.polea;
+      const pairs = lados || cruz ? hands.map((q) => [q, [q.side * from[0] * (cruz ? -1 : 1), from[1], from[2]]]) : [[null, from]];
+      for (const [q, a] of pairs) {
+        const lateral = Math.abs(a[0]) > 30;
+        const away = lateral ? [Math.sign(a[0]) * 9, 0, 0] : [0, (Math.sign(a[1]) || 1) * 9, 0];
+        const b = add(a, away);
+        post(b[0], b[1], 0, Math.max(a[2] + 14, 96), 8, -3);
+        // Pila de placas detrás de la columna
+        const w = add(b, away, 1.3);
+        for (let i = 0; i < 5; i++) solid(k.slabOf({ x: w[0] - 7, y: w[1] - 7, w: 14, d: 14, r: 1.5 }, 4 + i * 5, 4.2, P, 4), [w[0], w[1], 6 + i * 5], i === 4 ? "hi" : "mid", -2);
+        const F = lateral ? G.frameOf(add(a, [0, -1.5, 0]), [0, 1, 0], [0, 0, 1], [1, 0, 0]) : G.frameOf(add(a, [-1.5, 0, 0]), [1, 0, 0], [0, 1, 0], [0, 0, 1]);
+        solid(G.disc(0, 3, 5, F, P), a, "hi");
+        const to = where === "tobillo" ? R.ankle : q ? q.hand : mov.one ? R.hand : grip;
+        put(k.wireSvg(k.iso(a, P), k.iso(to, P), { tone: "hi", ends: "both", size: 1.6 }), mid(a, to), 0);
+        if (where !== "tobillo" && (q || mov.one)) rod(add(to, [-5, 0, 0]), add(to, [5, 0, 0]), 1.5, "hi", 0.6);
+        if (where !== "tobillo" && !q && !mov.one) rod(add(L.hand, [-ancho, 0, 0]), add(R.hand, [ancho, 0, 0]), 1.5, "hi", 0.6);
+      }
+    }
+    if (impl === "maquina" && mov.brazo) {
+      // Brazo de palanca: del eje de giro a la manija
+      for (const q of hands) {
+        const e = [q.side * mov.brazo[0], mov.brazo[1], mov.brazo[2]];
+        rod(add(e, [-2, 0, 0]), add(e, [2, 0, 0]), 5, "hi");
+        rod(e, q.hand, 2, "mid", -0.5);
+        rod(add(q.hand, [-6, 0, 0]), add(q.hand, [6, 0, 0]), 1.7, "hi", 0.6);
+        post(e[0], e[1], 0, e[2], 4, -2);
+      }
+    }
+
+    /* Apoyos: bancos, respaldos, rodillos */
+    const draw = {
+      respaldo(a) {
+        const from = at(p, 0, -15.5, a.desde ?? -8, low);
+        const long = a.largo ?? 72;
+        pad(from, low.d, long, low.f, 5, 26, -14);
+        if (pose.t < -20) for (const d of [20, long - 14]) post(0, add(from, low.d, d)[1], 0, add(from, low.d, d)[2] - 1, 5, -20);
+      },
+      asiento(a) {
+        pad([0, p[1] - 12, p[2] - 15.5], [0, 1, 0], a.largo ?? 34, [0, 0, 1], 5, 30, -12);
+        post(0, p[1] + 4, 0, p[2] - 15.5, 6, -16);
+      },
+      caja(a) {
+        const [x, y, w, d, z0, z1] = a.en;
+        solid(k.slabOf({ x: x - w / 2, y: y - d / 2, w, d, r: 2 }, z0, z1 - z0, P, 6), [x, y, (z0 + z1) / 2], "mid", a.bias ?? 0);
+        if (a.patas) for (const e of [-1, 1]) post(x, y + e * (d / 2 - 8), 0, z0, 5, (a.bias ?? 0) - 4);
+      },
+      pecho() {
+        const c = at(waist, 0, 11.5, 8);
+        pad(c, up.d, 22, up.f, 5, 22, 3);
+        const foot = at(c, 0, 5, 8);
+        post(0, foot[1] + 2, 0, foot[2], 5, 2);
+      },
+      "barra-fija": (a) => rod([-46, a.y ?? 0, a.z], [46, a.y ?? 0, a.z], 1.6, "hi", 0.5),
+      postes: (a) => [a.x, -a.x].forEach((x) => post(x, a.y ?? 0, 0, a.z, 5, -3)),
+      paralelas(a) {
+        for (const x of [26, -26]) {
+          rod([x, -26, a.z], [x, 26, a.z], 1.8, "hi");
+          for (const y of [-24, 24]) post(x, y, 0, a.z - 1.5, 3.5, -2);
+        }
+      },
+      // Rodillo contra el tobillo, con su palanca desde el eje de la rodilla
+      rodillo(a) {
+        for (const q of s.sides) {
+          const shin = unit(sub(q.ankle, q.knee));
+          const n = perp(sub(q.hip, q.knee), shin, a.recto ?? [0, 0, -1]);
+          const c = add(add(q.ankle, shin, -5), a.detras ? n : neg(n), 7);
+          rod(add(c, [-7, 0, 0]), add(c, [7, 0, 0]), 4, "hi", a.detras ? 0 : 2);
+          if (q.side > 0) {
+            rod(add(q.knee, [12, 0, 0]), add(c, [12, 0, 0]), 1.8, "mid", 4);
+            rod(add(q.knee, [10, 0, 0]), add(q.knee, [14, 0, 0]), 5, "hi", 5);
+          }
+        }
+      },
+      plataforma(a) {
+        const n = unit(a.dir);
+        const c = a.en ? mix3(a.en[0], a.en[1], t) : mid(R.ankle, L.ankle, R.toe, L.toe);
+        const along = unit(cross(n, [1, 0, 0]));
+        const base = add(c, n, 3.5);
+        pad(add(base, along, -20), along, 40, n, 4, 54, -4);
+        for (const d of [1, -1]) {
+          rod(add(base, [d * 24, 0, 0], 1), add(add(base, [d * 24, 0, 0]), n, 22), 2, "mid", -6);
+          plates(add(add(base, [d * 27, 0, 0]), n, 13), 16, d);
+        }
+      },
+      hombreras() {
+        for (const q of s.sides) {
+          const c = add(q.shoulder, [q.side * -4, -9, 8.5]);
+          pad(c, [0, 1, 0], 20, [0, 0, 1], 5, 12, 2);
+          rod(add(c, [0, 0, 3]), add(c, [0, -25, 3]), 2, "mid", -3);
+        }
+        post(0, R.shoulder[1] - 36, 0, 178, 8, -10);
+      },
+      muslos() {
+        const c = mid(R.knee, L.knee);
+        pad([0, c[1] - 12, c[2] + 6.5], [0, 1, 0], 12, [0, 0, 1], 7, 46, 6);
+      },
+      rodillas(a) {
+        for (const q of s.sides) {
+          const x = q.knee[0] + q.side * (a.dentro ? -8 : 8);
+          pad([x, q.knee[1] - 10, q.knee[2] - 7], [0, 1, 0], 16, [0, 0, 1], 13, 5, a.dentro ? -1 : 2);
+        }
+      },
+      cadera() {
+        pad([0, p[1] + 14, p[2] - 16], [0, 0, 1], 14, [0, -1, 0], 6, 30, -4);
+        post(0, p[1] + 11, 0, p[2] - 14, 6, -8);
+      },
+      rueda() {
+        rod(add(grip, [-2.5, 0, 0]), add(grip, [2.5, 0, 0]), 8, "hi", 1);
+        rod(add(L.hand, [-5, 0, 0]), add(R.hand, [5, 0, 0]), 1.5, "hi", 0.4);
+      },
+    };
+    const mix3 = (a, b, q) => a.map((v, i) => mix(v, b[i], q));
+    for (const a of supports(mov, impl)) draw[a.tipo](a);
+
+    items.sort((a, b) => a.depth - b.depth);
+    return items.map((i) => i.svg).join("");
+  }
+
+  const supports = (mov, impl) => (mov.apoyos ?? []).filter((a) => !a.solo || a.solo.includes(impl));
+
+  /** Movimiento con los cambios que pide un implemento (postura, apoyos, cámara). */
+  const resolve = (mov, impl) => ({ ...mov, ...(mov.con?.[impl] ?? {}) });
+
+  /** Encuadre que sirve para todo el recorrido, y la base sobre la que se apoya. */
+  function stage(mov, impl, width, height) {
+    const pts = [];
+    for (const t of [0, 0.5, 1]) {
+      const s = skeleton(poseAt(mov, t));
+      pts.push(add(s.head, [0, 0, 10]), add(s.head, [0, 10, 0]), add(s.head, [0, -10, 0]), s.p, s.waist);
+      for (const q of s.sides) pts.push(q.hand, q.elbow, q.knee, q.ankle, q.toe, q.shoulder);
+      if (impl === "barra" || impl === "smith") {
+        const c = mov.bar === "espalda" ? s.neck : mov.bar === "cadera" ? s.p : mid(s.sides[0].hand, s.sides[1].hand);
+        for (const x of [64, -64]) pts.push([x, c[1], c[2] + 17], [x, c[1], c[2] - 17]);
+      }
+      if (impl === "mancuerna") for (const q of s.sides) pts.push(add(q.hand, [q.side * 14, 0, 7]), add(q.hand, [0, 14, -7]));
+      if (impl === "smith") for (const d of [41, -41]) pts.push([d, s.neck[1], 188]);
+    }
+    if (impl === "polea" && mov.polea) {
+      const [x, y, z] = mov.polea.p;
+      const far = Math.abs(x) > 30 ? [x + Math.sign(x) * 28, y, Math.max(96, z + 14)] : [x, y + (Math.sign(y) || 1) * 28, Math.max(96, z + 14)];
+      pts.push(far);
+      if (mov.polea.lados || mov.polea.cruz) pts.push(flip(far));
+    }
+    if (impl === "maquina" && mov.brazo) for (const d of [1, -1]) pts.push([d * mov.brazo[0], mov.brazo[1], mov.brazo[2] + 5]);
+    for (const a of supports(mov, impl)) {
+      if (a.tipo === "caja") for (const d of [1, -1]) pts.push([a.en[0] + (d * a.en[2]) / 2, a.en[1] + (d * a.en[3]) / 2, a.en[5]]);
+      if (a.tipo === "barra-fija") pts.push([46, 0, a.z + 3], [-46, 0, a.z + 3]);
+      if (a.tipo === "hombreras") pts.push([0, -46, 180]);
+      if (a.tipo === "plataforma") for (const d of [1, -1]) pts.push([d * 38, 88, 108], [d * 30, 40, 110]);
+    }
+    const xs = pts.map((q) => q[0]);
+    const ys = pts.map((q) => q[1]);
+    const plan = { x: Math.min(...xs) - 10, y: Math.min(...ys) - 10, r: 8 };
+    plan.w = Math.max(...xs) + 10 - plan.x;
+    plan.d = Math.max(...ys) + 10 - plan.y;
+    const P = k.fitProjection([...pts, ...k.boxCorners(plan, -6, 0)], width, height, { pad: 14, azimuth: mov.cam ?? 30, elevation: mov.alto ?? 18 });
+    const base =
+      `<path class="iso-halo" d="${k.haloOf(plan, -6, 6, P)}"/>` +
+      k.solidSvg(k.slabOf(plan, -6, 6, P, 8, 1.2), { tone: "lo" }) +
+      k.lineSvg(k.planOutline(k.insetPlan(plan, 4), 0, P), { tone: "faint" });
+    return { P, base };
+  }
+
+  return { scene, stage, resolve, skeleton, poseAt };
+};
+const MOVIMIENTOS = {"press-plano":{"nombre":"Press plano","musculo":"Pecho","lit":["pecho"],"impl":["barra","mancuerna","smith","maquina"],"cam":28,"alto":28,"A":{"p":[20,57],"t":-90,"arm":{"h":[37,-22,72],"e":[1,0.25,-1]},"leg":{"a":[20,62,6],"k":[0.1,0.5,1]}},"B":{"arm":{"h":[27,-29,108],"e":[1,0.25,-0.6]}},"apoyos":[{"tipo":"respaldo"}],"brazo":[44,-66,60],"pasos":["Abajo: codos a unos 45–60° del torso, antebrazos verticales.","Arriba: brazos casi rectos, sin despegar los hombros del banco."],"claves":["Escápulas juntas y abajo todo el tiempo.","Baja en 2–3 s hasta la mitad del pecho.","Pies firmes en el piso."]},"press-inclinado":{"nombre":"Press inclinado","musculo":"Pecho superior","lit":["pecho","hombro-frontal"],"impl":["mancuerna","barra","smith","maquina"],"cam":32,"alto":22,"A":{"p":[12,50],"t":-60,"arm":{"h":[38,-18,93],"e":[1,0.1,-1]},"leg":{"a":[20,54,6],"k":[0.1,0.5,1]}},"B":{"arm":{"h":[27,-28,126],"e":[1,0.1,-0.6]}},"apoyos":[{"tipo":"respaldo","largo":66},{"tipo":"asiento"}],"brazo":[44,-60,70],"pasos":["Abajo: el peso llega a la parte alta del pecho.","Arriba: empuja hacia arriba, no hacia la cara."],"claves":["Banco a 30°: más alto ya es hombro.","Codos un poco cerrados, no a 90°.","Pecho arriba, sin arquear de más."]},"fondos":{"nombre":"Fondos","musculo":"Pecho inferior","lit":["pecho","triceps"],"impl":["cuerpo"],"cam":38,"alto":14,"A":{"p":[-16,84],"t":32,"arm":{"h":[26,2,106],"e":[0.5,-1,0.3]},"leg":{"u":[0.05,-0.1,-1],"f":[0,-0.9,-0.5],"td":[0,-0.8,-0.7]}},"B":{"p":[-11,110],"t":18},"apoyos":[{"tipo":"paralelas","z":100}],"pasos":["Abajo: baja hasta que el hombro quede a la altura del codo.","Arriba: aprieta el pecho sin bloquear de golpe."],"claves":["Torso inclinado al frente para cargar el pecho.","Codos un poco abiertos.","Si molesta el hombro, baja menos."]},"press-hombro":{"nombre":"Press de hombro","musculo":"Hombro frontal","lit":["hombro-frontal"],"impl":["mancuerna","barra","smith","maquina"],"cam":42,"A":{"p":[0,56],"t":-8,"arm":{"h":[32,4,112],"e":[1,0.3,-1]},"leg":{"a":[17,42,6],"k":[0.15,0.4,1]}},"B":{"arm":{"h":[23,-5,153],"e":[1,0.3,-0.3]}},"apoyos":[{"tipo":"respaldo","largo":66},{"tipo":"asiento"}],"brazo":[44,-30,96],"pasos":["Abajo: manos a la altura de la barbilla, antebrazos verticales.","Arriba: brazos casi rectos, la cabeza entre los brazos."],"claves":["Codos un poco al frente, no abiertos del todo.","Abdomen firme: no arquees la espalda.","Baja controlado."]},"aperturas":{"nombre":"Aperturas","musculo":"Pecho","lit":["pecho"],"impl":["maquina","polea","mancuerna"],"cam":58,"A":{"p":[0,56],"t":-5,"arm":{"u":[1,-0.12,-0.12],"f":[0.82,0.57,0]},"leg":{"a":[17,42,6],"k":[0.15,0.4,1]}},"B":{"arm":{"u":[0,1,-0.12],"f":[-0.45,0.88,0.02]}},"apoyos":[{"tipo":"respaldo","largo":66},{"tipo":"asiento"}],"brazo":[19,-14,124],"con":{"polea":{"polea":{"p":[72,-16,118],"lados":true},"apoyos":[],"A":{"p":[0,86],"t":8,"arm":{"u":[1,-0.12,-0.15],"f":[0.82,0.57,0]},"leg":{"a":[12,8,6],"k":[0,1,0]},"legL":{"a":[12,-18,6],"k":[0,1,0]}}},"mancuerna":{"eje":[0,1,0],"cam":40,"alto":28,"apoyos":[{"tipo":"respaldo"}],"A":{"p":[20,57],"t":-90,"arm":{"u":[1,0.1,-0.1],"f":[0.78,0,0.62]},"leg":{"a":[20,62,6],"k":[0.1,0.5,1]}},"B":{"arm":{"u":[0.1,0.1,1],"f":[-0.28,0,0.95]}}}},"pasos":["Abierto: siente el estiramiento, codos un poco flexionados.","Cerrado: junta las manos y aprieta el pecho 1 s."],"claves":["El ángulo del codo no cambia: no es un press.","Pecho arriba y hombros atrás.","Abre solo hasta donde el hombro esté cómodo."]},"cruces":{"nombre":"Cruces de abajo hacia arriba","musculo":"Pecho superior","lit":["pecho"],"impl":["polea"],"cam":62,"A":{"p":[0,86],"t":5,"arm":{"u":[0.7,-0.15,-0.8],"f":[0.55,0.25,-0.8]},"leg":{"a":[12,8,6],"k":[0,1,0]},"legL":{"a":[12,-18,6],"k":[0,1,0]}},"B":{"arm":{"u":[0,0.95,0.12],"f":[-0.45,0.6,0.65]}},"polea":{"p":[72,-18,14],"lados":true},"pasos":["Abajo: manos junto a la cadera, pecho estirado.","Arriba: manos a la altura de la barbilla, aprieta 1 s."],"claves":["Sube en arco con los codos casi fijos.","Palmas hacia arriba al final.","No te ayudes con la espalda."]},"elevacion-frontal":{"nombre":"Elevación frontal","musculo":"Hombro frontal","lit":["hombro-frontal"],"impl":["polea","mancuerna","barra","disco"],"cam":28,"A":{"p":[0,88],"t":2,"arm":{"u":[0.02,0.12,-1],"f":[-0.2,0.2,-1]},"leg":{"a":[16,0,6],"k":[0.1,1,0]}},"B":{"arm":{"u":[0.02,1,0.02],"f":[-0.2,1,0.12]}},"polea":{"p":[0,-42,12]},"disco":12,"pasos":["Abajo: brazos al frente del muslo, sin soltar la tensión.","Arriba: hasta la altura de los hombros, no más."],"claves":["Codos apenas flexionados.","Sin balancear el tronco.","Baja en 2–3 s."]},"lateral":{"nombre":"Elevación lateral","musculo":"Hombro lateral","lit":["hombro-lateral"],"impl":["mancuerna","polea","maquina"],"cam":66,"A":{"p":[0,88],"t":4,"arm":{"u":[0.22,0.05,-1],"f":[0.15,0.22,-1]},"leg":{"a":[12,0,6],"k":[0.1,1,0]}},"B":{"arm":{"u":[1,0.2,-0.02],"f":[0.96,0.35,0]}},"eje":[0,1,0],"polea":{"p":[56,16,20],"cruz":true},"brazo":[19,-20,138],"pasos":["Abajo: brazos a los lados, sin descansar el músculo.","Arriba: codos a la altura de los hombros."],"claves":["Guía con el codo, no con la mano.","Brazos un poco al frente del cuerpo.","Hombros abajo: no encojas el trapecio."]},"pajaros":{"nombre":"Pájaros","musculo":"Hombro posterior","lit":["hombro-posterior","espalda-media"],"impl":["maquina","polea","mancuerna"],"cam":-42,"alto":24,"A":{"p":[-2,56],"t":6,"arm":{"u":[0.05,1,-0.02],"f":[-0.1,1,0]},"leg":{"a":[17,42,6],"k":[0.15,0.4,1]}},"B":{"arm":{"u":[1,-0.12,0],"f":[0.98,-0.02,0]}},"apoyos":[{"tipo":"asiento"},{"tipo":"pecho"}],"brazo":[19,4,124],"con":{"polea":{"polea":{"p":[56,52,142],"cruz":true},"A":{"p":[-4,88],"t":4,"arm":{"u":[0.05,1,0],"f":[-0.1,1,0]},"leg":{"a":[12,0,6],"k":[0.1,1,0]}},"apoyos":[]},"mancuerna":{"apoyos":[{"tipo":"pecho"}],"A":{"p":[-14,64],"t":58,"arm":{"u":[0.08,0.1,-1],"f":[0,0.1,-1]},"leg":{"a":[18,-24,6],"k":[0.2,1,0.1]}},"B":{"arm":{"u":[1,0.1,0.1],"f":[0.95,0.2,0]}}}},"pasos":["Al frente: deja que el hombro se estire.","Atrás: brazos en línea con los hombros, pausa corta."],"claves":["Abre con el hombro, no juntes las escápulas de más.","Codos casi rectos y a la altura del hombro.","Poco peso y sin impulso."]},"remo":{"nombre":"Remo","musculo":"Espalda media","lit":["espalda-media","dorsal"],"impl":["maquina","polea","barra"],"cam":-38,"alto":24,"A":{"p":[0,56],"t":12,"arm":{"h":[30,56,98],"e":[1,-0.5,0]},"leg":{"a":[18,38,6],"k":[0.2,0.5,1]}},"B":{"arm":{"h":[34,18,92],"e":[1,-0.9,0]}},"apoyos":[{"tipo":"asiento"},{"tipo":"pecho"}],"brazo":[34,66,50],"con":{"polea":{"polea":{"p":[0,96,60],"ancho":5},"apoyos":[{"tipo":"asiento","largo":40},{"tipo":"caja","en":[0,80,40,4,8,44],"bias":-4}],"A":{"p":[0,34],"t":14,"arm":{"h":[9,54,70],"e":[0.5,-1,0]},"leg":{"a":[13,70,24],"k":[0.1,0,1],"td":[0.1,0.35,1]}},"B":{"t":-4,"arm":{"h":[11,20,58],"e":[0.6,-1,0]}}},"barra":{"disco":15,"apoyos":[],"A":{"p":[-18,84],"t":62,"arm":{"h":[27,26,56],"e":[1,-1,0]},"leg":{"a":[13,-2,6],"k":[0.1,1,0]}},"B":{"arm":{"h":[29,12,82],"e":[1,-1,0.4]}}}},"pasos":["Estirado: deja que las escápulas se abran.","Cerrado: codos atrás y escápulas juntas, pausa 1 s."],"claves":["Jala con el codo, no con la mano.","Tronco quieto todo el recorrido.","Codos a 45–60° para espalda media."]},"remo-una-mano":{"nombre":"Remo a una mano","musculo":"Dorsal","lit":["dorsal"],"one":true,"impl":["mancuerna","polea","maquina"],"cam":-30,"alto":20,"A":{"p":[-16,82],"t":72,"arm":{"h":[20,32,48],"e":[0.2,-1,0.2]},"armL":{"h":[20,42,53],"e":[0.6,-0.5,0]},"leg":{"a":[14,-8,6],"k":[0.1,1,0]}},"B":{"arm":{"h":[20,6,80],"e":[0.2,-1,0.6]}},"eje":[0,1,0],"apoyos":[{"tipo":"caja","en":[-22,52,26,60,40,46],"patas":true,"bias":-4}],"con":{"polea":{"polea":{"p":[0,92,60]},"apoyos":[{"tipo":"asiento","largo":38}],"A":{"p":[0,40],"t":12,"arm":{"h":[12,54,76],"e":[0.3,-1,0]},"armL":{"h":[18,30,58],"e":[0.6,-0.6,0]},"leg":{"a":[15,56,10],"k":[0.1,0,1]}},"B":{"t":-2,"arm":{"h":[16,16,64],"e":[0.3,-1,0]}}},"maquina":{"brazo":[20,66,50],"apoyos":[{"tipo":"asiento"},{"tipo":"pecho"}],"A":{"p":[0,56],"t":12,"arm":{"h":[20,58,94],"e":[0.3,-1,0]},"armL":{"h":[18,32,72],"e":[0.6,-0.6,0]},"leg":{"a":[18,38,6],"k":[0.2,0.5,1]}},"B":{"arm":{"h":[20,18,84],"e":[0.3,-1,0]}}}},"pasos":["Estirado: brazo largo, el dorsal se alarga.","Cerrado: codo hacia la cadera, no hacia el techo."],"claves":["Espalda recta y cadera nivelada.","El codo viaja pegado al cuerpo.","No gires el tronco para subir más."]},"jalon":{"nombre":"Jalón y dominada","musculo":"Dorsal","lit":["dorsal"],"impl":["polea","cuerpo"],"cam":-42,"alto":14,"A":{"p":[0,54],"t":-4,"arm":{"h":[31,8,152],"e":[1,0.2,-0.4]},"leg":{"a":[17,40,6],"k":[0.15,0.4,1]}},"B":{"t":-14,"arm":{"h":[32,10,112],"e":[1,-0.3,-1]}},"polea":{"p":[0,14,206],"ancho":12},"apoyos":[{"tipo":"asiento"},{"tipo":"muslos"}],"con":{"cuerpo":{"apoyos":[{"tipo":"barra-fija","z":216,"y":2},{"tipo":"postes","x":46,"z":216,"y":2}],"A":{"p":[0,109],"t":0,"arm":{"h":[29,2,210],"e":[1,0.2,-0.3]},"leg":{"u":[0.05,0.1,-1],"f":[0,-0.75,-0.65],"td":[0,-0.6,-0.8]}},"B":{"p":[-6,143],"t":-8,"arm":{"h":[29,2,210],"e":[1,-0.2,-0.8]}}}},"pasos":["Estirado: brazos largos, hombros sueltos.","Cerrado: codos a los costados, pecho hacia la barra."],"claves":["Empieza bajando los hombros.","Piensa en llevar los codos a los bolsillos.","Sin balanceo ni impulso."]},"pullover":{"nombre":"Pullover","musculo":"Dorsal","lit":["dorsal"],"impl":["polea","mancuerna","maquina"],"cam":-24,"alto":18,"A":{"p":[-16,88],"t":34,"arm":{"u":[0,0.8,0.6],"f":[-0.25,0.85,0.5]},"leg":{"a":[12,0,6],"k":[0.1,1,0]}},"B":{"t":18,"arm":{"u":[0.05,0.1,-1],"f":[-0.2,0.25,-1]}},"polea":{"p":[0,78,192],"ancho":10},"con":{"mancuerna":{"juntas":true,"eje":[0,0,1],"cam":-4,"alto":14,"apoyos":[{"tipo":"respaldo"}],"A":{"p":[20,57],"t":-90,"arm":{"u":[-0.1,-1,0.35],"f":[-0.45,-1,0.15]},"leg":{"a":[20,62,6],"k":[0.1,0.5,1]}},"B":{"arm":{"u":[-0.1,-0.05,1],"f":[-0.45,0,1]}}},"maquina":{"brazo":[30,0,106],"apoyos":[{"tipo":"respaldo","largo":66},{"tipo":"asiento"}],"A":{"p":[0,56],"t":-5,"arm":{"u":[0,0.35,0.95],"f":[-0.2,0.2,1]},"leg":{"a":[17,42,6],"k":[0.15,0.4,1]}},"B":{"arm":{"u":[0.05,0.45,-0.9],"f":[-0.2,0.6,-0.7]}}}},"pasos":["Arriba: brazos largos, siente el dorsal estirado.","Cerrado: lleva las manos en arco y aprieta la espalda."],"claves":["Codos casi fijos: el movimiento es del hombro.","Costillas abajo, sin arquear.","Controla el regreso."]},"curl":{"nombre":"Curl de bíceps","musculo":"Bíceps","lit":["biceps"],"impl":["barra","mancuerna","polea","maquina"],"cam":34,"A":{"p":[0,88],"t":0,"arm":{"u":[0.08,-0.02,-1],"f":[0.02,0.22,-1]},"leg":{"a":[12,0,6],"k":[0.1,1,0]}},"B":{"arm":{"u":[0.08,0.14,-1],"f":[0,0.6,0.8]}},"polea":{"p":[0,44,12],"ancho":6},"disco":11,"con":{"maquina":{"brazo":[32,24,88],"apoyos":[{"tipo":"asiento"}],"A":{"p":[0,54],"t":8,"arm":{"u":[-0.05,0.75,-0.66],"f":[-0.05,0.85,-0.5]},"leg":{"a":[17,42,6],"k":[0.15,0.4,1]}},"B":{"arm":{"u":[-0.05,0.75,-0.66],"f":[-0.05,0.05,1]}}}},"pasos":["Abajo: brazo casi recto, bíceps estirado.","Arriba: aprieta sin llevar el codo al frente."],"claves":["Codos quietos.","Muñeca firme, en línea con el antebrazo.","Baja en 2–3 s."]},"curl-inverso":{"nombre":"Curl inverso","musculo":"Antebrazo","lit":["antebrazo"],"impl":["barra","polea","mancuerna"],"cam":34,"A":{"p":[0,88],"t":0,"arm":{"u":[0.08,-0.02,-1],"f":[0.02,0.22,-1]},"leg":{"a":[12,0,6],"k":[0.1,1,0]}},"B":{"arm":{"u":[0.08,0.1,-1],"f":[0,0.75,0.65]}},"polea":{"p":[0,44,12],"ancho":6},"disco":9,"pasos":["Abajo: palmas hacia ti, brazos casi rectos.","Arriba: nudillos al techo, muñeca recta."],"claves":["Menos peso que en el curl normal.","La muñeca no se dobla.","Codos pegados."]},"curl-muneca":{"nombre":"Curl de muñeca","musculo":"Antebrazo","lit":["antebrazo"],"impl":["barra","mancuerna"],"cam":34,"A":{"p":[0,56],"t":32,"arm":{"h":[14,50,62],"e":[0.3,-1,-0.2],"w":[0,0.6,-0.8]},"leg":{"a":[17,42,6],"k":[0.15,0.4,1]}},"B":{"arm":{"h":[14,50,62],"e":[0.3,-1,-0.2],"w":[0,0.65,0.75]}},"apoyos":[{"tipo":"asiento"}],"disco":9,"pasos":["Abajo: la mano cae y el antebrazo se estira.","Arriba: dobla solo la muñeca."],"claves":["Antebrazos apoyados en los muslos o el banco.","Solo se mueve la mano.","Recorrido completo y lento."]},"triceps-abajo":{"nombre":"Press de tríceps","musculo":"Tríceps","lit":["triceps"],"impl":["polea"],"cam":8,"A":{"p":[-4,91],"t":10,"arm":{"u":[0.05,0.02,-1],"f":[-0.3,0.85,0.35]},"leg":{"a":[12,0,6],"k":[0.1,1,0]}},"B":{"arm":{"u":[0.05,-0.02,-1],"f":[-0.2,0.15,-1]}},"polea":{"p":[0,46,194],"ancho":5},"pasos":["Arriba: antebrazos un poco arriba de la horizontal.","Abajo: brazo recto, aprieta 1 s."],"claves":["Codos pegados al costado y quietos.","Hombros abajo.","No empujes con el peso del cuerpo."]},"triceps-arriba":{"nombre":"Extensión sobre la cabeza","musculo":"Tríceps","lit":["triceps"],"impl":["polea","mancuerna","barra"],"cam":38,"A":{"p":[0,87],"t":6,"arm":{"u":[0.1,0.3,1],"f":[-0.45,-0.85,-0.1]},"leg":{"a":[12,12,6],"k":[0,1,0]},"legL":{"a":[12,-16,6],"k":[0,1,0]}},"B":{"arm":{"u":[0.1,0.3,1],"f":[-0.4,0.35,1]}},"polea":{"p":[0,-56,60],"ancho":4},"juntas":true,"eje":[0,0,1],"disco":10,"pasos":["Atrás: codos altos, tríceps bien estirado.","Arriba: estira el brazo sin mover el codo."],"claves":["Codos apuntando al frente, no abiertos.","Abdomen firme para no arquear.","Baja lento: el estiramiento es lo que cuenta."]},"sentadilla":{"nombre":"Sentadilla","musculo":"Cuádriceps","lit":["cuadriceps","gluteo"],"bar":"espalda","impl":["barra","smith","maquina"],"cam":34,"A":{"p":[-4,89],"t":6,"arm":{"local":1,"u":[0.35,-0.55,-0.8],"f":[0.35,0.25,0.9]},"leg":{"a":[16,0,6],"k":[0.35,1,0]}},"B":{"p":[-29,49],"t":36},"con":{"maquina":{"apoyos":[{"tipo":"respaldo","largo":66},{"tipo":"hombreras"}],"A":{"p":[-10,84],"t":-4,"arm":{"local":1,"u":[0.2,0.3,-0.8],"f":[0.1,0.5,0.8]},"leg":{"a":[16,14,6],"k":[0.3,1,0.3]}},"B":{"p":[-12,48],"t":-4}}},"pasos":["Arriba: cadera y rodillas casi rectas, abdomen firme.","Abajo: muslos al menos paralelos al piso."],"claves":["Rodillas en la dirección de los pies.","Talones siempre apoyados.","Espalda neutra: baja entre las piernas."]},"prensa":{"nombre":"Prensa de piernas","musculo":"Cuádriceps","lit":["cuadriceps","gluteo"],"impl":["maquina"],"cam":8,"A":{"p":[0,34],"t":-48,"arm":{"h":[27,8,36],"e":[0.7,-0.7,0]},"leg":{"a":[14,34,62],"k":[0.3,-0.5,1],"td":[0.1,-0.7,0.7]}},"B":{"leg":{"a":[14,57,87],"k":[0.2,-0.5,1],"td":[0.1,-0.7,0.7]}},"apoyos":[{"tipo":"respaldo","largo":70},{"tipo":"asiento","largo":26},{"tipo":"plataforma","dir":[0,0.7,0.7]}],"pasos":["Abajo: rodillas hacia el pecho, cadera pegada.","Arriba: piernas casi rectas, sin bloquear."],"claves":["La espalda baja no se despega del asiento.","Empuja con todo el pie.","Rodillas en línea con los pies."]},"bulgara":{"nombre":"Sentadilla búlgara","musculo":"Cuádriceps y glúteo","lit":["cuadriceps","gluteo"],"impl":["mancuerna","barra","smith"],"cam":18,"A":{"p":[-4,84],"t":8,"leg":{"a":[10,14,6],"k":[0.1,1,0]},"legL":{"a":[10,-56,50],"k":[0,1,-0.6],"td":[0,-1,-0.3]},"arm":{"u":[0.1,0.03,-1],"f":[0.04,0.1,-1]}},"B":{"p":[-14,52],"t":20,"legL":{"a":[10,-56,50],"k":[0,0.6,-1],"td":[0,-1,-0.3]}},"eje":[0,1,0],"apoyos":[{"tipo":"caja","en":[0,-64,56,26,38,44],"patas":true}],"con":{"barra":{"bar":"espalda","A":{"p":[-4,84],"t":8,"leg":{"a":[10,14,6],"k":[0.1,1,0]},"legL":{"a":[10,-56,50],"k":[0,1,-0.6],"td":[0,-1,-0.3]},"arm":{"local":1,"u":[0.35,-0.55,-0.8],"f":[0.35,0.25,0.9]}}},"smith":{"bar":"espalda","A":{"p":[-4,84],"t":8,"leg":{"a":[10,14,6],"k":[0.1,1,0]},"legL":{"a":[10,-56,50],"k":[0,1,-0.6],"td":[0,-1,-0.3]},"arm":{"local":1,"u":[0.35,-0.55,-0.8],"f":[0.35,0.25,0.9]}}}},"pasos":["Arriba: el peso va en la pierna de adelante.","Abajo: muslo paralelo, rodilla de atrás cerca del piso."],"claves":["La pierna de atrás solo da equilibrio.","Torso un poco inclinado carga más el glúteo.","Baja recto, no hacia adelante."]},"bisagra":{"nombre":"Peso muerto rumano","musculo":"Isquios y espalda baja","lit":["isquios","gluteo","espalda-baja"],"impl":["barra","mancuerna","smith"],"cam":-8,"A":{"p":[-26,82],"t":76,"arm":{"u":[0.1,-0.05,-1],"f":[0.04,-0.02,-1]},"leg":{"a":[11,-2,6],"k":[0.1,1,0]}},"B":{"p":[-2,91],"t":2,"arm":{"u":[0.1,0.12,-1],"f":[0.04,0.18,-1]}},"disco":18,"pasos":["Abajo: cadera atrás, el peso junto a las piernas.","Arriba: empuja la cadera al frente y aprieta el glúteo."],"claves":["Rodillas casi fijas: se mueve la cadera.","Espalda recta de la cabeza a la cadera.","Baja hasta sentir el isquio, no hasta el piso."]},"hiperextension":{"nombre":"Hiperextensión a 45°","musculo":"Espalda baja","lit":["espalda-baja","gluteo"],"impl":["cuerpo"],"cam":-14,"A":{"p":[0,82],"t":122,"arm":{"local":1,"u":[0.15,0.6,-0.8],"f":[-0.85,0.35,0.35]},"leg":{"u":[0.05,-0.68,-0.73],"f":[0,-0.68,-0.73],"td":[0,0.5,-0.8]}},"B":{"t":46},"apoyos":[{"tipo":"cadera"},{"tipo":"caja","en":[0,-52,40,18,2,8]}],"pasos":["Abajo: baja el tronco con la espalda recta.","Arriba: cuerpo en línea recta, no más arriba."],"claves":["Gira desde la cadera, no redondees la espalda.","Sube en 1 s y baja en 3 s.","No arquees de más al final."]},"hip-thrust":{"nombre":"Hip thrust","musculo":"Glúteo","lit":["gluteo","isquios"],"bar":"cadera","impl":["barra","smith","maquina"],"cam":34,"alto":5,"A":{"p":[2,24],"t":-58,"look":30,"arm":{"h":[28,2,36],"e":[1,-1,0]},"leg":{"a":[15,48,6],"k":[0.2,0.2,1]}},"B":{"p":[8,50],"t":-88,"look":40,"arm":{"h":[28,4,60],"e":[1,-1,-0.4]}},"apoyos":[{"tipo":"caja","en":[0,-46,70,26,6,38],"bias":-14}],"disco":13,"pasos":["Abajo: cadera cerca del piso, espalda en el banco.","Arriba: cadera en línea con hombros y rodillas, aprieta 1 s."],"claves":["Espinillas verticales arriba.","Barbilla abajo, mirada al frente.","Termina con el glúteo, no arqueando la espalda."]},"extension-rodilla":{"nombre":"Extensión de cuádriceps","musculo":"Cuádriceps","lit":["cuadriceps"],"impl":["maquina"],"cam":20,"A":{"p":[0,62],"t":-14,"arm":{"h":[23,4,60],"e":[0.6,-1,0]},"leg":{"u":[0.1,1,0.02],"f":[0,-0.1,-1],"td":[0,1,-0.3]}},"B":{"leg":{"u":[0.1,1,0.02],"f":[0,1,0.02],"td":[0,0.4,1]}},"apoyos":[{"tipo":"respaldo","largo":66},{"tipo":"asiento"},{"tipo":"rodillo"}],"pasos":["Abajo: rodillas a 90° o un poco más.","Arriba: pierna recta, aprieta 1 s."],"claves":["El eje de la máquina, a la altura de la rodilla.","Cadera pegada al asiento.","Baja lento, sin soltar."]},"femoral-sentado":{"nombre":"Curl femoral sentado","musculo":"Isquios","lit":["isquios"],"impl":["maquina"],"cam":4,"alto":10,"A":{"p":[0,62],"t":-12,"arm":{"h":[23,4,60],"e":[0.6,-1,0]},"leg":{"u":[0.1,1,0.02],"f":[0,1,-0.02],"td":[0,0.3,1]}},"B":{"leg":{"u":[0.1,1,0.02],"f":[0,-0.5,-0.87],"td":[0,0.9,-0.4]}},"apoyos":[{"tipo":"respaldo","largo":66},{"tipo":"asiento"},{"tipo":"rodillo","detras":1},{"tipo":"muslos"}],"pasos":["Estirado: piernas casi rectas.","Cerrado: talones hacia atrás, aprieta 1 s."],"claves":["Torso un poco al frente estira más.","Muslos bien sujetos.","Regresa en 3 s."]},"femoral-acostado":{"nombre":"Curl femoral acostado","musculo":"Isquios","lit":["isquios"],"impl":["maquina"],"cam":4,"alto":24,"A":{"p":[0,62],"t":90,"look":-10,"arm":{"h":[17,66,46],"e":[1,0,-0.5]},"leg":{"u":[0.1,-1,0],"f":[0,-1,0.02],"td":[0,-0.6,-0.8]}},"B":{"leg":{"u":[0.1,-1,0],"f":[0,-0.1,1],"td":[0,-0.8,0.6]}},"apoyos":[{"tipo":"caja","en":[0,14,32,92,44,50],"patas":true,"bias":-14},{"tipo":"rodillo","detras":1,"recto":[0,0,1]}],"pasos":["Abajo: piernas casi rectas.","Arriba: talones hacia el glúteo."],"claves":["Cadera pegada al banco.","Rodillas justo fuera del borde.","No uses impulso al arrancar."]},"aductor":{"nombre":"Aductores","musculo":"Aductores","lit":["aductores"],"impl":["maquina"],"cam":64,"alto":30,"A":{"p":[0,58],"t":-12,"arm":{"h":[23,4,56],"e":[0.6,-1,0]},"leg":{"u":[0.75,0.8,0],"f":[0.1,0.2,-1]}},"B":{"leg":{"u":[0.14,1,0],"f":[0,0.2,-1]}},"apoyos":[{"tipo":"respaldo","largo":66},{"tipo":"asiento"},{"tipo":"rodillas","dentro":1}],"pasos":["Abierto: hasta donde estire sin molestar.","Cerrado: junta las rodillas y aprieta 1 s."],"claves":["Espalda pegada al respaldo.","Abre lento.","Empuja con la rodilla, no con el pie."]},"abductor":{"nombre":"Abductores","musculo":"Glúteo medio","lit":["gluteo-medio"],"impl":["maquina"],"cam":-42,"alto":26,"A":{"p":[0,58],"t":12,"arm":{"h":[16,34,72],"e":[1,-0.4,0]},"leg":{"u":[0.14,1,0],"f":[0,0.2,-1]}},"B":{"leg":{"u":[0.75,0.8,0],"f":[0.1,0.2,-1]}},"apoyos":[{"tipo":"asiento"},{"tipo":"rodillas"}],"pasos":["Cerrado: rodillas juntas, sin soltar la tensión.","Abierto: empuja hacia afuera y pausa 1 s."],"claves":["Inclinar el torso al frente suma glúteo.","Cierra lento.","Sin rebotes."]},"abduccion-pie":{"nombre":"Abducción en polea","musculo":"Glúteo medio","lit":["gluteo-medio"],"one":true,"impl":["polea"],"cam":-58,"A":{"p":[0,88],"t":0,"arm":{"h":[24,30,108],"e":[1,-0.6,-0.2]},"armL":{"h":[34,22,110],"e":[0.6,-0.6,-0.3]},"leg":{"u":[-0.02,0.22,-1],"f":[-0.1,0.12,-1]},"legL":{"a":[12,0,6],"k":[0.1,1,0]}},"B":{"leg":{"u":[0.6,0.1,-0.85],"f":[0.58,0.05,-0.85]}},"polea":{"p":[-62,12,12],"a":"tobillo"},"pasos":["Adentro: la pierna queda junto a la otra.","Afuera: abre desde la cadera, tronco quieto."],"claves":["Agárrate de algo firme.","El pie apunta al frente.","Poco peso y controlado."]},"aduccion-pie":{"nombre":"Aducción en polea","musculo":"Aductores","lit":["aductores"],"one":true,"impl":["polea"],"cam":68,"A":{"p":[0,88],"t":0,"arm":{"h":[30,6,92],"e":[1,-0.6,0]},"armL":{"h":[34,22,110],"e":[0.6,-0.6,-0.3]},"leg":{"u":[0.6,0.1,-0.85],"f":[0.58,0.05,-0.85]},"legL":{"a":[12,0,6],"k":[0.1,1,0]}},"B":{"leg":{"u":[-0.02,0.22,-1],"f":[-0.1,0.12,-1]}},"polea":{"p":[74,12,12],"a":"tobillo"},"pasos":["Afuera: deja que el cable abra la pierna.","Adentro: llévala junto a la otra y aprieta."],"claves":["Agárrate de algo firme.","Cadera de frente, sin girar.","Regresa lento."]},"talones-pie":{"nombre":"Elevación de talones","musculo":"Pantorrilla","lit":["pantorrilla"],"impl":["maquina","smith","mancuerna"],"bar":"espalda","cam":-28,"alto":14,"A":{"p":[-5,95],"t":2,"leg":{"a":[11,-8,12],"k":[0.05,1,0],"toe":[13,9,18]},"arm":{"local":1,"u":[0.2,0.35,-0.8],"f":[0.05,0.5,0.8]}},"B":{"p":[-1,112],"leg":{"a":[11,-3,30],"k":[0.05,1,0],"toe":[13,9,18]}},"eje":[0,1,0],"apoyos":[{"tipo":"caja","en":[0,16,44,22,0,15],"bias":-4},{"tipo":"hombreras","solo":["maquina"]}],"con":{"mancuerna":{"A":{"p":[-5,95],"t":2,"leg":{"a":[11,-8,12],"k":[0.05,1,0],"toe":[13,9,18]},"arm":{"u":[0.1,0.03,-1],"f":[0.04,0.1,-1]}}},"smith":{"A":{"p":[-5,95],"t":2,"leg":{"a":[11,-8,12],"k":[0.05,1,0],"toe":[13,9,18]},"arm":{"local":1,"u":[0.35,-0.55,-0.8],"f":[0.35,0.25,0.9]}}}},"pasos":["Abajo: talón por debajo del escalón, pausa 2 s.","Arriba: sube todo lo que puedas sobre el dedo gordo."],"claves":["Rodillas casi rectas.","Sin rebote abajo.","Recorrido completo antes que más peso."]},"talones-prensa":{"nombre":"Talones en prensa","musculo":"Pantorrilla","lit":["pantorrilla"],"impl":["maquina"],"cam":4,"A":{"p":[0,34],"t":-48,"arm":{"h":[27,8,36],"e":[0.7,-0.7,0]},"leg":{"a":[13,58,85],"k":[0.2,-0.4,1],"toe":[14,44,92]}},"B":{"leg":{"a":[13,54,81],"k":[0.2,-0.4,1],"toe":[14,52,98]}},"apoyos":[{"tipo":"respaldo","largo":70},{"tipo":"asiento","largo":26},{"tipo":"plataforma","dir":[0,0.7,0.7],"en":[[0,44,92],[0,52,99]]}],"pasos":["Estirado: deja que la punta venga hacia ti, pausa 2 s.","Empuje: estira el tobillo por completo."],"claves":["Solo la punta del pie en la plataforma.","Rodillas casi rectas, sin bloquear.","No quites los seguros."]},"talones-sentado":{"nombre":"Talones sentado","musculo":"Pantorrilla (sóleo)","lit":["pantorrilla"],"impl":["maquina"],"cam":-14,"alto":14,"A":{"p":[0,54],"t":2,"arm":{"h":[14,36,66],"e":[1,-0.6,0]},"leg":{"a":[12,34,9],"k":[0,0.3,1],"toe":[13,50,15]}},"B":{"leg":{"a":[12,37,22],"k":[0,0.3,1],"toe":[13,50,15]}},"apoyos":[{"tipo":"asiento"},{"tipo":"caja","en":[0,56,44,18,0,12],"bias":-4},{"tipo":"muslos"}],"pasos":["Abajo: talones por debajo de la plataforma.","Arriba: sube al máximo y pausa."],"claves":["Rodillas a 90°.","Sin rebotar.","Baja en 2–3 s."]},"tibial":{"nombre":"Elevación de puntas","musculo":"Tibial anterior","lit":["tibial"],"impl":["maquina"],"cam":22,"alto":14,"A":{"p":[0,54],"t":-2,"arm":{"h":[22,6,52],"e":[0.7,-1,0]},"leg":{"a":[13,54,18],"k":[0,0.3,1],"toe":[15,69,8]}},"B":{"leg":{"a":[13,54,18],"k":[0,0.3,1],"toe":[15,64,33]}},"apoyos":[{"tipo":"asiento"},{"tipo":"caja","en":[0,50,44,14,0,13],"bias":-4}],"pasos":["Abajo: punta del pie estirada.","Arriba: lleva la punta hacia la espinilla, pausa 1 s."],"claves":["Talón apoyado todo el tiempo.","Solo se mueve el tobillo.","Repeticiones altas y lentas."]},"encogimiento":{"nombre":"Encogimientos","musculo":"Trapecio","lit":["trapecio"],"impl":["mancuerna","barra","smith","polea"],"cam":-40,"A":{"p":[0,88],"t":4,"sh":-1,"arm":{"u":[0.1,0.03,-1],"f":[0.04,0.1,-1]},"leg":{"a":[12,0,6],"k":[0.1,1,0]}},"B":{"sh":8},"eje":[0,1,0],"polea":{"p":[0,40,12],"ancho":5},"con":{"barra":{"A":{"p":[0,88],"t":4,"sh":-1,"arm":{"u":[0.1,0.14,-1],"f":[0.04,0.2,-1]},"leg":{"a":[12,0,6],"k":[0.1,1,0]}}},"smith":{"A":{"p":[0,88],"t":4,"sh":-1,"arm":{"u":[0.1,0.14,-1],"f":[0.04,0.2,-1]},"leg":{"a":[12,0,6],"k":[0.1,1,0]}}}},"pasos":["Abajo: hombros sueltos, trapecio estirado.","Arriba: hombros hacia las orejas, pausa 1 s."],"claves":["Sube recto: no gires los hombros.","Brazos rectos, sin ayudar con el bíceps.","Cuello relajado."]},"crunch":{"nombre":"Crunch","musculo":"Abdomen","lit":["abdomen"],"impl":["polea","maquina"],"cam":24,"A":{"p":[-14,50],"t":14,"t2":10,"arm":{"local":1,"u":[0.1,0.85,0.25],"f":[-0.45,-0.15,0.9]},"leg":{"u":[0.1,0.12,-1],"f":[0,-1,-0.02],"td":[0,-1,-0.1]}},"B":{"t":36,"t2":100},"polea":{"p":[0,40,186],"ancho":1},"con":{"maquina":{"brazo":[30,-12,70],"apoyos":[{"tipo":"asiento"}],"A":{"p":[0,56],"t":-8,"t2":-8,"arm":{"local":1,"u":[0.1,0.85,0.25],"f":[-0.3,-0.15,0.9]},"leg":{"a":[17,42,6],"k":[0.15,0.4,1]}},"B":{"t":10,"t2":58}}},"pasos":["Arriba: abdomen estirado, cadera quieta.","Abajo: enrolla la columna, costillas hacia la cadera."],"claves":["Flexiona la espalda, no la cadera.","Saca el aire al bajar.","Los brazos solo sostienen."]},"crunch-banco":{"nombre":"Crunch en banco","musculo":"Abdomen","lit":["abdomen"],"impl":["cuerpo"],"cam":22,"alto":22,"A":{"p":[10,57],"t":-90,"t2":-84,"arm":{"local":1,"u":[0.15,0.75,-0.6],"f":[-0.8,0.2,0.4]},"leg":{"u":[0.15,0.75,0.65],"f":[0,0.7,-0.7]}},"B":{"t":-80,"t2":-32},"apoyos":[{"tipo":"caja","en":[0,-8,30,100,40,46],"patas":true,"bias":-14}],"pasos":["Abajo: espalda apoyada, abdomen estirado.","Arriba: despega los hombros enrollando la columna."],"claves":["La espalda baja no se arquea.","No jales el cuello.","Sube soltando el aire."]},"elevacion-piernas":{"nombre":"Elevación de piernas","musculo":"Abdomen","lit":["abdomen"],"impl":["cuerpo"],"cam":24,"alto":12,"A":{"p":[0,109],"t":0,"arm":{"h":[24,2,210],"e":[1,0.2,-0.3]},"leg":{"u":[0.05,0.05,-1],"f":[0,0.02,-1],"td":[0,0.6,-0.8]}},"B":{"p":[6,109],"t":-10,"leg":{"u":[0.05,1,0.25],"f":[0,0.95,-0.2],"td":[0,1,0.3]}},"apoyos":[{"tipo":"barra-fija","z":216,"y":2},{"tipo":"postes","x":46,"z":216,"y":2}],"pasos":["Abajo: cuelga sin balancearte.","Arriba: piernas a la horizontal, pelvis hacia arriba."],"claves":["Enrolla la pelvis al final: ahí trabaja el abdomen.","Dobla las rodillas si te cuesta.","Baja lento."]},"rueda":{"nombre":"Rueda abdominal","musculo":"Abdomen","lit":["abdomen"],"impl":["cuerpo"],"cam":16,"alto":3,"A":{"p":[-8,50],"t":74,"arm":{"h":[8,42,16],"e":[1,-0.5,0]},"leg":{"u":[0.05,-0.05,-1],"f":[0,-1,0.02],"td":[0,-1,-0.1]}},"B":{"p":[18,37],"t":80,"arm":{"h":[8,100,14],"e":[1,0,0.4]},"leg":{"u":[0.05,-0.72,-0.69],"f":[0,-1,0.02],"td":[0,-1,-0.1]}},"apoyos":[{"tipo":"rueda"}],"pasos":["Cerca: cadera sobre las rodillas, abdomen firme.","Lejos: hasta donde no se arquee la espalda."],"claves":["Glúteos y abdomen apretados.","La cadera viaja con el tronco.","Si sientes la espalda baja, acorta."]},"pallof":{"nombre":"Pallof press","musculo":"Oblicuos","lit":["oblicuos","abdomen"],"impl":["polea"],"cam":50,"A":{"p":[0,90],"t":2,"arm":{"h":[3,18,124],"e":[1,-0.2,-0.6]},"leg":{"a":[16,0,6],"k":[0.2,1,0]}},"B":{"arm":{"h":[3,48,126],"e":[1,0,-0.6]}},"polea":{"p":[-78,12,124],"ancho":1},"pasos":["Cerca: manos al pecho, cadera de frente.","Lejos: estira los brazos sin dejarte girar."],"claves":["El trabajo es no rotar.","Rodillas un poco flexionadas.","Aguanta 1–2 s con los brazos estirados."]},"rotacion-externa":{"nombre":"Rotación externa","musculo":"Manguito rotador","lit":["manguito","hombro-posterior"],"one":true,"impl":["polea","mancuerna"],"cam":-50,"alto":24,"A":{"p":[0,88],"t":0,"arm":{"u":[0.1,0,-1],"f":[-0.75,0.65,0]},"armL":{"h":[26,8,94],"e":[1,-0.6,0]},"leg":{"a":[12,0,6],"k":[0.1,1,0]}},"B":{"arm":{"u":[0.1,0,-1],"f":[0.85,0.5,0]}},"polea":{"p":[-64,22,112]},"pasos":["Adentro: antebrazo frente al abdomen.","Afuera: gira el brazo sin despegar el codo."],"claves":["Codo a 90° y pegado al cuerpo.","Poco peso: es un músculo chico.","Regresa en 3 s."]}};
+const M = createManiqui(k, G);
+const $ = (s) => document.querySelector(s);
+const stage = $(".iso-stage"), base = $("[data-base]"), figure = $("[data-live]"), readout = $("[data-readout]"), caption = $("[data-step-text]");
+const still = matchMedia("(prefers-reduced-motion: reduce)");
+let mov, P, impl, t = 0, target = 0, touring = !still.matches, clock = 0, last = 0, frame = 0, visible = false, idle = 0, drawn = -1;
+function load() {
+  const [id, want] = decodeURIComponent(location.hash.slice(1)).split("/");
+  const raw = Object.hasOwn(MOVIMIENTOS, id) ? MOVIMIENTOS[id] : MOVIMIENTOS["press-plano"];
+  impl = raw.impl.includes(want) ? want : raw.impl[0];
+  mov = M.resolve(raw, impl);
+  const st = M.stage(mov, impl, 560, 470);
+  P = st.P;
+  base.innerHTML = st.base;
+  document.title = mov.nombre;
+  $('[data-corner="title"]').textContent = mov.nombre;
+  $("[data-musculo]").textContent = mov.musculo;
+  $("[data-claves]").replaceChildren(...mov.claves.map((c) => Object.assign(document.createElement("li"), { textContent: c })));
+  stage.setAttribute("aria-label", mov.nombre + ": recorrido del movimiento, flechas para moverlo");
+  drawn = -1; t = target = clock = 0;
+  draw();
+}
+function draw() {
+  const q = Math.round(t * 90) / 90;
+  if (q === drawn) return;
+  drawn = q;
+  figure.innerHTML = M.scene(mov, impl, q, P);
+  const step = mov.pasos[q < 0.5 ? 0 : 1];
+  if (caption.textContent !== step) caption.textContent = step;
+  const text = q < 0.06 ? "inicio" : q > 0.94 ? "final" : Math.round(q * 100) + "%";
+  if (readout.textContent !== text) readout.textContent = text;
+  stage.setAttribute("aria-valuenow", String(Math.round(q * 100)));
+  stage.setAttribute("aria-valuetext", step);
+}
+// Ciclo: sube en 1.1 s, pausa, baja en 2.2 s y pausa, como se pide al entrenar.
+const smoothstep = (x) => x * x * (3 - 2 * x);
+const cycle = (s) => { const c = s % 4.3; return c < 1.1 ? smoothstep(c / 1.1) : c < 1.7 ? 1 : c < 3.9 ? 1 - smoothstep((c - 1.7) / 2.2) : 0; };
+function tick(now) {
+  const dt = last ? Math.min((now - last) / 1000, 1 / 20) : 1 / 60;
+  last = now;
+  if (touring) { clock += dt; t = target = cycle(clock); }
+  else t = still.matches ? target : t + (target - t) * (1 - Math.exp(-dt / 0.1));
+  if (Math.abs(target - t) < 0.004) t = target;
+  draw();
+  frame = visible && (touring || t !== target) ? requestAnimationFrame(tick) : 0;
+}
+const run = () => { if (!frame && visible) { last = 0; frame = requestAnimationFrame(tick); } };
+function steer(v) {
+  touring = false; target = Math.min(1, Math.max(0, v));
+  clearTimeout(idle);
+  idle = setTimeout(() => { if (!still.matches) { touring = true; clock = t > 0.5 ? 1.7 : 0; run(); } }, 3000);
+  run();
+}
+new IntersectionObserver((e) => { visible = e[e.length - 1].isIntersecting; if (visible) run(); }, { rootMargin: "80px 0px" }).observe(stage);
+const at = (e) => { const b = stage.getBoundingClientRect(); steer(((e.clientX - b.left) / b.width - 0.1) / 0.8); };
+stage.addEventListener("pointerdown", at);
+stage.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse" || e.buttons) at(e); });
+stage.addEventListener("keydown", (e) => {
+  const to = { ArrowUp: target + 0.1, ArrowRight: target + 0.1, ArrowDown: target - 0.1, ArrowLeft: target - 0.1, Home: 0, End: 1 }[e.key];
+  if (to === undefined) return;
+  e.preventDefault();
+  steer(to);
+});
+addEventListener("hashchange", () => { load(); run(); });
+load();
+// Para revisar posturas sin animación (figures/revision.mjs).
+window.__pose = (q) => { touring = false; clearTimeout(idle); t = target = q; drawn = -1; draw(); };
+</script><script>new ResizeObserver(()=>parent.postMessage({figura:"ejecucion.html",alto:document.documentElement.scrollHeight},"*")).observe(document.body)</script></body></html>

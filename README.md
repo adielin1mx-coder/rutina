@@ -16,6 +16,11 @@ App personal de entrenamiento: rutina Upper/Lower + PPL de 5 días, registro de 
 ## Qué hace
 
 - **Hoy:** el botón central del dock muestra la letra del día y un anillo con lo que llevas registrado. La vista detecta el día de la semana y abre la sesión que toca, o el descanso y la próxima sesión.
+- **Iniciar:** estando en Hoy, el botón central inicia o continúa el entrenamiento.
+- **Cada serie:** RIR esperado y, en la última, si lleva drop set, parciales o myo-reps, con su instrucción.
+- **Prioridad:** en Semana eliges OG (la rutina original) o dar prioridad a pecho, espalda, hombro, brazos o piernas. El orden de los ejercicios nunca cambia.
+- **Cómo se hace:** un maniquí muestra la ejecución de cada ejercicio con su implemento y el músculo que trabaja.
+- **Rangos por músculo:** en Progreso, tu cuerpo de frente y de espalda con un rango de Hierro a Diamante, según tu 1RM estimado contra las tablas de [Strength Level](https://strengthlevel.com/strength-standards).
 - **Registrar:** en cada ejercicio anotas el peso, las reps y el RIR (opcional) por serie, en kg o lb. Los campos se precargan con el peso recomendado.
 - **Progresión (doble progresión):** cuando completas todas las series en el tope del rango, la app sugiere subir entre 2.5 y 5%, redondeado al disco o la mancuerna real. Si fallas el mínimo dos sesiones seguidas, sugiere bajar.
 - **Bloques:** semanas 1–2 de arranque (RIR 1–2), descarga cada 6 semanas y una recomendación de FST-7 por bloque.

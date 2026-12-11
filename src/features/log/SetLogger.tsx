@@ -8,7 +8,8 @@ import { emptyRow, rowsFromSets, SetRows, setsFromRows, type Row } from './set-e
 import type { Exercise } from '@/data/rutina';
 import { fst7Allowed, type Block } from '@/hooks/useBlock';
 import { isoDate, shortDate } from '@/lib/date';
-import { advise, bestE1rm, FST7_REPS, FST7_SETS, fmtWeight, increment, liftedBar, weightTrend, type Unit } from '@/lib/progression';
+import { setPlan } from '@/lib/setPlan';
+import { advise, bestE1rm, FST7_REPS, fmtWeight, increment, liftedBar, weightTrend, type Unit } from '@/lib/progression';
 import { deleteSession, historyOf, saveSession, setFst7, setUnit, useStore, variantOf } from '@/lib/store';
 import { scheduledVariant, variantCount, withVariant } from '@/lib/variants';
 import { cn } from '@/lib/utils';
@@ -51,7 +52,8 @@ function LoggerBody({ ex, block, today, onClose }: { ex: Exercise; block: Block;
   const existing = allHistory.find((s) => s.date === date && s.fst7 === fst7 && variantOf(s) === variant);
   const sameMode = allHistory.filter((s) => s.fst7 === fst7 && variantOf(s) === variant);
 
-  const targetSets = fst7 ? FST7_SETS : block.deload ? Math.ceil(ex.sets / 2) : ex.sets;
+  const plan = setPlan(vex, { fst7, rampUp: block.rampUp, deload: block.deload });
+  const targetSets = plan.length;
   const [lo, hi] = fst7 ? FST7_REPS : ex.reps;
   const step = increment(vex.equip, unit);
 
@@ -154,7 +156,7 @@ function LoggerBody({ ex, block, today, onClose }: { ex: Exercise; block: Block;
           )}
         </div>
 
-        <SetRows ex={vex} unit={unit} rows={rows} setRows={setRows} step={step} reps={[lo, hi]} placeholders={placeholders} />
+        <SetRows ex={vex} unit={unit} rows={rows} setRows={setRows} step={step} reps={[lo, hi]} placeholders={placeholders} plan={plan} />
 
         <RestTimer presets={fst7 ? [30, 45] : vex.kind === 'isolation' ? [90, 120] : [120, 180]} />
 
