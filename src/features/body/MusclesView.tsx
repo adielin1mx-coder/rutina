@@ -7,7 +7,7 @@ import { usePrefs } from '@/lib/theme';
 import { cn } from '@/lib/utils';
 import { BodyForm } from './BodyForm';
 import { BodyMap } from './BodyMap';
-import { fillOf, RANK_COLOR, RankTextures } from './ranks-style';
+import { fillOf, RANK_COLOR, RankTextures, textureOf } from './ranks-style';
 
 const ORDER = Object.keys(MUSCLE_NAME) as MuscleId[];
 
@@ -79,7 +79,10 @@ function Swatch({ rank, size = 22 }: { rank?: RankId; size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 22 22" className="shrink-0" aria-hidden="true">
       {rank && <RankTextures id={id} />}
-      <rect x="1" y="1" width="20" height="20" rx="6" fill={rank ? fillOf(id, rank) : 'none'} stroke={rank ? 'rgb(255 255 255 / 0.35)' : '#6b6770'} strokeDasharray={rank ? undefined : '3 2.5'} />
+      {rank && <rect x="1" y="1" width="20" height="20" rx="6" fill={fillOf(id, rank)} />}
+      {rank && <rect x="1" y="1" width="20" height="20" rx="6" fill={textureOf(id, rank)} />}
+      {rank && <rect x="1" y="1" width="20" height="20" rx="6" fill={`url(#${id}-volumen)`} fillOpacity={0.6} />}
+      <rect x="1" y="1" width="20" height="20" rx="6" fill="none" stroke={rank ? 'rgb(255 255 255 / 0.4)' : '#6b6770'} strokeDasharray={rank ? undefined : '3 2.5'} />
     </svg>
   );
 }
