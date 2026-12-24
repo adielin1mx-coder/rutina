@@ -1,5 +1,7 @@
 import { CloudOff, Cloud, CloudAlert, Loader2, CloudUpload, Settings } from 'lucide-react';
+import { Emblem } from '@/components/emblemas';
 import { useStore, type SyncStatus } from '@/lib/store';
+import { usePrefs } from '@/lib/theme';
 import { cn } from '@/lib/utils';
 
 const SYNC: Record<SyncStatus, { icon: typeof Cloud; text: string; cls: string }> = {
@@ -11,6 +13,7 @@ const SYNC: Record<SyncStatus, { icon: typeof Cloud; text: string; cls: string }
 };
 
 export function TopBar({ onSettings, settingsActive }: { onSettings: () => void; settingsActive: boolean }) {
+  const { style } = usePrefs();
   const status = useStore((s) => s.status);
   const pending = useStore((s) => s.pending.length + s.deleted.length + s.mealsPending.length);
   const { icon: Icon, text, cls } = SYNC[status];
@@ -21,13 +24,17 @@ export function TopBar({ onSettings, settingsActive }: { onSettings: () => void;
     >
       <div className="mx-auto flex h-14 max-w-3xl items-center justify-between px-4">
         <div className="flex items-center gap-2.5">
-          <span className="grid size-8 place-items-center rounded-lg bg-neon shadow-[0_0_20px_-2px_var(--neon)]">
-            <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true">
-              <rect x="2" y="10" width="20" height="4" rx="1.5" fill="#fff" />
-              <rect x="5" y="6" width="3.5" height="12" rx="1.2" fill="#fff" />
-              <rect x="15.5" y="6" width="3.5" height="12" rx="1.2" fill="#fff" />
-            </svg>
-          </span>
+          {style === 'gimnasio' ? (
+            <span className="grid size-8 place-items-center rounded-lg bg-neon shadow-[0_0_20px_-2px_var(--neon)]">
+              <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true">
+                <rect x="2" y="10" width="20" height="4" rx="1.5" fill="#fff" />
+                <rect x="5" y="6" width="3.5" height="12" rx="1.2" fill="#fff" />
+                <rect x="15.5" y="6" width="3.5" height="12" rx="1.2" fill="#fff" />
+              </svg>
+            </span>
+          ) : (
+            <Emblem style={style} className="size-9" />
+          )}
           <span className="font-display text-[22px] font-black tracking-wide uppercase">Rutina</span>
         </div>
         <div className="flex items-center gap-2">

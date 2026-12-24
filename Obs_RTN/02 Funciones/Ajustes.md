@@ -13,5 +13,5 @@ Se abre con el engrane o el estado de sync de la barra superior.
 - **Mostrar recomendaciones** → [[Recomendaciones opcionales]].
 
 ## 2026-12-24
-- **Estilo**: galería con miniaturas de Gimnasio, Manga, Shonen, Mecha y Sakura; cambia al momento y cada uno recuerda sus colores. **Guardar como mi estilo** guarda base, colores y nombre (hasta 6; se renombran y borran) → [[ADR-010 Estilos visuales]].
+- **Estilo**: galería con miniaturas de Gimnasio, Berserk, Uchiha, Uzumaki, Zoro, Piratas, Marina, Titanes, Exploradores y Alquimista; cambia al momento y cada uno recuerda sus colores. **Guardar como mi estilo** guarda base, colores y nombre (hasta 6; se renombran y borran) → [[ADR-010 Estilos visuales]].
 - La vista se dividió en `StyleSection`, `SheetSection` y `BackupSection`.

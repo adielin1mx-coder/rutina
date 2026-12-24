@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react';
 import type React from 'react';
 import type { Day } from '@/data/rutina';
 import type { Sex } from '@/data/estandares';
-import { ESTILOS, isStyleId, STYLE_IDS, type StyleId, type Tones } from '@/data/estilos';
+import { ESTILOS, isStyleId, RETIRED, STYLE_IDS, type StyleId, type Tones } from '@/data/estilos';
 import { loadJson, saveJson } from './storage';
 
 /** Tipo de día: hipertrofia (volumen) o fuerza (pesado). */
@@ -73,6 +73,8 @@ export function sanitizePrefs(input: unknown): Prefs {
   }
   const saved = (Array.isArray(raw.saved) ? raw.saved : [])
     .map(obj)
+    // Un estilo propio basado en uno retirado se queda, sobre Gimnasio y con sus colores.
+    .map((s): Record<string, unknown> => (RETIRED.includes(s.base as string) ? { ...s, base: 'gimnasio' } : s))
     .filter((s) => typeof s.id === 'string' && typeof s.name === 'string' && s.name.trim() && isStyleId(s.base))
     .slice(0, MAX_SAVED)
     .map((s) => ({ id: s.id as string, name: (s.name as string).trim().slice(0, STYLE_NAME_MAX), base: s.base as StyleId, tones: tonesFrom(s.tones, ESTILOS[s.base as StyleId].tones) }));

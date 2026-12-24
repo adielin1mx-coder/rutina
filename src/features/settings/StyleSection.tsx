@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Check, Pencil, Plus, RotateCcw, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
+import { Emblem } from '@/components/emblemas';
 import { StyleBackdrop } from '@/components/StyleArt';
 import { Switch } from '@/components/ui/switch';
 import { ESTILOS, STYLE_IDS, type StyleId, type Tones } from '@/data/estilos';
@@ -34,7 +35,7 @@ export function StyleSection() {
     <section className="grain space-y-6 rounded-2xl border bg-surface p-5">
       <div>
         <h2 className="font-display text-3xl font-black">Estilo</h2>
-        <p className="mt-1 text-[14px] text-muted-foreground">Cambia toda la app al momento. Cada estilo recuerda sus colores.</p>
+        <p className="mt-1 text-[14px] text-muted-foreground">Cambia toda la app al momento. Cada estilo recuerda sus colores. Los de series son un homenaje de fan, sin afiliación con sus autores.</p>
       </div>
 
       <div role="radiogroup" aria-label="Estilo de la app" className="grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -120,6 +121,7 @@ function Thumb({ style, tones, active }: { style: StyleId; tones: Tones; active:
       className={cn('relative isolate block h-36 overflow-hidden rounded-xl border-2 bg-background p-2.5 text-foreground transition', active && 'outline-2 outline-offset-2 outline-(--neon)')}
     >
       <StyleBackdrop style={style} preview />
+      <Emblem style={style} className="absolute top-11 right-2.5 size-10" />
       <span className="relative flex h-full flex-col">
         <span className="font-display text-[30px] leading-none font-black uppercase">Empuje</span>
         <span className="mt-1 w-fit rounded-md bg-(--hyp) px-1.5 py-0.5 text-[9px] font-bold text-(--hyp-ink)">Hipertrofia</span>

@@ -8,17 +8,24 @@ describe('ajustes guardados', () => {
     const p = sanitizePrefs({ v: 2, hyp: '#123456', str: '#f2640f', rec: '#0aa8c2', name: 'Ana', bodyKg: 80, sex: 'mujer' });
     expect(p.style).toBe('gimnasio');
     expect(tonesOf(p)).toEqual({ hyp: '#123456', str: '#f2640f', rec: '#0aa8c2' });
-    expect(tonesOf(p, 'manga')).toEqual(ESTILOS.manga.tones);
+    expect(tonesOf(p, 'marina')).toEqual(ESTILOS.marina.tones);
     expect(p).toMatchObject({ name: 'Ana', bodyKg: 80, sex: 'mujer' });
   });
   it('v3: ida y vuelta, y descarta lo inválido', () => {
-    const saved = [{ id: 'e1', name: ' Mi noche ', base: 'sakura', tones: { hyp: '#ffffff', str: 'rojo', rec: '#000000' } }, { id: 'e2', name: 'x', base: 'nada' }];
-    const p = sanitizePrefs({ v: 3, style: 'mecha', colors: { mecha: { hyp: '#111111' } }, saved });
-    expect(p.style).toBe('mecha');
+    const saved = [{ id: 'e1', name: ' Mi noche ', base: 'zoro', tones: { hyp: '#ffffff', str: 'rojo', rec: '#000000' } }, { id: 'e2', name: 'x', base: 'nada' }];
+    const p = sanitizePrefs({ v: 3, style: 'uchiha', colors: { uchiha: { hyp: '#111111' } }, saved });
+    expect(p.style).toBe('uchiha');
     expect(tonesOf(p).hyp).toBe('#111111');
-    expect(p.saved).toEqual([{ id: 'e1', name: 'Mi noche', base: 'sakura', tones: { hyp: '#ffffff', str: ESTILOS.sakura.tones.str, rec: '#000000' } }]);
+    expect(p.saved).toEqual([{ id: 'e1', name: 'Mi noche', base: 'zoro', tones: { hyp: '#ffffff', str: ESTILOS.zoro.tones.str, rec: '#000000' } }]);
     expect(sanitizePrefs({ ...p, v: 3 })).toEqual(p);
     expect(sanitizePrefs('basura').style).toBe('gimnasio');
+  });
+  it('estilos retirados: el activo pasa a Gimnasio y los propios conservan nombre y colores', () => {
+    const tones = { hyp: '#7c3aed', str: '#c2410c', rec: '#00789a' };
+    const p = sanitizePrefs({ v: 3, style: 'manga', colors: { manga: tones }, saved: [{ id: 'e1', name: 'Tinta', base: 'manga', tones }] });
+    expect(p.style).toBe('gimnasio');
+    expect(tonesOf(p)).toEqual(ESTILOS.gimnasio.tones);
+    expect(p.saved).toEqual([{ id: 'e1', name: 'Tinta', base: 'gimnasio', tones }]);
   });
 });
 

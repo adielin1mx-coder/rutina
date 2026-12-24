@@ -1,212 +1,438 @@
 /*
  * Estilos visuales. Cada bloque solo cambia variables y detalles de forma, así que `data-style`
  * funciona en <html> (toda la app) y en cualquier caja (las miniaturas de Ajustes).
- * El estilo Gimnasio es el de index.css.
+ * El estilo Gimnasio es el de index.css. Homenajes de fan: ver ADR-010.
  */
 
-/* ---------- Manga: papel y tinta ---------- */
-[data-style='manga'] {
-  color-scheme: light;
-  --background: #f6f2e9;
-  --foreground: #16130f;
-  --surface: #fffdf8;
-  --surface-2: #ece6d8;
-  --card: #fffdf8;
-  --card-foreground: #16130f;
-  --popover: #fffdf8;
-  --popover-foreground: #16130f;
-  --neon: #c81e1e;
-  --neon-ink: #ffffff;
-  --neon-soft: rgb(200 30 30 / 0.09);
-  --ok: #15703a;
-  --warn: #8f4a00;
-  --primary: #c81e1e;
-  --primary-foreground: #ffffff;
-  --secondary: #ece6d8;
-  --secondary-foreground: #16130f;
-  --muted: #ece6d8;
-  --muted-foreground: #5c554a;
-  --accent: #ece6d8;
-  --accent-foreground: #16130f;
-  --destructive: #a11212;
-  --border: #16130f;
-  --input: #16130f;
-  --ring: #c81e1e;
-  --chart-1: #c81e1e;
-  --chart-2: #16130f;
-  --chart-3: #6b6357;
-  --chart-4: #8f4a00;
-  --chart-5: #15703a;
-  --hairline: #16130f;
-  --dock: #fffdf8;
-  --dock-edge: #16130f;
-  --dock-active: rgb(22 19 15 / 0.08);
-  --track: rgb(22 19 15 / 0.18);
-  --plate-edge: var(--foreground);
-  --radius: 0.4rem;
-  --style-display: 'Bangers', 'Arial Narrow', sans-serif;
-  --display-spacing: 0.025em;
-}
-/* Viñetas: borde de tinta grueso en paneles y sombra dura, como recortadas. */
-[data-style='manga'] .grain { box-shadow: 4px 4px 0 var(--foreground); }
-[data-style='manga'] :is(section, article, header).border,
-[data-style='manga'] .grain { border-width: 2.5px; border-color: var(--foreground); }
-[data-style='manga'] .grain::after {
-  opacity: 0.13;
-  background-image: radial-gradient(var(--foreground) 1.1px, transparent 1.4px);
-  background-size: 7px 7px;
-  mask-image: linear-gradient(215deg, #000, transparent 42%);
-}
-[data-style='manga'] .text-glow { text-shadow: 3px 3px 0 color-mix(in srgb, var(--c, var(--neon)) 35%, transparent); }
-
-/* Sobre papel, un halo se ve como mancha. */
-[data-style='manga'] header .bg-neon { box-shadow: none; }
-
-/* ---------- Shonen: energía ---------- */
-[data-style='shonen'] {
+/* ---------- Berserk: hierro forjado y sangre ---------- */
+[data-style='berserk'] {
   color-scheme: dark;
-  --background: #0a1030;
-  --foreground: #fdf6e3;
-  --surface: #121a45;
-  --surface-2: #1b2559;
-  --card: #121a45;
-  --card-foreground: #fdf6e3;
-  --popover: #141d4b;
-  --popover-foreground: #fdf6e3;
-  --neon: #ffb21a;
-  --neon-ink: #1a1000;
-  --neon-soft: rgb(255 178 26 / 0.14);
-  --ok: #5ee68d;
-  --warn: #ffd34d;
-  --primary: #ffb21a;
-  --primary-foreground: #1a1000;
-  --secondary: #1b2559;
-  --secondary-foreground: #fdf6e3;
-  --muted: #1b2559;
-  --muted-foreground: #aab4dd;
-  --accent: #1b2559;
-  --accent-foreground: #fdf6e3;
-  --destructive: #ff7b85;
-  --border: rgb(150 172 255 / 0.22);
-  --input: rgb(150 172 255 / 0.32);
-  --ring: #ffb21a;
-  --chart-1: #ffb21a;
-  --chart-2: #fdf6e3;
-  --chart-3: #aab4dd;
-  --chart-4: #ffd34d;
-  --chart-5: #5ee68d;
-  --hairline: rgb(150 172 255 / 0.16);
-  --dock: rgb(15 22 60 / 0.92);
-  --dock-edge: rgb(255 178 26 / 0.45);
+  --background: #0b0909;
+  --foreground: #f1e8e1;
+  --surface: #171112;
+  --surface-2: #241a1b;
+  --card: #171112;
+  --card-foreground: #f1e8e1;
+  --popover: #171112;
+  --popover-foreground: #f1e8e1;
+  --neon: #f0453f;
+  --neon-ink: #140505;
+  --neon-soft: color-mix(in srgb, #f0453f 14%, transparent);
+  --ok: #5ee08c;
+  --warn: #ffc857;
+  --primary: #f0453f;
+  --primary-foreground: #140505;
+  --secondary: #241a1b;
+  --secondary-foreground: #f1e8e1;
+  --muted: #241a1b;
+  --muted-foreground: #ad9d96;
+  --accent: #241a1b;
+  --accent-foreground: #f1e8e1;
+  --destructive: #ff8078;
+  --border: rgb(224 72 62 / 0.24);
+  --input: rgb(224 72 62 / 0.36);
+  --ring: #f0453f;
+  --chart-1: #f0453f;
+  --chart-2: #f1e8e1;
+  --chart-3: #ad9d96;
+  --chart-4: #ffc857;
+  --chart-5: #5ee08c;
+  --hairline: rgb(224 72 62 / 0.18);
+  --dock: color-mix(in srgb, #171112 94%, transparent);
+  --dock-edge: rgb(224 72 62 / 0.45);
   --dock-active: rgb(255 255 255 / 0.09);
   --track: rgb(255 255 255 / 0.16);
+  --plate-edge: var(--popover);
+  --radius: 0.2rem;
+  --style-display: 'New Rocker', 'Arial Narrow', sans-serif;
+  --display-adjust: cap-height 0.65;
+  --display-spacing: 0.01em;
+}
+/* Acero rayado, borde superior como filo. */
+[data-style='berserk'] .grain { box-shadow: inset 0 2px 0 rgb(240 69 63 / 0.55), 0 14px 30px -18px #000; }
+[data-style='berserk'] .grain::after { opacity: 0.1; background-image: repeating-linear-gradient(98deg, #fff 0 1px, transparent 1px 5px, #fff 5px 5.6px, transparent 5.6px 13px); mask-image: linear-gradient(200deg, #000, transparent 55%); }
+
+/* ---------- Uchiha: abanico rojo y noche azulada ---------- */
+[data-style='uchiha'] {
+  color-scheme: dark;
+  --background: #0b0e1a;
+  --foreground: #f3f4fa;
+  --surface: #131829;
+  --surface-2: #1e2540;
+  --card: #131829;
+  --card-foreground: #f3f4fa;
+  --popover: #131829;
+  --popover-foreground: #f3f4fa;
+  --neon: #ff5257;
+  --neon-ink: #180406;
+  --neon-soft: color-mix(in srgb, #ff5257 14%, transparent);
+  --ok: #5ee08c;
+  --warn: #ffc857;
+  --primary: #ff5257;
+  --primary-foreground: #180406;
+  --secondary: #1e2540;
+  --secondary-foreground: #f3f4fa;
+  --muted: #1e2540;
+  --muted-foreground: #a0a9c4;
+  --accent: #1e2540;
+  --accent-foreground: #f3f4fa;
+  --destructive: #ff8078;
+  --border: rgb(150 165 230 / 0.24);
+  --input: rgb(150 165 230 / 0.36);
+  --ring: #ff5257;
+  --chart-1: #ff5257;
+  --chart-2: #f3f4fa;
+  --chart-3: #a0a9c4;
+  --chart-4: #ffc857;
+  --chart-5: #5ee08c;
+  --hairline: rgb(150 165 230 / 0.18);
+  --dock: color-mix(in srgb, #131829 94%, transparent);
+  --dock-edge: rgb(150 165 230 / 0.45);
+  --dock-active: rgb(255 255 255 / 0.09);
+  --track: rgb(255 255 255 / 0.16);
+  --plate-edge: var(--popover);
+  --radius: 0.6rem;
+  --style-display: 'Knewave', 'Arial Narrow', sans-serif;
+  --display-adjust: cap-height 0.64;
+  --display-spacing: 0;
+}
+/* Franja del abanico en el borde de cada tarjeta. */
+[data-style='uchiha'] .grain { background-image: linear-gradient(180deg, #e0191f 0 3px, #fff 3px 4.5px, transparent 4.5px); background-repeat: no-repeat; }
+[data-style='uchiha'] .grain::after { opacity: 0.07; background-image: radial-gradient(circle at 0 100%, transparent 9px, #fff 9.5px 10.5px, transparent 11px); background-size: 20px 12px; mask-image: linear-gradient(215deg, #000, transparent 45%); }
+
+/* ---------- Uzumaki: naranja y azul marino ---------- */
+[data-style='uzumaki'] {
+  color-scheme: dark;
+  --background: #10182f;
+  --foreground: #fff5e8;
+  --surface: #19233f;
+  --surface-2: #253255;
+  --card: #19233f;
+  --card-foreground: #fff5e8;
+  --popover: #19233f;
+  --popover-foreground: #fff5e8;
+  --neon: #ff8f2b;
+  --neon-ink: #1a0d00;
+  --neon-soft: color-mix(in srgb, #ff8f2b 14%, transparent);
+  --ok: #5ee08c;
+  --warn: #ffc857;
+  --primary: #ff8f2b;
+  --primary-foreground: #1a0d00;
+  --secondary: #253255;
+  --secondary-foreground: #fff5e8;
+  --muted: #253255;
+  --muted-foreground: #b0bad8;
+  --accent: #253255;
+  --accent-foreground: #fff5e8;
+  --destructive: #ff8078;
+  --border: rgb(255 160 80 / 0.24);
+  --input: rgb(255 160 80 / 0.36);
+  --ring: #ff8f2b;
+  --chart-1: #ff8f2b;
+  --chart-2: #fff5e8;
+  --chart-3: #b0bad8;
+  --chart-4: #ffc857;
+  --chart-5: #5ee08c;
+  --hairline: rgb(255 160 80 / 0.18);
+  --dock: color-mix(in srgb, #19233f 94%, transparent);
+  --dock-edge: rgb(255 160 80 / 0.45);
+  --dock-active: rgb(255 255 255 / 0.09);
+  --track: rgb(255 255 255 / 0.16);
+  --plate-edge: var(--popover);
+  --radius: 1.2rem;
+  --style-display: 'Bangers', 'Arial Narrow', sans-serif;
+  --display-adjust: none;
+  --display-spacing: 0.03em;
+}
+/* Franja negra y naranja, como una chamarra. */
+[data-style='uzumaki'] .grain { box-shadow: inset 5px 0 0 var(--neon); }
+[data-style='uzumaki'] .grain::after { opacity: 0.08; background-image: repeating-radial-gradient(circle at 100% 0, var(--neon) 0 2px, transparent 2px 15px); mask-image: linear-gradient(215deg, #000, transparent 48%); }
+
+/* ---------- Zoro: verde, acero y oro ---------- */
+[data-style='zoro'] {
+  color-scheme: dark;
+  --background: #08130e;
+  --foreground: #edf5ee;
+  --surface: #102019;
+  --surface-2: #1b3127;
+  --card: #102019;
+  --card-foreground: #edf5ee;
+  --popover: #102019;
+  --popover-foreground: #edf5ee;
+  --neon: #46d387;
+  --neon-ink: #04140b;
+  --neon-soft: color-mix(in srgb, #46d387 14%, transparent);
+  --ok: #5ee08c;
+  --warn: #ffc857;
+  --primary: #46d387;
+  --primary-foreground: #04140b;
+  --secondary: #1b3127;
+  --secondary-foreground: #edf5ee;
+  --muted: #1b3127;
+  --muted-foreground: #9bb3a5;
+  --accent: #1b3127;
+  --accent-foreground: #edf5ee;
+  --destructive: #ff8078;
+  --border: rgb(110 200 150 / 0.24);
+  --input: rgb(110 200 150 / 0.36);
+  --ring: #46d387;
+  --chart-1: #46d387;
+  --chart-2: #edf5ee;
+  --chart-3: #9bb3a5;
+  --chart-4: #ffc857;
+  --chart-5: #5ee08c;
+  --hairline: rgb(110 200 150 / 0.18);
+  --dock: color-mix(in srgb, #102019 94%, transparent);
+  --dock-edge: rgb(110 200 150 / 0.45);
+  --dock-active: rgb(255 255 255 / 0.09);
+  --track: rgb(255 255 255 / 0.16);
+  --plate-edge: var(--popover);
+  --radius: 0.35rem;
+  --style-display: 'Protest Guerrilla', 'Arial Narrow', sans-serif;
+  --display-adjust: none;
+  --display-spacing: 0.01em;
+}
+/* Tres cortes en la esquina. */
+[data-style='zoro'] .grain::after { opacity: 0.5; background-image: linear-gradient(118deg, transparent 49.2%, var(--neon) 49.7% 50.1%, transparent 50.6%), linear-gradient(118deg, transparent 53.2%, #e9eef0 53.6% 53.9%, transparent 54.4%), linear-gradient(118deg, transparent 57.2%, #d8b04a 57.6% 57.9%, transparent 58.4%); background-size: 170px 110px; background-position: 100% 0; background-repeat: no-repeat; mask-image: linear-gradient(215deg, #000, transparent 70%); }
+
+/* ---------- Piratas: mar de noche, madera y paja ---------- */
+[data-style='piratas'] {
+  color-scheme: dark;
+  --background: #0a1a26;
+  --foreground: #fdf3dc;
+  --surface: #112636;
+  --surface-2: #1c384e;
+  --card: #112636;
+  --card-foreground: #fdf3dc;
+  --popover: #112636;
+  --popover-foreground: #fdf3dc;
+  --neon: #f6c343;
+  --neon-ink: #1c1200;
+  --neon-soft: color-mix(in srgb, #f6c343 14%, transparent);
+  --ok: #5ee08c;
+  --warn: #ffc857;
+  --primary: #f6c343;
+  --primary-foreground: #1c1200;
+  --secondary: #1c384e;
+  --secondary-foreground: #fdf3dc;
+  --muted: #1c384e;
+  --muted-foreground: #abc0cf;
+  --accent: #1c384e;
+  --accent-foreground: #fdf3dc;
+  --destructive: #ff8078;
+  --border: rgb(246 195 67 / 0.24);
+  --input: rgb(246 195 67 / 0.36);
+  --ring: #f6c343;
+  --chart-1: #f6c343;
+  --chart-2: #fdf3dc;
+  --chart-3: #abc0cf;
+  --chart-4: #ffc857;
+  --chart-5: #5ee08c;
+  --hairline: rgb(246 195 67 / 0.18);
+  --dock: color-mix(in srgb, #112636 94%, transparent);
+  --dock-edge: rgb(246 195 67 / 0.45);
+  --dock-active: rgb(255 255 255 / 0.09);
+  --track: rgb(255 255 255 / 0.16);
+  --plate-edge: var(--popover);
+  --radius: 0.9rem;
+  --style-display: 'Pirata One', 'Arial Narrow', sans-serif;
+  --display-adjust: none;
+  --display-spacing: 0.02em;
+}
+/* Tablones y borde de cuerda. */
+[data-style='piratas'] .grain { border-style: dashed; border-width: 1.5px; }
+[data-style='piratas'] .grain::after { opacity: 0.07; background-image: repeating-linear-gradient(0deg, var(--neon) 0 1px, transparent 1px 26px), repeating-linear-gradient(90deg, var(--neon) 0 1px, transparent 1px 118px); mask-image: linear-gradient(215deg, #000, transparent 60%); }
+
+/* ---------- Marina: blanco, azul y oro (claro) ---------- */
+[data-style='marina'] {
+  color-scheme: light;
+  --background: #eef4fa;
+  --foreground: #0d2238;
+  --surface: #ffffff;
+  --surface-2: #e0ebf6;
+  --card: #ffffff;
+  --card-foreground: #0d2238;
+  --popover: #ffffff;
+  --popover-foreground: #0d2238;
+  --neon: #155fa6;
+  --neon-ink: #ffffff;
+  --neon-soft: color-mix(in srgb, #155fa6 14%, transparent);
+  --ok: #136b38;
+  --warn: #8a4b00;
+  --primary: #155fa6;
+  --primary-foreground: #ffffff;
+  --secondary: #e0ebf6;
+  --secondary-foreground: #0d2238;
+  --muted: #e0ebf6;
+  --muted-foreground: #475c75;
+  --accent: #e0ebf6;
+  --accent-foreground: #0d2238;
+  --destructive: #b01620;
+  --border: rgb(21 95 166 / 0.3);
+  --input: rgb(21 95 166 / 0.5);
+  --ring: #155fa6;
+  --chart-1: #155fa6;
+  --chart-2: #0d2238;
+  --chart-3: #475c75;
+  --chart-4: #8a4b00;
+  --chart-5: #136b38;
+  --hairline: rgb(21 95 166 / 0.18);
+  --dock: color-mix(in srgb, #ffffff 94%, transparent);
+  --dock-edge: rgb(21 95 166 / 0.45);
+  --dock-active: rgb(13 34 56 / 0.08);
+  --track: rgb(13 34 56 / 0.16);
+  --plate-edge: var(--foreground);
   --radius: 0.7rem;
+  --style-display: 'Cinzel', 'Arial Narrow', sans-serif;
+  --display-adjust: cap-height 0.57;
+  --display-spacing: 0;
+}
+/* Uniforme blanco con filete azul y oro. */
+[data-style='marina'] .grain { border-color: #155fa6; box-shadow: inset 0 0 0 3px #fff, inset 0 0 0 4px rgb(196 148 30 / 0.55), 0 10px 24px -18px #0d2238; }
+[data-style='marina'] .grain::after { opacity: 0.12; background-image: radial-gradient(circle at 50% 100%, transparent 9px, var(--neon) 9.5px 10.5px, transparent 11px); background-size: 22px 11px; mask-image: linear-gradient(215deg, #000, transparent 42%); }
+/* Sobre blanco, un halo se ve como mancha. */
+[data-style='marina'] .text-glow { text-shadow: 2px 2px 0 color-mix(in srgb, var(--c, var(--neon)) 25%, transparent); }
+[data-style='marina'] header .bg-neon { box-shadow: none; }
+
+/* ---------- Titanes: piedra, vapor y músculo ---------- */
+[data-style='titanes'] {
+  color-scheme: dark;
+  --background: #141110;
+  --foreground: #f6ede5;
+  --surface: #201b19;
+  --surface-2: #302825;
+  --card: #201b19;
+  --card-foreground: #f6ede5;
+  --popover: #201b19;
+  --popover-foreground: #f6ede5;
+  --neon: #f56e54;
+  --neon-ink: #170805;
+  --neon-soft: color-mix(in srgb, #f56e54 14%, transparent);
+  --ok: #5ee08c;
+  --warn: #ffc857;
+  --primary: #f56e54;
+  --primary-foreground: #170805;
+  --secondary: #302825;
+  --secondary-foreground: #f6ede5;
+  --muted: #302825;
+  --muted-foreground: #b8aa9f;
+  --accent: #302825;
+  --accent-foreground: #f6ede5;
+  --destructive: #ff8078;
+  --border: rgb(205 180 160 / 0.24);
+  --input: rgb(205 180 160 / 0.36);
+  --ring: #f56e54;
+  --chart-1: #f56e54;
+  --chart-2: #f6ede5;
+  --chart-3: #b8aa9f;
+  --chart-4: #ffc857;
+  --chart-5: #5ee08c;
+  --hairline: rgb(205 180 160 / 0.18);
+  --dock: color-mix(in srgb, #201b19 94%, transparent);
+  --dock-edge: rgb(205 180 160 / 0.45);
+  --dock-active: rgb(255 255 255 / 0.09);
+  --track: rgb(255 255 255 / 0.16);
+  --plate-edge: var(--popover);
+  --radius: 0.15rem;
   --style-display: 'Anton', 'Arial Narrow', sans-serif;
-  --display-lean: italic;
+  --display-adjust: none;
+  --display-spacing: 0.01em;
 }
-[data-style='shonen'] .grain::after {
-  opacity: 0.09;
-  background-image: repeating-linear-gradient(112deg, var(--neon) 0 2px, transparent 2px 17px);
-  mask-image: linear-gradient(200deg, #000, transparent 48%);
-}
+/* Bloques de la muralla. */
+[data-style='titanes'] .grain::after { opacity: 0.11; background-image: linear-gradient(#cdb4a0 1px, transparent 1px), linear-gradient(90deg, #cdb4a0 1px, transparent 1px), linear-gradient(90deg, #cdb4a0 1px, transparent 1px); background-size: 100% 22px, 56px 44px, 56px 44px; background-position: 0 0, 0 0, 28px 22px; mask-image: linear-gradient(215deg, #000, transparent 55%); }
 
-/* ---------- Mecha: cabina ---------- */
-[data-style='mecha'] {
+/* ---------- Exploradores: capa verde, cuero y crema ---------- */
+[data-style='exploradores'] {
   color-scheme: dark;
-  --background: #070b10;
-  --foreground: #e6f6fa;
-  --surface: #0e151d;
-  --surface-2: #16212c;
-  --card: #0e151d;
-  --card-foreground: #e6f6fa;
-  --popover: #101922;
-  --popover-foreground: #e6f6fa;
-  --neon: #1fd6e6;
-  --neon-ink: #031216;
-  --neon-soft: rgb(31 214 230 / 0.12);
-  --ok: #38e08b;
-  --warn: #ffc93d;
-  --primary: #1fd6e6;
-  --primary-foreground: #031216;
-  --secondary: #16212c;
-  --secondary-foreground: #e6f6fa;
-  --muted: #16212c;
-  --muted-foreground: #8fa6b3;
-  --accent: #16212c;
-  --accent-foreground: #e6f6fa;
-  --destructive: #ff6b6b;
-  --border: rgb(31 214 230 / 0.24);
-  --input: rgb(31 214 230 / 0.36);
-  --ring: #1fd6e6;
-  --chart-1: #1fd6e6;
-  --chart-2: #e6f6fa;
-  --chart-3: #8fa6b3;
-  --chart-4: #ffc93d;
-  --chart-5: #38e08b;
-  --hairline: rgb(31 214 230 / 0.2);
-  --dock: rgb(10 16 22 / 0.94);
-  --dock-edge: rgb(31 214 230 / 0.5);
-  --dock-active: rgb(31 214 230 / 0.12);
-  --track: rgb(31 214 230 / 0.18);
+  --background: #10150f;
+  --foreground: #f5f1e2;
+  --surface: #1a2119;
+  --surface-2: #283226;
+  --card: #1a2119;
+  --card-foreground: #f5f1e2;
+  --popover: #1a2119;
+  --popover-foreground: #f5f1e2;
+  --neon: #9ccc65;
+  --neon-ink: #0d1503;
+  --neon-soft: color-mix(in srgb, #9ccc65 14%, transparent);
+  --ok: #5ee08c;
+  --warn: #ffc857;
+  --primary: #9ccc65;
+  --primary-foreground: #0d1503;
+  --secondary: #283226;
+  --secondary-foreground: #f5f1e2;
+  --muted: #283226;
+  --muted-foreground: #afb6a1;
+  --accent: #283226;
+  --accent-foreground: #f5f1e2;
+  --destructive: #ff8078;
+  --border: rgb(190 200 160 / 0.24);
+  --input: rgb(190 200 160 / 0.36);
+  --ring: #9ccc65;
+  --chart-1: #9ccc65;
+  --chart-2: #f5f1e2;
+  --chart-3: #afb6a1;
+  --chart-4: #ffc857;
+  --chart-5: #5ee08c;
+  --hairline: rgb(190 200 160 / 0.18);
+  --dock: color-mix(in srgb, #1a2119 94%, transparent);
+  --dock-edge: rgb(190 200 160 / 0.45);
+  --dock-active: rgb(255 255 255 / 0.09);
+  --track: rgb(255 255 255 / 0.16);
+  --plate-edge: var(--popover);
   --radius: 0.5rem;
-  --style-display: 'Saira Extra Condensed', 'Arial Narrow', sans-serif;
+  --style-display: 'Grenze Gotisch', 'Arial Narrow', sans-serif;
+  --display-adjust: cap-height 0.595;
+  --display-spacing: 0.01em;
 }
-/* Esquinas cortadas donde el navegador las soporta; en los demás quedan con radio corto. */
-[data-style='mecha'] :is(.rounded-md, .rounded-lg, .rounded-xl, .rounded-2xl, .rounded-3xl, .grain) { corner-shape: bevel; }
-[data-style='mecha'] [data-style]:not([data-style='mecha']),
-[data-style='mecha'] [data-style]:not([data-style='mecha']) * { corner-shape: round; }
-[data-style='mecha'] .grain::after {
-  opacity: 0.16;
-  background-image: linear-gradient(var(--neon) 1px, transparent 1px), linear-gradient(90deg, var(--neon) 1px, transparent 1px);
-  background-size: 22px 22px;
-  mask-image: linear-gradient(205deg, #000, transparent 45%);
-}
+/* Correas de cuero y esquinas de escudo. */
+[data-style='exploradores'] .grain { border-bottom: 3px solid #8a5a34; }
+[data-style='exploradores'] .grain::after { opacity: 0.09; background-image: repeating-linear-gradient(52deg, #f5f1e2 0 1px, transparent 1px 22px), repeating-linear-gradient(-52deg, #f5f1e2 0 1px, transparent 1px 22px); mask-image: linear-gradient(215deg, #000, transparent 45%); }
 
-/* ---------- Sakura: noche de luna ---------- */
-[data-style='sakura'] {
+/* ---------- Alquimista: abrigo rojo, negro y oro ---------- */
+[data-style='alquimista'] {
   color-scheme: dark;
-  --background: #150f26;
-  --foreground: #fbeff6;
-  --surface: #1f1836;
-  --surface-2: #2a2147;
-  --card: #1f1836;
-  --card-foreground: #fbeff6;
-  --popover: #231b3d;
-  --popover-foreground: #fbeff6;
-  --neon: #ff9ecb;
-  --neon-ink: #2a0b1c;
-  --neon-soft: rgb(255 158 203 / 0.13);
-  --ok: #8fe0a8;
-  --warn: #ffd48a;
-  --primary: #ff9ecb;
-  --primary-foreground: #2a0b1c;
-  --secondary: #2a2147;
-  --secondary-foreground: #fbeff6;
-  --muted: #2a2147;
-  --muted-foreground: #b7a8cf;
-  --accent: #2a2147;
-  --accent-foreground: #fbeff6;
-  --destructive: #ff8a94;
-  --border: rgb(255 190 224 / 0.18);
-  --input: rgb(255 190 224 / 0.28);
-  --ring: #ff9ecb;
-  --chart-1: #ff9ecb;
-  --chart-2: #fbeff6;
-  --chart-3: #b7a8cf;
-  --chart-4: #ffd48a;
-  --chart-5: #8fe0a8;
-  --hairline: rgb(255 190 224 / 0.13);
-  --dock: rgb(31 24 54 / 0.92);
-  --dock-edge: rgb(255 158 203 / 0.4);
-  --dock-active: rgb(255 255 255 / 0.08);
-  --track: rgb(255 255 255 / 0.15);
-  --radius: 1.15rem;
-  --style-display: 'Dosis', 'Arial Rounded MT Bold', sans-serif;
+  --background: #120c0c;
+  --foreground: #f9eedb;
+  --surface: #1f1414;
+  --surface-2: #301e1d;
+  --card: #1f1414;
+  --card-foreground: #f9eedb;
+  --popover: #1f1414;
+  --popover-foreground: #f9eedb;
+  --neon: #eebb45;
+  --neon-ink: #1a1000;
+  --neon-soft: color-mix(in srgb, #eebb45 14%, transparent);
+  --ok: #5ee08c;
+  --warn: #ffc857;
+  --primary: #eebb45;
+  --primary-foreground: #1a1000;
+  --secondary: #301e1d;
+  --secondary-foreground: #f9eedb;
+  --muted: #301e1d;
+  --muted-foreground: #bda897;
+  --accent: #301e1d;
+  --accent-foreground: #f9eedb;
+  --destructive: #ff8078;
+  --border: rgb(238 187 69 / 0.24);
+  --input: rgb(238 187 69 / 0.36);
+  --ring: #eebb45;
+  --chart-1: #eebb45;
+  --chart-2: #f9eedb;
+  --chart-3: #bda897;
+  --chart-4: #ffc857;
+  --chart-5: #5ee08c;
+  --hairline: rgb(238 187 69 / 0.18);
+  --dock: color-mix(in srgb, #1f1414 94%, transparent);
+  --dock-edge: rgb(238 187 69 / 0.45);
+  --dock-active: rgb(255 255 255 / 0.09);
+  --track: rgb(255 255 255 / 0.16);
+  --plate-edge: var(--popover);
+  --radius: 0.4rem;
+  --style-display: 'Almendra', 'Arial Narrow', sans-serif;
+  --display-adjust: none;
+  --display-spacing: 0.01em;
 }
-[data-style='sakura'] .grain::after {
-  opacity: 0.5;
-  background-image: radial-gradient(closest-side, rgb(255 158 203 / 0.22), transparent);
-  background-size: 15rem 15rem;
-  background-position: calc(100% + 6rem) -7rem;
-  background-repeat: no-repeat;
-}
+/* Doble filete dorado. */
+[data-style='alquimista'] .grain { box-shadow: inset 0 0 0 3px var(--surface), inset 0 0 0 4px rgb(238 187 69 / 0.28); }
+[data-style='alquimista'] .grain::after { opacity: 0.12; background-image: repeating-radial-gradient(circle at 100% 0, transparent 0 34px, var(--neon) 34px 35px, transparent 35px 41px, var(--neon) 41px 42px); mask-image: linear-gradient(215deg, #000, transparent 50%); }

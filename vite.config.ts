@@ -17,7 +17,7 @@ export default defineConfig({
       injectRegister: 'auto',
       manifest: false,
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2,webmanifest}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2,webmanifest}'],
         globIgnores: ['**/*cyrillic*', '**/*vietnamese*'],
         navigateFallback: 'index.html',
       },

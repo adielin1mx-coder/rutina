@@ -70,6 +70,17 @@ export default function MusclesView({ today }: { today: Date }) {
         </a>
         , hechos con lo que registra su comunidad. Las máquinas y poleas varían entre gimnasios: tómalo como referencia.
       </p>
+      <p className="text-[12px] text-muted-foreground">
+        Cuerpo adaptado de{' '}
+        <a href="https://github.com/Z-Anatomy/Models-of-human-anatomy" target="_blank" rel="noreferrer" className="underline underline-offset-2">
+          Z-Anatomy
+        </a>{' '}
+        y BodyParts3D (© The Database Center for Life Science), con licencia{' '}
+        <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noreferrer" className="underline underline-offset-2">
+          CC BY-SA 4.0
+        </a>
+        .
+      </p>
     </div>
   );
 }

@@ -2,7 +2,8 @@
 tags: [adr]
 estado: aceptada
 fecha: 2026-12-11
-fuente: [src/lib/ranks.ts, src/data/estandares.ts, src/data/musculos.ts, src/features/body/]
+actualizado: 2026-12-24
+fuente: [src/lib/ranks.ts, src/data/estandares.ts, src/data/musculos.ts, src/features/body/, figures/cuerpo.mjs]
 ---
 # ADR-009 Rangos por músculo
 
@@ -16,10 +17,12 @@ El usuario quiere ver su cuerpo de frente y de espalda con un rango por músculo
 - Variantes sin tabla propia: factor a partir de una parecida, marcadas como "estimado" en la app.
 - Sin tabla comparable (oblicuos, tibial, manguito): se dice, no se inventa.
 - Sexo y peso corporal se preguntan en la app y se quedan en el dispositivo.
-- El cuerpo es un dibujo propio (`body-shapes.ts`), no una librería. Desde 2026-12-24 tiene proporciones de atleta natural: casi 8 cabezas de alto, hombros 0.30 y cadera 0.20 de la altura; `body-shapes.test.ts` las cuida. Cada músculo se pinta por capas: metal, textura, fibras, volumen y filo de luz. Oro, platino y diamante llevan un destello cada 5.5 s, que se apaga con movimiento reducido.
+- El cuerpo sale de un atlas anatómico 3D (Z-Anatomy y BodyParts3D, CC BY-SA 4.0), no de un dibujo a mano: dos versiones a mano no convencieron. `npm run figuras:cuerpo` agrupa las mallas por músculo, las ensancha de 2 a 11 mm y produce los contornos (`cuerpo.gen.ts`) y una imagen de luz y sombra por vista. La app pinta el metal del rango y pone la luz encima; oro, platino y diamante llevan destello. `cuerpo.test.ts` cuida que estén todos los músculos y la proporción.
+- El modelo 3D no llega al teléfono: solo las dos imágenes (266 KB, disponibles sin conexión).
 
 ## Consecuencias
 - (+) Se ve de un vistazo qué músculo va atrasado.
+- (−) La licencia obliga a dar crédito (en Progreso, README y `figures/cuerpo/LICENCIA.md`) y a compartir igual esas figuras.
 - (−) Máquinas y poleas varían entre gimnasios: es una referencia.
 - (−) Los factores de las variantes son estimaciones nuestras; ajustarlos en `STANDARD_OF`.
 

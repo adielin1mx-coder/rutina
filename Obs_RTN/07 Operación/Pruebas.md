@@ -9,7 +9,7 @@ fuente: [vitest.config.ts, src/lib/progression.test.ts, src/lib/adherence.test.t
 npm test         # vitest run
 ```
 
-18 archivos, 151 pruebas (2026-12-24, todas pasan). Entre ellas:
+18 archivos, 192 pruebas (2026-12-24, todas pasan). Entre ellas:
 - `progression.test.ts` → [[Doble progresión]], [[Bloques y descargas]]
 - `adherence.test.ts` → [[Adherencia]]
 - `heatmap.test.ts` → [[Mapa de calor]]
@@ -17,7 +17,7 @@ npm test         # vitest run
 - `plates.test.ts` → calculadora de discos ([[Registro de series]])
 
 - `merge.test.ts` → [[Sincronización Google Sheets]]; `backup.test.ts` y `theme.test.ts` → [[Ajustes]]
-- `warmup.test.ts` y `workout.test.ts` → [[Entrenamiento guiado]]; `weekly.test.ts` y `body-shapes.test.ts` → [[Progreso]]
+- `warmup.test.ts` y `workout.test.ts` → [[Entrenamiento guiado]]; `weekly.test.ts` y `cuerpo.test.ts` → [[Progreso]]
 
 Figuras: `npm run figuras` y los scripts de la skill anatomy → [[Figuras anatomy]].
 

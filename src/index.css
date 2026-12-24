@@ -96,6 +96,7 @@
   --style-display: 'Big Shoulders Display', 'Arial Narrow', sans-serif;
   --display-spacing: normal;
   --display-lean: normal;
+  --display-adjust: none;
 }
 
 /* Colores del tipo de día de fábrica; el usuario los cambia por estilo (lib/theme.ts). */
@@ -130,7 +131,7 @@
 
 @layer utilities {
   /* Las fuentes de título traen un solo grosor: sin negrita artificial. */
-  .font-display { font-family: var(--style-display); letter-spacing: var(--display-spacing); font-synthesis: style; font-style: var(--display-lean); }
+  .font-display { font-family: var(--style-display); letter-spacing: var(--display-spacing); font-synthesis: style; font-style: var(--display-lean); font-size-adjust: var(--display-adjust); }
   .tabular { font-variant-numeric: tabular-nums; }
   .glow { box-shadow: 0 0 0 1px color-mix(in srgb, var(--neon) 50%, transparent), 0 0 28px -4px color-mix(in srgb, var(--neon) 55%, transparent); }
   .text-glow { text-shadow: 0 0 28px color-mix(in srgb, var(--c, var(--neon)) 45%, transparent); }

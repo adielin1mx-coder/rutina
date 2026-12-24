@@ -44,9 +44,16 @@ Comparación con los otros proyectos en [[Librerías de otros proyectos]]; crít
 | Estilo | Fondo | Acento | Hipertrofia / Fuerza / Rec | Títulos |
 |---|---|---|---|---|
 | Gimnasio | `#0a0a0b` | `#ff2d2d` | `#a855f7` `#f2640f` `#0aa8c2` | Big Shoulders Display |
-| Manga (claro) | `#f6f2e9` | `#c81e1e` | `#7c3aed` `#c2410c` `#00789a` | Bangers |
-| Shonen | `#0a1030` | `#ffb21a` | `#4c9bff` `#f5700f` `#1cb58a` | Anton |
-| Mecha | `#070b10` | `#1fd6e6` | `#e85bd0` `#d98900` `#389ff5` | Saira Extra Condensed |
-| Sakura | `#150f26` | `#ff9ecb` | `#a587f6` `#ef7559` `#18b2b0` | Dosis |
+| Berserk | `#0b0909` | `#f0453f` | `#ea5a50` `#a587f6` `#14a9a0` | New Rocker |
+| Uchiha | `#0b0e1a` | `#ff5257` | `#ea4b50` `#6f86f0` `#14a39b` | Knewave |
+| Uzumaki | `#10182f` | `#ff8f2b` | `#f0701c` `#4a9bee` `#22b07a` | Bangers |
+| Zoro | `#08130e` | `#46d387` | `#2faf6b` `#d08a12` `#8f86ee` | Protest Guerrilla |
+| Piratas | `#0a1a26` | `#f6c343` | `#d08a12` `#4aa0f0` `#e8609a` | Pirata One |
+| Marina (claro) | `#eef4fa` | `#155fa6` | `#1b66b5` `#a65300` `#c02a6e` | Cinzel |
+| Titanes | `#141110` | `#f56e54` | `#ea5a50` `#18b2b0` `#a587f6` | Anton |
+| Exploradores | `#10150f` | `#9ccc65` | `#1fa894` `#cc8a2a` `#5b9aea` | Grenze Gotisch |
+| Alquimista | `#120c0c` | `#eebb45` | `#c48a14` `#3f9fe6` `#e0609a` | Almendra |
 
-Los cinco tríos pasan `validate_palette.js`. `theme.test.ts` comprueba el contraste AA de los estilos nuevos leyendo el CSS. Colores de discos, mancuernas y rangos no cambian con el estilo: tienen significado.
+Los diez tríos pasan `validate_palette.js`. `theme.test.ts` comprueba el contraste AA de los estilos nuevos leyendo el CSS. Colores de discos, mancuernas y rangos no cambian con el estilo: tienen significado.
+
+`--display-adjust` reduce las letras anchas (New Rocker, Knewave, Cinzel, Grenze Gotisch) para que quepan los títulos a 360 px. Cada estilo lleva su emblema (`src/components/emblemas/`) en el fondo, la barra superior, la [[Bienvenida]] y la miniatura.

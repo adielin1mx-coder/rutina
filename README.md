@@ -28,7 +28,7 @@ App personal de entrenamiento: rutina Upper/Lower + PPL de 5 días, registro de 
 - **Comidas:** un checklist diario de tus comidas (sin indicaciones de qué comer) con racha, promedio semanal y los últimos 7 días. Puedes renombrar, agregar o quitar comidas.
 - **Calentamiento:** en el primer ejercicio del día, series de aproximación con los discos por lado.
 - **Análisis semanal:** en Progreso › Semana, series por músculo contra tu meta, récords, ejercicios estancados o saltados y hasta 3 ajustes.
-- **Estilos:** en Ajustes eliges Gimnasio, Manga, Shonen, Mecha o Sakura, y guardas los tuyos con tus colores.
+- **Estilos:** en Ajustes eliges Gimnasio, Berserk, Uchiha, Uzumaki, Zoro, Piratas, Marina, Titanes, Exploradores o Alquimista, y guardas los tuyos con tus colores.
 - **Respaldo:** exporta e importa todo en un archivo, sin la URL ni el token.
 - **Bienvenida y colores:** al abrir la app aparece un saludo animado (anime.js) con la frase del día. En Ajustes eliges el color de los días de hipertrofia (L–X) y de fuerza (J–V) y tu nombre.
 - **Sincronización:** los datos se guardan en el navegador y, opcionalmente, en una Google Sheet de tu Drive.
@@ -61,5 +61,10 @@ Stack: Vite, React, TypeScript, Tailwind v4, shadcn/ui (Base UI), Motion, anime.
 Las variantes de cada ejercicio rotan solas: los pesados cambian con cada bloque de 6 semanas y lo demás cada lunes, siempre en el mismo orden; cada variante progresa por su cuenta. Documentación del proyecto en la bóveda de Obsidian `Obs_RTN/`.
 
 ---
+
+## Créditos y avisos
+
+- **Cuerpo de los rangos:** adaptado de [Z-Anatomy](https://github.com/Z-Anatomy/Models-of-human-anatomy) y BodyParts3D (© The Database Center for Life Science). Esas figuras se comparten con licencia CC BY-SA 4.0; el detalle está en [`figures/cuerpo/LICENCIA.md`](figures/cuerpo/LICENCIA.md). Se regeneran con `npm run figuras:cuerpo`.
+- **Estilos de series:** homenaje de fan sin fines comerciales ni afiliación con los autores o editoriales. Los símbolos pertenecen a sus titulares.
 
 Rutina construida con los principios públicos de Jeff Nippard; no es copia de un programa pagado suyo. La sección FST-7 se basa en el método de Hany Rambod.

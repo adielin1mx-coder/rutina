@@ -3,6 +3,7 @@ import { createTimeline, stagger } from 'animejs';
 import { fraseDelDia } from '@/data/frases';
 import { dayFor, WEEK } from '@/data/schedule';
 import { activeProgram } from '@/lib/program';
+import { Emblem } from '@/components/emblemas';
 import { StyleBackdrop } from '@/components/StyleArt';
 import { prefersReducedMotion } from '@/hooks/useAnime';
 import { TYPE_LABEL, typeOf, typeVars, usePrefs } from '@/lib/theme';
@@ -34,7 +35,7 @@ const Letters = ({ text, className }: { text: string; className: string }) => (
 );
 
 export function WelcomeSplash({ today, onDone }: { today: Date; onDone: () => void }) {
-  const { name } = usePrefs();
+  const { name, style } = usePrefs();
   const root = useRef<HTMLDivElement>(null);
   const leaving = useRef(false);
   const finished = useRef(false);
@@ -128,11 +129,16 @@ export function WelcomeSplash({ today, onDone }: { today: Date; onDone: () => vo
       />
 
       <div className="relative mx-auto w-full max-w-3xl">
+        {style !== 'gimnasio' && (
+          <div className={`w-hi mb-5 w-fit ${hidden}`}>
+            <Emblem style={style} className="size-32" />
+          </div>
+        )}
         <p className="font-display text-[clamp(40px,11vw,76px)] leading-none font-black text-foreground/80 uppercase">
           <Letters text="Bienvenido," className={`w-hi ${hidden}`} />
         </p>
         {/* Con tilde o ñ, el nombre necesita más aire para no chocar con la línea de arriba. */}
-        <p className={`font-display text-glow ${/[áéíóúñü]/i.test(name) ? 'mt-[0.2em]' : 'mt-1'} text-[clamp(96px,30vw,200px)] leading-[0.8] font-black text-(--c) uppercase`}>
+        <p className={`font-display text-glow ${/[áéíóúñü]/i.test(name) ? (style === 'gimnasio' ? 'mt-[0.2em]' : 'mt-[0.28em]') : 'mt-1'} text-[clamp(96px,30vw,200px)] leading-[0.8] font-black text-(--c) uppercase`}>
           <Letters text={name} className={`w-name ${hidden}`} />
         </p>
 
