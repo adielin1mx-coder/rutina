@@ -1,5 +1,6 @@
 import { badge, cracks, crest, debris, drift, fill, glow, layer, leaf, ring, sparks, speedLines, title, vertical, vignette } from '../fx/draw';
 import { hit, hold, inCubic, lerp, outBack, outCubic, outExpo, rng, seg, shake, smooth, type Draw, type Frame, type Scene } from '../fx/frame';
+import { markAt } from './marca';
 
 const CHAKRA: [string, string, string] = ['#ffffff', '#8fd8ff', '#1f6ae0'];
 const CLOAK: [string, string, string] = ['#fff2b0', '#ff9a1c', '#d2450c'];
@@ -80,9 +81,9 @@ function wind(f: Frame, x: number, y: number, r: number, alpha: number, speed: n
 }
 
 const live: Draw = (f) => {
-  const { g, w, h, s, t } = f;
-  layer(g, 0.1, () => spiral(f, w * 0.82, h * 0.2, 150 * s, 3.4, t * 0.22, 21 * s, '#ff9a1c'));
-  f.air({ kind: 'swirl', colors: ['#ffd98a', '#ff8a1c', '#7a2a08'], x: 0.82, y: 0.2, size: 0.26, scale: 2.8, speed: 0.4, density: 0.45, alpha: 0.24, blend: 'lighter' });
+  const { w, h, s } = f;
+  const m = markAt(f, 'uzumaki');
+  f.air({ kind: 'swirl', colors: ['#ffd98a', '#ff8a1c', '#7a2a08'], x: m.x / w, y: m.y / h, size: (m.r * 1.6) / h, scale: 2.8, speed: 0.4, density: 0.45, alpha: 0.24, blend: 'lighter' });
   f.air({ kind: 'fire', colors: ['#ffcf6a', '#e0660c', '#4a1c08'], density: 0.18, scale: 4, speed: 0.4, size: 0.14, alpha: 0.38 });
   drift(f, { n: 20, seed: 5, vx: 58, vy: 22, sway: 34, size: 2 * s, alpha: 0.75 }, leaf(LEAVES, 3.4));
 };

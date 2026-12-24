@@ -1,5 +1,6 @@
 import Swords from '../emblemas/Zoro';
 import { Place } from './shared';
+import { MARK } from './marca';
 
 const BAMBOO = [28, 66, 118, 356, 388];
 export const Backdrop = () => (
@@ -17,8 +18,10 @@ export const Backdrop = () => (
       ))}
       <path d="M66 470Q92 440 122 446M66 470Q96 470 116 490M356 520Q326 492 300 500M356 520Q328 524 312 546M118 610Q146 584 172 592" strokeWidth="6" />
     </g>
-    <Place x={300} y={200} size={330} opacity={0.17}>
-      <Swords />
-    </Place>
   </>
+);
+export const Mark = () => (
+  <Place {...MARK.zoro} opacity={0.17}>
+    <Swords />
+  </Place>
 );

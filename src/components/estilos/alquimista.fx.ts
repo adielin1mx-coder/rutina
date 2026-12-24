@@ -1,5 +1,6 @@
 import { badge, bolt, cached, crest, debris, drift, ember, fill, glow, layer, ring, sparks, speedLines, title, vertical, vignette } from '../fx/draw';
 import { hit, hold, lerp, outBack, outCubic, outExpo, rng, seg, shake, smooth, type Draw, type Frame, type Scene } from '../fx/frame';
+import { markAt } from './marca';
 
 const SPARK = '#6ab8ff';
 const STONE = ['#8a8178', '#6c645c', '#a69c90'];
@@ -174,13 +175,14 @@ function arcs(f: Frame, x: number, y: number, r: number, flat: number, n: number
 }
 
 const live: Draw = (f) => {
-  const { g, w, h, s, t } = f;
-  layer(g, 0.2, () => circle(f, w * 0.8, h * 0.2, 128 * s, 1, t * 0.09, '#ffcf6a', 1.7 * s, 1, '#ffb03a'));
+  const { g, s, t } = f;
+  const m = markAt(f, 'alquimista');
+  layer(g, 0.24, () => circle(f, m.x, m.y, m.r * 2.5, 1, t * 0.09, '#ffcf6a', 1.7 * s, 1, '#ffb03a'));
   f.air({ kind: 'smoke', colors: ['#e8c890', '#6a4a30', '#1c130d'], density: 0.42, scale: 1.8, speed: 0.07, size: 1, alpha: 0.32 });
   drift(f, { n: 24, seed: 7, vx: 6, vy: -28, sway: 16, size: 0.95 * s, alpha: 0.75 }, ember('#fff0b8', '#ffb03a'));
   // De vez en cuando, un chispazo azul entre los nudos
   const beat = t % 5.5;
-  if (beat < 0.35) layer(g, 0.5 * (1 - beat / 0.35), () => bolt(g, w * 0.8 - 110 * s, h * 0.2, w * 0.8 + 70 * s, h * 0.2 + 90 * s, Math.floor(t / 5.5) + Math.floor(beat * 14), 1.8 * s, SPARK, 1, 2));
+  if (beat < 0.35) layer(g, 0.5 * (1 - beat / 0.35), () => bolt(g, m.x - m.r * 2.2, m.y, m.x + m.r * 1.4, m.y + m.r * 1.8, Math.floor(t / 5.5) + Math.floor(beat * 14), 1.8 * s, SPARK, 1, 2));
 };
 
 const set: Draw = (f) => {

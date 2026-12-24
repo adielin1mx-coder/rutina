@@ -1,5 +1,6 @@
 import { badge, cached, crest, debris, drift, ember, fill, glow, layer, ring, sparks, speedLines, title, vertical, vignette } from '../fx/draw';
 import { hit, hold, inCubic, lerp, outBack, outCubic, rng, seg, shake, smooth, type Draw, type Frame, type Scene } from '../fx/frame';
+import { markAt } from './marca';
 import { ship, wave, type ShipColors } from '../fx/sea';
 
 const NIGHT: [string, string, string] = ['#dff4ff', '#2f7aa0', '#07182c'];
@@ -129,7 +130,8 @@ function poster(f: Frame, x: number, y: number, wide: number, tilt: number) {
 
 const live: Draw = (f) => {
   const { w, h, s, t } = f;
-  moon(f, w * 0.8, h * 0.17, 44 * s, 0.32);
+  const m = markAt(f, 'piratas');
+  moon(f, m.x, m.y, m.r * 1.08, 0.12); // luna llena detrás de la calavera
   f.air({ kind: 'smoke', colors: ['#9ab8d8', '#2a4468', '#08121f'], density: 0.42, scale: 1.6, speed: 0.05, size: -1.1, x: 0.6, y: 0.2, alpha: 0.4 });
   ship(f, 'pirata', w * (0.2 + 0.05 * Math.sin(t * 0.1)), h * 0.885 + Math.sin(t * 0.8) * 4 * s, 120 * s, Math.sin(t * 0.8) * 0.05, SHIP, f.emblem, 0.3);
   f.air({ kind: 'water', colors: NIGHT, density: 0.45, scale: 6, speed: 0.6, size: 0.13, alpha: 0.65 });

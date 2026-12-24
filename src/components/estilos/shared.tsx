@@ -4,6 +4,8 @@ import type React from 'react';
 
 export interface StyleScene {
   Backdrop: () => React.JSX.Element;
+  /** El símbolo va aparte, encima de todo el fondo: nada lo tapa. */
+  Mark: (p: { live?: boolean }) => React.JSX.Element;
 }
 
 /** Valores repetibles entre 0 y 1: el dibujo es irregular pero siempre igual. */

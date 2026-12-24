@@ -14,6 +14,18 @@ export const Backdrop = () => (
         <stop offset="0" stopColor="#f6ede5" stopOpacity="0.16" />
         <stop offset="1" stopColor="#f6ede5" stopOpacity="0" />
       </radialGradient>
+    </defs>
+    <rect width="400" height="800" fill="url(#ti-heat)" />
+    {PUFFS.map(({ x, r, d }, i) => (
+      <circle key={i} cx={x} cy={420 + d * 220} r={r * 1.7} fill="url(#ti-puff)" />
+    ))}
+    <rect y="620" width="400" height="180" fill="#4a4038" opacity="0.28" />
+    <path d={BRICKS} stroke="#cdb4a0" strokeWidth="1.5" opacity="0.13" />
+  </>
+);
+export const Mark = () => (
+  <>
+    <defs>
       <linearGradient id="ti-down" x2="0" y2="1">
         <stop offset="0.55" stopColor="#fff" />
         <stop offset="1" stopColor="#000" />
@@ -22,12 +34,6 @@ export const Backdrop = () => (
         <rect x={40} y={36} width={520} height={410} fill="url(#ti-down)" />
       </mask>
     </defs>
-    <rect width="400" height="800" fill="url(#ti-heat)" />
     <image href={busto} x={40} y={36} width={520} height={410} opacity={0.26} mask="url(#ti-fade)" />
-    {PUFFS.map(({ x, r, d }, i) => (
-      <circle key={i} cx={x} cy={420 + d * 220} r={r * 1.7} fill="url(#ti-puff)" />
-    ))}
-    <rect y="620" width="400" height="180" fill="#4a4038" opacity="0.28" />
-    <path d={BRICKS} stroke="#cdb4a0" strokeWidth="1.5" opacity="0.13" />
   </>
 );

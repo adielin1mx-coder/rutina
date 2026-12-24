@@ -1,5 +1,6 @@
 import Swirl from '../emblemas/Uzumaki';
 import { Place } from './shared';
+import { MARK } from './marca';
 
 export const Backdrop = () => (
   <>
@@ -11,9 +12,6 @@ export const Backdrop = () => (
       </radialGradient>
     </defs>
     <rect width="400" height="800" fill="url(#uz-glow)" />
-    <Place x={322} y={180} size={330} opacity={0.15}>
-      <Swirl />
-    </Place>
     {/* Remolinos de viento */}
     <g fill="none" stroke="#ff8f2b" strokeLinecap="round" strokeWidth="5" opacity="0.13">
       <path d="M-20 560C60 520 150 545 150 600C150 640 95 645 92 610C90 590 112 584 120 598" />
@@ -21,4 +19,9 @@ export const Backdrop = () => (
       <path d="M-10 742C50 720 110 726 170 760" />
     </g>
   </>
+);
+export const Mark = () => (
+  <Place {...MARK.uzumaki} opacity={0.15}>
+    <Swirl />
+  </Place>
 );

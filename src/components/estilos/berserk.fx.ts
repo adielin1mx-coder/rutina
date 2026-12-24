@@ -1,5 +1,6 @@
 import { badge, cached, crest, curtain, debris, drift, ember, emblem, fill, glow, layer, slash, sparks, speedLines, split, title, vertical, vignette } from '../fx/draw';
 import { hit, hold, inCubic, lerp, outCubic, outExpo, rng, seg, shake, smooth, type Draw, type Frame, type Scene } from '../fx/frame';
+import { markAt } from './marca';
 
 const BLOOD: [string, string, string] = ['#ff5a3c', '#8f1014', '#1c0405'];
 const INK = ['#5c0508', '#8f0d10', '#3a0204', '#b3141a'];
@@ -104,9 +105,16 @@ const blood = (f: Frame, x: number, y: number, t: number, n: number, speed: numb
 };
 
 const live: Draw = (f) => {
-  const { w, h, t, s } = f;
+  const { h, t, s } = f;
   const beat = Math.max(0, Math.sin(t * 1.5)) ** 6;
-  eclipse(f, w * 0.77, h * 0.2, 62 * s, 0.34, beat);
+  const m = markAt(f, 'berserk');
+  eclipse(f, m.x, m.y, m.r * 1.12, 0.34, beat); // la marca queda dentro del disco
+  layer(f.g, 0.8, () => {
+    f.g.fillStyle = '#040203';
+    f.g.beginPath();
+    f.g.arc(m.x, m.y, m.r * 1.1, 0, 7);
+    f.g.fill();
+  });
   f.air({ kind: 'smoke', colors: ['#a02a22', '#3a0c0c', '#0b0505'], density: 0.5, scale: 2, speed: 0.1, size: 0.75, alpha: 0.42 });
   layer(f.g, 0.75, () => graves(f, h * 0.9, '#060304'));
   drift(f, { n: 34, seed: 2, vx: -16, vy: 20, sway: 22, size: 0.9 * s, alpha: 0.28 }, (g, _i, turn) => {

@@ -1,5 +1,6 @@
 import Cross from '../emblemas/Alquimista';
 import { Place } from './shared';
+import { MARK } from './marca';
 
 const at = (r: number, deg: number) => `${(Math.sin((deg * Math.PI) / 180) * r).toFixed(1)} ${(-Math.cos((deg * Math.PI) / 180) * r).toFixed(1)}`;
 const ring = (r: number) => `M0 ${-r}A${r} ${r} 0 1 1 0 ${r}A${r} ${r} 0 1 1 0 ${-r}`;
@@ -26,14 +27,21 @@ export const Backdrop = () => (
       </radialGradient>
     </defs>
     <rect width="400" height="800" fill="url(#al-coat)" />
-    <g transform="translate(306 195) scale(1.9)" opacity="0.16">
-      <Circle />
-    </g>
-    <Place x={306} y={195} size={150} opacity={0.2}>
-      <Cross />
-    </Place>
     <g transform="translate(40 730) scale(1.7)" opacity="0.08">
       <Circle />
     </g>
+  </>
+);
+/** Con el fondo vivo el círculo lo dibuja la animación, que gira. */
+export const Mark = ({ live }: { live?: boolean }) => (
+  <>
+    {!live && (
+      <g transform={`translate(${MARK.alquimista.x} ${MARK.alquimista.y}) scale(1.6)`} opacity="0.16">
+        <Circle />
+      </g>
+    )}
+    <Place {...MARK.alquimista} opacity={0.24}>
+      <Cross />
+    </Place>
   </>
 );

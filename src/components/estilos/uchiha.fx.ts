@@ -1,5 +1,6 @@
 import { badge, crest, drift, ember, feather, fill, glow, layer, ring, sparks, speedLines, title, vertical, vignette } from '../fx/draw';
 import { clamp, hit, hold, inCubic, lerp, outBack, outCubic, outExpo, rng, seg, shake, smooth, type Draw, type Frame, type Scene } from '../fx/frame';
+import { markAt } from './marca';
 
 const FIRE: [string, string, string] = ['#fff0b8', '#ff6a1c', '#a3100c'];
 /** Fuego negro: el cuerpo oscuro con canto rojo. */
@@ -166,14 +167,9 @@ function flock(f: Frame, x: number, y: number, t: number, n: number, seed: numbe
 }
 
 const live: Draw = (f) => {
-  const { g, w, h, s, t } = f;
-  glow(g, w * 0.8, h * 0.2, 190 * s, '#c0141c', 0.3 + 0.05 * Math.sin(t));
-  layer(g, 0.2, () => {
-    g.fillStyle = '#e0302c';
-    g.beginPath();
-    g.arc(w * 0.8, h * 0.2, 76 * s, 0, TAU);
-    g.fill();
-  });
+  const { g, s, t } = f;
+  const m = markAt(f, 'uchiha');
+  glow(g, m.x, m.y - m.r * 0.3, m.r * 1.7, '#c0141c', 0.34 + 0.06 * Math.sin(t)); // el abanico ya es la luna
   f.air({ kind: 'smoke', colors: ['#3a4a86', '#1a1f3e', '#0b0e1a'], density: 0.5, scale: 1.8, speed: 0.07, size: 1.4, alpha: 0.5 });
   f.air({ kind: 'fire', colors: ['#ff8a4a', '#b3161c', '#300510'], density: 0.2, scale: 4.5, speed: 0.5, size: 0.15, alpha: 0.42 });
   drift(f, { n: 9, seed: 4, vx: -26, vy: 30, sway: 26, size: 1.5 * s, alpha: 0.75 }, feather('#05060d', '#3a4166'));

@@ -1,5 +1,6 @@
 import Fan from '../emblemas/Uchiha';
 import { Place } from './shared';
+import { MARK } from './marca';
 
 const Tomoe = () => <path d="M0 -13A13 13 0 1 1 -11 7C-20 0 -26 -10 -23 -24C-17 -14 -9 -12 0 -13Z" fill="#0a0a0f" />;
 const Eye = ({ r }: { r: number }) => (
@@ -24,11 +25,13 @@ export const Backdrop = () => (
       </radialGradient>
     </defs>
     <rect width="400" height="800" fill="url(#uc-moon)" />
-    <Place x={312} y={190} size={290} opacity={0.14}>
-      <Fan />
-    </Place>
     <g transform="translate(40 700)" opacity="0.1">
       <Eye r={150} />
     </g>
   </>
+);
+export const Mark = () => (
+  <Place {...MARK.uchiha} opacity={0.14}>
+    <Fan />
+  </Place>
 );

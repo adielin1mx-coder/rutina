@@ -72,6 +72,7 @@ Los diez tríos pasan `validate_palette.js`. `theme.test.ts` comprueba el contra
 
 - `src/components/fx/`: `frame` (tiempo y tipos), `draw` (cortes, rayos, chispas, grietas, títulos), `air` (WebGL), `sea` (barco y ola), `ready` (carga), `stage` (lienzo y calidad), `LiveBackdrop` y `sound`.
 - **Símbolos:** el emblema protagonista se pinta con `crest` (contorno y halo propios) y **después** del humo y el fuego, nunca debajo. El aviso del fin del descanso usa `badge`, un disco que cabe entre el título y Pausar.
+- **Capas del fondo:** dibujo quieto (`Backdrop`), fondo vivo y, arriba, el símbolo (`Mark`). Su lugar está en `src/components/estilos/marca.ts`; la animación usa `markAt` para centrar ahí el eclipse, la luna o el círculo.
 - **Fondo vivo:** unas 30 imágenes por segundo; se detiene con la app oculta, al escribir y durante un momento; más tenue al entrenar. `veil` apaga su luz para que el texto encima se lea: se ajusta midiendo contraste, no a ojo.
 - **Calidad:** si los cuadros llegan tarde, bajan solas la resolución y las partículas.
 - **Destellos:** máximo 3 por segundo en cualquier zona de la pantalla.
