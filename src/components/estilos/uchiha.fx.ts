@@ -1,4 +1,4 @@
-import { drift, ember, emblem, feather, fill, glow, layer, ring, sparks, speedLines, title, vertical, vignette } from '../fx/draw';
+import { badge, crest, drift, ember, feather, fill, glow, layer, ring, sparks, speedLines, title, vertical, vignette } from '../fx/draw';
 import { clamp, hit, hold, inCubic, lerp, outBack, outCubic, outExpo, rng, seg, shake, smooth, type Draw, type Frame, type Scene } from '../fx/frame';
 
 const FIRE: [string, string, string] = ['#fff0b8', '#ff6a1c', '#a3100c'];
@@ -221,13 +221,13 @@ const climax: Draw = (f) => {
   const zoom = lerp(0.9, 1.06, seg(t, 0.2, turn)) + 0.12 * outBack(seg(t, turn, turn + 0.25));
   glow(g, cx, cy, W * 0.55, '#ff1c24', 0.35 + 0.35 * seg(t, 0.5, turn));
   eye(f, cx, cy, W * zoom, clamp(blink, 0.02, 1.1), spin, outBack(seg(t, turn, turn + 0.28)));
-  f.air({ kind: 'swirl', colors: ['#ffd0a0', '#ff2a2c', '#5a0510'], x: 0.5, y: cy / h, size: (W * 0.42 * zoom) / h, scale: 4.2, speed: 4, density: 0.6, alpha: 0.75 * hold(t, 0.7, 1.1, turn + 0.2, turn + 0.7), blend: 'lighter' });
+  f.air({ kind: 'swirl', colors: ['#ffd0a0', '#ff2a2c', '#5a0510'], x: 0.5, y: cy / h, size: (W * 0.25 * zoom) / h, scale: 4.2, speed: 4, density: 0.5, alpha: 0.6 * hold(t, 0.7, 1.1, turn + 0.2, turn + 0.7), blend: 'lighter' });
   const u = t - turn;
   ring(g, cx, cy, outExpo(seg(u, 0, 0.5)) * Math.hypot(w, h) * 0.6, 16 * s, '#ff5a4a', 1 - seg(u, 0.05, 0.5));
   speedLines(f, cx, cy, '#ffd0c8', 0.55 * hit(u, 0, 0.4), 0.32, 80, 4);
   // 4. Fuego negro y cuervos
   flock(f, cx, cy, u - 0.02, 34, 9);
-  f.air({ kind: 'fire', colors: BLACK, density: 0.62, scale: 3.4, speed: 1.1, size: lerp(0.05, 0.62, outCubic(seg(u, 0.1, 0.8))), alpha: smooth(seg(u, 0.1, 0.3)), seed: 4 });
+  f.air({ kind: 'fire', colors: BLACK, density: 0.62, scale: 3.4, speed: 1.1, size: lerp(0.05, 0.4, outCubic(seg(u, 0.1, 0.8))), alpha: smooth(seg(u, 0.1, 0.3)), seed: 4 });
   drift(f, { n: 40, seed: 7, vx: 20, vy: -190, sway: 18, size: 1.4 * s, alpha: 0.4 + 0.6 * red }, ember('#ffd0a0', '#ff2a1c'));
   vignette(f, '#030208', 0.8, 0.44);
   fill(f, '#ffe0dc', 0.8 * hit(u, 0, 0.18));
@@ -243,11 +243,11 @@ const start: Draw = (f) => {
   shake(f, 7 * hold(t, blow, blow + 0.08, 0.8, 1.2));
   fill(f, vertical(f, [[0, '#05060d'], [0.7, '#1a1f44'], [1, '#3a0c14']]));
   glow(g, w / 2, h * 0.28, 330 * s, '#c0141c', 0.7);
-  emblem(f, w / 2, h * 0.28, Math.min(w * 0.6, h * 0.36) * lerp(1.3, 1, outExpo(seg(t, 0.02, 0.3))), smooth(seg(t, 0.02, 0.14)));
-  // Gran bola de fuego: crece desde abajo y pasa por encima
+  // Gran bola de fuego: crece desde abajo y queda detrás del emblema
   const k = outCubic(seg(t, blow, 0.95));
   f.air({ kind: 'fire', colors: FIRE, density: 0.7, scale: 2.8, speed: 1.6, size: lerp(0.02, 0.85, k), alpha: smooth(seg(t, blow - 0.06, blow + 0.1)) });
-  f.air({ kind: 'swirl', colors: FIRE, x: 0.5, y: lerp(1.1, 0.62, k), size: lerp(0.1, 0.42, k), scale: 3.4, speed: 3.4, density: 0.95, alpha: smooth(seg(t, blow, blow + 0.15)), blend: 'lighter' });
+  f.air({ kind: 'swirl', colors: FIRE, x: 0.5, y: lerp(1.1, 0.68, k), size: lerp(0.1, 0.36, k), scale: 3.4, speed: 3.4, density: 0.95, alpha: smooth(seg(t, blow, blow + 0.15)), blend: 'lighter' });
+  crest(f, w / 2, h * 0.27, Math.min(w * 0.6, h * 0.34) * lerp(1.3, 1, outExpo(seg(t, 0.02, 0.3))), smooth(seg(t, 0.02, 0.14)), '#060309');
   sparks(f, { x: w / 2, y: h, t: t - blow, n: 90, seed: 3, colors: ['#fff0b8', '#ff7a1c'], speed: 1500 * s, life: 1.1, angle: -Math.PI / 2, spread: 2, size: 2.8 * s });
   drift(f, { n: 34, seed: 7, vx: 16, vy: -260, size: 1.3 * s }, ember('#ffe0b0', '#ff5a1c'));
   vignette(f, '#04040a', 0.75, 0.42);
@@ -256,13 +256,13 @@ const start: Draw = (f) => {
 };
 
 const rest: Draw = (f) => {
-  const { g, w, s, t, d } = f;
+  const { g, t, d } = f;
   const a = hold(t, 0, 0.1, 0.45, d);
   vignette(f, '#d0141c', a * 0.75, 0.48);
   f.air({ kind: 'fire', colors: FIRE, density: 0.35, scale: 5, speed: 1.3, size: 0.17, alpha: a });
-  layer(g, a, () => {
-    g.translate(w / 2, 42 * s);
-    iris(g, 27 * s * outBack(seg(t, 0, 0.2)), t * 7, 0);
+  badge(f, a, '#060309', '#ff3a2c', (x, y, r) => {
+    g.translate(x, y);
+    iris(g, r * 0.92, t * 7, 0);
   });
 };
 const view: Draw = (f) => {

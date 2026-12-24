@@ -18,7 +18,7 @@ El usuario quiere una estética de anime que se elija y se guarde en Ajustes com
 - Fondo y efecto de cada estilo se descargan solo al usarse.
 - Los efectos usan un motor propio, sin librerías: canvas 2D para la acción y un shader WebGL para humo, fuego, agua, remolinos y rayos. Reemplaza los trazos SVG del mismo día, que se veían planos.
 - Cada escena es una **función del tiempo** (`<estilo>.fx.ts`): sin estado, así no hay fugas y cualquier cuadro se puede volver a dibujar para revisarlo.
-- El coloso de Titanes sale del mismo atlas anatómico que el cuerpo de los rangos (`npm run figuras:titan`, CC BY-SA 4.0).
+- El coloso de Titanes lleva acabado de anime (tonos planos y tinta): la primera versión, con luz y fibras reales, se veía demasiado realista y no recordaba a la serie. La cabeza es dibujo propio (`figures/titan/cabeza.mjs`) con sus rasgos reconocibles, no un calco; el torso sale del atlas anatómico (`npm run figuras:titan`, CC BY-SA 4.0).
 - Un estilo es un bloque de variables en `[data-style]`; los componentes no preguntan qué estilo hay.
 - Cada estilo recuerda sus colores. "Mis estilos" guarda base, colores y nombre (hasta 6).
 - Las fuentes son locales y se cargan solo las del estilo activo.

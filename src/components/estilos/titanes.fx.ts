@@ -1,4 +1,4 @@
-import { cached, cracks, debris, drift, ember, fill, glow, layer, bolt, ring, sparks, speedLines, tinted, title, vertical, vignette } from '../fx/draw';
+import { badge, bolt, cached, cracks, debris, drift, ember, fill, glow, layer, ring, sparks, speedLines, tinted, title, vertical, vignette } from '../fx/draw';
 import { hit, hold, inCubic, lerp, outBack, outCubic, outExpo, rng, seg, shake, smooth, type Draw, type Frame, type Scene } from '../fx/frame';
 import busto from './titan-busto.webp';
 import mano from './titan-mano.webp';
@@ -87,7 +87,7 @@ function colossus(f: Frame, cx: number, top: number, width: number, lit: number,
   });
   // Ojos: se encienden antes que el resto del cuerpo.
   const eye = Math.min(1, lit * 2.2) * alpha;
-  for (const s of [-1, 1]) glow(f.g, cx + s * width * 0.0655, top + h * 0.305, width * 0.075, '#ff9a3c', eye * (0.75 + 0.25 * Math.sin(f.t * 11)));
+  for (const s of [-1, 1]) glow(f.g, cx + s * width * 0.058, top + h * 0.299, width * 0.05, '#ff9a3c', eye * 0.55 * (0.75 + 0.25 * Math.sin(f.t * 11)));
 }
 function hand(f: Frame, x: number, y: number, width: number, flip: boolean, lit: number) {
   const img = f.img.mano;
@@ -234,7 +234,7 @@ const start: Draw = (f) => {
   glow(g, w / 2, h * 0.42, 380 * s, '#ff8a3c', hit(t, 0.42, 0.45));
   vignette(f, '#080302', 0.85, 0.36);
   drift(f, { n: 26, seed: 9, vx: 20, vy: -150, size: 1.2 * s }, ember('#ffe2b0', '#ff6a2a'));
-  title(f, f.word, { y: h * 0.74, t: t - 0.42, size: 84, fill: ['#fff6ea', '#ffc79e', '#e2492b'], stroke: '#190604', glow: '#ff6a2a' });
+  title(f, f.word, { y: h * 0.81, t: t - 0.42, size: 84, fill: ['#fff6ea', '#ffc79e', '#e2492b'], stroke: '#190604', glow: '#ff6a2a' });
   g.restore();
 };
 
@@ -243,6 +243,7 @@ const rest: Draw = (f) => {
   vignette(f, '#e2492b', 0.75 * a * (0.8 + 0.2 * Math.cos(f.t * 14)), 0.5);
   f.air({ kind: 'smoke', colors: STEAM, density: 0.5, scale: 3, speed: 1.1, size: 0.3, alpha: 0.7 * a });
   for (const x of [0, f.w]) cracks(f.g, x, f.h * 0.42, 74 * f.s, x ? 5 : 2, outExpo(seg(f.t, 0, 0.2)) * (a > 0.02 ? 1 : 0), `rgb(10 6 5 / ${a})`, `rgb(255 182 138 / ${a})`, 5 * f.s, 9);
+  badge(f, a, '#160a08', '#ff8a5c');
 };
 
 const view: Draw = (f) => {

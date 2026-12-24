@@ -1,5 +1,5 @@
-import { cached, drift, emblem, feather, fill, glow, layer, leaf, ring, slash, sparks, speedLines, tinted, title, vertical, vignette } from '../fx/draw';
-import { hit, hold, lerp, outBack, outCubic, outExpo, rng, seg, shake, smooth, type Draw, type Frame, type Scene } from '../fx/frame';
+import { badge, cached, crest, drift, feather, fill, glow, layer, leaf, ring, slash, sparks, speedLines, tinted, title, vertical, vignette } from '../fx/draw';
+import { inCubic, hit, hold, lerp, outBack, outCubic, outExpo, rng, seg, shake, smooth, type Draw, type Frame, type Scene } from '../fx/frame';
 
 const GAS: [string, string, string] = ['#ffffff', '#c4d8d4', '#6a8a86'];
 const LEAVES = ['#7fa86a', '#4e7a54', '#b8c47a', '#c98a4a'];
@@ -56,43 +56,6 @@ function forest(f: Frame, z: number, roll: number, sway: number, fog = '#a9c8b4'
     });
   }
   g.restore();
-}
-/** Alas propias, hechas con plumas en abanico: una clara y otra oscura. */
-function wings(f: Frame, x: number, y: number, size: number, open: number, alpha: number) {
-  layer(f.g, alpha, () => {
-    for (const side of [-1, 1]) {
-      const [a, b, edge] = side < 0 ? ['#f7f6f0', '#cfd8dc', '#26323c'] : ['#3d6a94', '#2a4a70', '#0d1a28'];
-      f.g.save();
-      f.g.translate(x + side * size * 0.03, y);
-      f.g.scale(side, 1);
-      for (const [n, len, wide, from, to, off] of [[9, 1, 0.105, -1.12, 0.5, 0.2], [8, 0.74, 0.1, -1.05, 0.55, 0.14], [6, 0.46, 0.1, -0.95, 0.5, 0.08]]) {
-        for (let i = n - 1; i >= 0; i--) {
-          const u = i / (n - 1);
-          const ang = lerp(0.95, lerp(from, to, u), open);
-          const l = size * len * lerp(0.95, 0.62, u) * lerp(0.6, 1, open);
-          f.g.save();
-          f.g.translate(size * off * (1 - u) * open, u * size * 0.16);
-          f.g.rotate(ang);
-          f.g.fillStyle = i % 2 ? a : b;
-          f.g.strokeStyle = edge;
-          f.g.lineWidth = size * 0.008;
-          f.g.beginPath();
-          f.g.moveTo(0, -size * wide * 0.3);
-          f.g.bezierCurveTo(l * 0.4, -size * wide * 0.75, l * 0.85, -size * wide * 0.55, l, size * wide * 0.12);
-          f.g.bezierCurveTo(l * 0.8, size * wide * 0.6, l * 0.3, size * wide * 0.55, 0, size * wide * 0.3);
-          f.g.closePath();
-          f.g.fill();
-          f.g.stroke();
-          f.g.beginPath();
-          f.g.moveTo(l * 0.1, 0);
-          f.g.lineTo(l * 0.92, size * wide * 0.06);
-          f.g.stroke();
-          f.g.restore();
-        }
-      }
-      f.g.restore();
-    }
-  });
 }
 /** Cable con gancho que se dispara y se clava. */
 function cable(f: Frame, x0: number, y0: number, x1: number, y1: number, k: number, sag: number, alpha: number) {
@@ -200,9 +163,10 @@ const climax: Draw = (f) => {
     f.air({ kind: 'smoke', colors: ['#e8f6f0', '#5f9a96', '#10242a'], density: 0.4, scale: 1.8, speed: 0.15, size: 0.8, alpha: 0.7 });
     glow(g, cx, cy, Math.min(w, h) * 0.6, '#e8fff4', 0.55);
     ring(g, cx, cy, outExpo(seg(v, 0, 0.5)) * Math.hypot(w, h) * 0.55, 12 * s, '#e8fff4', 1 - seg(v, 0.05, 0.5));
-    const flap = outBack(seg(v, 0, 0.34)) - 0.05 * Math.sin(Math.max(0, v - 0.34) * 5);
-    wings(f, cx, cy + 30 * s, Math.min(w * 0.6, h * 0.46), flap, smooth(seg(v, -0.02, 0.06)));
+    // Las alas del emblema se abren desde el centro y las plumas salen por detrás
     molt(f, cx, cy, v, 60, 12, 1100);
+    const flap = outBack(seg(v, 0, 0.34));
+    crest(f, cx, cy, Math.min(w * 0.86, h * 0.44) * lerp(0.7, 1, flap), smooth(seg(v, -0.02, 0.06)), '#0a1a1c', Math.max(0.02, flap));
   }
   drift(f, { n: 44, seed: 5, vx: 120, vy: 60, sway: 20, size: 2.6 * s }, leaf(LEAVES, 3.4));
   vignette(f, '#06100f', 0.7, 0.45);
@@ -239,6 +203,7 @@ const rest: Draw = (f) => {
   for (const side of [0, 1]) cable(f, side ? w + 10 : -10, h * 0.7, side ? w * 0.74 : w * 0.26, 26 * s, outCubic(seg(t, 0, 0.14)), 40 * (1 - seg(t, 0.12, 0.24)), a);
   f.air({ kind: 'smoke', colors: GAS, density: 0.5, scale: 3.4, speed: 1, size: 0.2, alpha: 0.7 * a });
   molt(f, w / 2, 20 * s, t - 0.12, 12, 5, 620);
+  badge(f, a, '#10201c', '#9fd8c8');
 };
 const view: Draw = (f) => {
   const a = Math.sin(f.k * Math.PI);
@@ -251,10 +216,11 @@ const enter: Draw = (f) => {
   layer(g, out, () => {
     fill(f, vertical(f, [[0, '#0f2630'], [0.5, '#3f7f86'], [1, '#10242a']]));
     glow(g, w / 2, h * 0.46, Math.min(w, h) * 0.6, '#e8fff4', 0.6);
-    emblem(f, w / 2, h * 0.46, Math.min(w, h) * 0.72 * lerp(1.3, 1, outExpo(seg(t, 0, 0.25))), smooth(seg(t, 0, 0.1)));
   });
   f.air({ kind: 'smoke', colors: GAS, density: 0.7, scale: 2.4, speed: 0.9, size: 1.5, alpha: 0.8 * hold(t, 0.25, 0.5, 0.55, d) });
   molt(f, w / 2, h * 0.46, t - 0.4, 60, 12, 1500);
+  const go = inCubic(seg(t, 0.5, 0.78));
+  crest(f, w / 2, h * 0.46, Math.min(w, h) * 0.76 * (lerp(1.3, 1, outExpo(seg(t, 0, 0.25))) + go * 0.5), smooth(seg(t, 0, 0.1)) * (1 - go), '#0a1a1c');
 };
 
 export const scene: Scene = { live, veil: 0.58, set, climax, start, rest, view, enter, weight: 800 };

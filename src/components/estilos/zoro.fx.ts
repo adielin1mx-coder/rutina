@@ -1,4 +1,4 @@
-import { cached, curtain, drift, emblem, fill, glow, layer, leaf, slash, sparks, speedLines, split, title, vertical, vignette } from '../fx/draw';
+import { badge, cached, crest, curtain, drift, fill, glow, layer, leaf, slash, sparks, speedLines, split, title, vertical, vignette } from '../fx/draw';
 import { hit, hold, inCubic, lerp, outBack, outCubic, outExpo, rng, seg, shake, smooth, type Draw, type Frame, type Scene } from '../fx/frame';
 
 const AURA: [string, string, string] = ['#dcffe0', '#2fbf6a', '#06301c'];
@@ -125,7 +125,7 @@ const climax: Draw = (f) => {
   const charge = smooth(seg(t, 0.62, quiet));
   const gone = 1 - seg(t, cut, cut + 0.06);
   if (gone > 0) {
-    const R = Math.min(w * 0.6, h * 0.36);
+    const R = Math.min(w * 0.53, h * 0.36);
     f.air({ kind: 'swirl', colors: AURA, x: 0.5, y: cy / h, size: (R * 1.45) / h, scale: 3.4, speed: 2.6, density: 0.25 + 0.6 * charge, alpha: charge * gone, blend: 'lighter' });
     f.air({ kind: 'fire', colors: AURA, density: 0.35, scale: 4, speed: 1.6, size: 0.75, alpha: 0.75 * charge * gone });
     [[-0.86, -1], [0.86, 1], [0, 0]].forEach(([a, side], i) => {
@@ -190,20 +190,31 @@ const start: Draw = (f) => {
   f.air({ kind: 'smoke', colors: ['#c8f5d0', '#2f7a52', '#062418'], density: 0.55, scale: 1.8, speed: 0.2, size: 1.2, alpha: 0.7 });
   // Desenvainar: la hoja sale de la vaina en diagonal
   const draw = smooth(seg(t, 0.08, cut));
-  const L = Math.hypot(w, h) * 0.75;
+  const L = Math.min(w * 0.7, h * 0.62);
   g.save();
   g.translate(w / 2, h * 0.4);
   g.rotate(1.12);
-  g.translate(0, lerp(L * 0.95, L * 0.42, draw));
+  g.translate(0, L * 0.4);
+  g.scale(1.9, 1);
   katana(g, L, 0);
   g.restore();
   g.save();
   g.translate(w / 2, h * 0.4);
   g.rotate(1.12);
+  // La vaina se desliza por la hoja y sale de cuadro
+  g.translate(0, L * 0.4 - draw * L * 1.7);
   g.fillStyle = '#f4f1e8';
-  g.fillRect(-L * 0.026, -L * 1.2, L * 0.062, L * (1.08 - draw * 0.56));
+  g.strokeStyle = '#0a120e';
+  g.lineWidth = L * 0.008;
+  g.beginPath();
+  g.roundRect(-L * 0.05, -L * 1.06, L * 0.13, L * 1.05, L * 0.04);
+  g.fill();
+  g.stroke();
+  g.fillStyle = '#d8a83a';
+  g.fillRect(-L * 0.05, -L * 0.09, L * 0.13, L * 0.05);
   g.restore();
-  glow(g, w * lerp(0.2, 0.72, draw), h * lerp(0.54, 0.32, draw), 70 * s, '#ffffff', 0.9 * (1 - seg(t, cut, cut + 0.2)));
+  const along = L * lerp(-0.4, 0.55, draw); // el brillo recorre la hoja
+  glow(g, w / 2 + Math.sin(1.12) * along, h * 0.4 - Math.cos(1.12) * along, 70 * s, '#ffffff', 0.9 * (1 - seg(t, cut, cut + 0.2)));
   vignette(f, '#010805', 0.8, 0.42);
   g.restore();
   triple(f, w / 2, h * 0.5, Math.hypot(w, h) * 1.2, -0.36, h * 0.13, t - cut, 18 * s, 0.06);
@@ -216,6 +227,7 @@ const rest: Draw = (f) => {
   const a = hold(t, 0, 0.08, 0.45, d);
   vignette(f, '#2fbf6a', 0.75 * a, 0.5);
   for (let i = 0; i < 3; i++) slash(g, { x0: -30, y0: (30 + i * 16) * s, x1: w + 30, y1: (14 + i * 16) * s, width: 4 * s, color: '#3ddc7a', k: seg(t, i * 0.08, i * 0.08 + 0.5) });
+  badge(f, a, '#03120a', '#3ddc7a');
   drift(f, { n: 30, seed: 3, vx: 300, vy: 70, size: 2.4 * s, alpha: a }, leaf(LEAVES, 3.6));
 };
 const view: Draw = (f) => {
@@ -230,7 +242,7 @@ const enter: Draw = (f) => {
     fill(f, vertical(f, [[0, '#04140d'], [0.5, '#1b6a45'], [1, '#04140d']]));
     bamboo(f, 0.9, 0);
     glow(g, w / 2, h / 2, 300 * s, '#5af09a', 0.5);
-    emblem(f, w / 2, h / 2, Math.min(w, h) * 0.72 * lerp(1.25, 1, outExpo(seg(t, 0, 0.25))), outCubic(seg(t, 0, 0.1)));
+    crest(f, w / 2, h / 2, Math.min(w, h) * 0.76 * lerp(1.25, 1, outExpo(seg(t, 0, 0.25))), outCubic(seg(t, 0, 0.1)), '#d8ffe4');
   });
   triple(f, w / 2, h / 2, Math.hypot(w, h) * 1.2, -0.34, h * 0.12, t - cut, 17 * s, 0.06);
   drift(f, { n: 50, seed: 11, vx: 420, vy: -120, size: 2.8 * s, alpha: hold(t, 0.3, 0.45, 0.8, 1.04) }, leaf(LEAVES, 3.6));

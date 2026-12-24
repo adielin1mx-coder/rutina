@@ -1,4 +1,4 @@
-import { cached, debris, drift, emblem, fill, glow, layer, ring, sparks, speedLines, title, vertical } from '../fx/draw';
+import { cached, crest, debris, drift, fill, glow, layer, ring, sparks, speedLines, title, vertical } from '../fx/draw';
 import { hit, hold, inCubic, lerp, outBack, outCubic, outExpo, rng, seg, shake, smooth, type Draw, type Frame, type Scene } from '../fx/frame';
 import { ship, wave, type ShipColors } from '../fx/sea';
 
@@ -233,7 +233,7 @@ const start: Draw = (f) => {
   const S = Math.min(w * 1.15, h * 0.72);
   ship(f, 'marina', w * lerp(-0.4, 0.5, k), h * 0.68, S * lerp(0.8, 1, k), lerp(-0.14, 0.02, k) + 0.02 * Math.sin(t * 4), SHIP, f.emblem);
   spray(f, w * 0.78, h * 0.7, t - boom + 0.1, 44, 1200, 9);
-  f.air({ kind: 'smoke', colors: ['#ffffff', '#e8f4fb', '#9cc8e4'], density: 0.6, scale: 3, speed: 0.6, size: 0.5, alpha: 0.95 * hold(t, boom - 0.1, boom + 0.05, boom + 0.2, 1.2) });
+  f.air({ kind: 'smoke', colors: ['#ffffff', '#e8f4fb', '#9cc8e4'], density: 0.6, scale: 3, speed: 0.6, size: 0.34, alpha: 0.8 * hold(t, boom - 0.1, boom + 0.05, boom + 0.2, 1.1) });
   f.air({ kind: 'water', colors: SEA, density: 1, scale: 4, speed: 1.3, size: 0.27, seed: 5 });
   g.restore();
   title(f, f.word, { y: h * 0.84, t: t - boom, size: 74, fill: ['#ffffff', '#ffe9a8', '#e0a52c'], stroke: '#123a68' });
@@ -245,7 +245,7 @@ const rest: Draw = (f) => {
   f.air({ kind: 'water', colors: SEA, density: 0.85, scale: 5, speed: 1.8, size: 0.15 * a + 0.001, alpha: a });
   spray(f, w * 0.12, h * 0.9, t - 0.06, 14, 760, 4);
   spray(f, w * 0.88, h * 0.9, t - 0.06, 14, 760, 7);
-  layer(f.g, a, () => seal(f, w / 2, 44 * s, 36 * s * outBack(seg(t, 0, 0.22)), Math.sin(t * 12) * 0.1 * (1 - seg(t, 0, 0.7))));
+  layer(f.g, a, () => seal(f, w / 2, 25 * s, 21 * s * outBack(seg(t, 0, 0.22)), Math.sin(t * 12) * 0.1 * (1 - seg(t, 0, 0.7))));
 };
 const view: Draw = (f) => {
   f.air({ kind: 'water', colors: SEA, density: 0.55, scale: 4.5, speed: 3, size: Math.sin(f.k * Math.PI) * 0.5, alpha: 0.75, t: f.t + 2 });
@@ -256,8 +256,8 @@ const enter: Draw = (f) => {
   const a = hold(t, 0, 0.18, 0.5, d);
   fill(f, vertical(f, [[0, '#8fcaf0'], [0.6, '#eaf6ff'], [1, '#4fa8d8']]), a);
   f.air({ kind: 'rays', colors: ['#ffffff', '#fff4cc', '#8fcaf0'], x: 0.5, y: 0.44, size: 1, scale: 6, speed: 0.4, density: 0.6, alpha: 0.8 * a });
-  emblem(f, w / 2, h * 0.44, Math.min(w, h) * 0.66 * outBack(seg(t, 0.06, 0.32)), a);
   f.air({ kind: 'smoke', colors: CLOUD, density: 0.6, scale: 2.2, speed: 0.3, size: 0.8, alpha: a });
+  crest(f, w / 2, h * 0.44, Math.min(w, h) * 0.74 * outBack(seg(t, 0.06, 0.32)), a, '#ffffff');
   drift(f, { n: 10, seed: 9, vx: 420, vy: -80, sway: 20, size: 2.4 * f.s, alpha: a }, gull);
 };
 

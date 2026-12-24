@@ -1,4 +1,4 @@
-import { cached, curtain, debris, drift, ember, emblem, fill, glow, layer, slash, sparks, speedLines, split, title, vertical, vignette } from '../fx/draw';
+import { badge, cached, crest, curtain, debris, drift, ember, emblem, fill, glow, layer, slash, sparks, speedLines, split, title, vertical, vignette } from '../fx/draw';
 import { hit, hold, inCubic, lerp, outCubic, outExpo, rng, seg, shake, smooth, type Draw, type Frame, type Scene } from '../fx/frame';
 
 const BLOOD: [string, string, string] = ['#ff5a3c', '#8f1014', '#1c0405'];
@@ -217,8 +217,8 @@ const start: Draw = (f) => {
   g.save();
   shake(f, 16 * hit(t, land, 0.45));
   fill(f, vertical(f, [[0, '#0a0304'], [0.6, '#5a0c0e'], [0.8, '#a81c18']]));
-  eclipse(f, w / 2, h * 0.3, Math.min(w * 0.3, h * 0.2), 0.95, 0.4);
   f.air({ kind: 'smoke', colors: BLOOD, density: 0.55, scale: 2.1, speed: 0.2, size: 1.1, alpha: 0.7 });
+  eclipse(f, w / 2, h * 0.3, Math.min(w * 0.3, h * 0.2), 1, 0.4);
   // El mandoble cae y se clava
   const fall = inCubic(seg(t, 0.12, land));
   g.save();
@@ -238,12 +238,11 @@ const start: Draw = (f) => {
 };
 
 const rest: Draw = (f) => {
-  const { w, h, s, t, d, g } = f;
+  const { w, h, s, t, d } = f;
   const a = hold(t, 0, 0.08, 0.45, d);
   vignette(f, '#c2141a', a * (0.7 + 0.3 * Math.cos(t * 13)), 0.46);
   // La marca avisa arriba, fuera de los campos
-  glow(g, w / 2, 40 * s, 90 * s, '#ff2a1c', a * 0.7);
-  emblem(f, w / 2, 40 * s, 62 * s * (1 + 0.12 * hit(t, 0, 0.4)), a);
+  badge(f, a, '#0a0304', '#ff3a22');
   sparks(f, { x: 0, y: h * 0.5, t, n: 22, seed: 2, colors: ['#ffb08a', '#ff3a22'], speed: 620 * s, life: 0.7, angle: 0, spread: 1.8, size: 2 * s });
   sparks(f, { x: w, y: h * 0.5, t, n: 22, seed: 3, colors: ['#ffb08a', '#ff3a22'], speed: 620 * s, life: 0.7, angle: Math.PI, spread: 1.8, size: 2 * s });
 };
@@ -258,9 +257,11 @@ const enter: Draw = (f) => {
   const cut = 0.42;
   curtain(f, -0.42, inCubic(seg(t, cut + 0.04, 0.95)), () => {
     fill(f, '#0a0304');
-    f.air({ kind: 'smoke', colors: BLOOD, density: 0.5, scale: 2, speed: 0.2, size: -1, x: 0.5, y: 0.5, alpha: 0.8 });
-    glow(g, w / 2, h / 2, 260 * s, '#ff2a1c', 0.6);
-    emblem(f, w / 2, h / 2, Math.min(w, h) * 0.62 * lerp(1.25, 1, outExpo(seg(t, 0, 0.25))), smooth(seg(t, 0, 0.1)));
+    f.air({ kind: 'smoke', colors: BLOOD, density: 0.5, scale: 2, speed: 0.2, size: -1, x: 0.5, y: 0.5, alpha: 0.45 });
+    // La marca arde dentro del eclipse, no sobre el humo rojo
+    const R = Math.min(w * 0.4, h * 0.3);
+    eclipse(f, w / 2, h / 2, R, 1, 0.4);
+    crest(f, w / 2, h / 2, R * 1.6 * lerp(1.25, 1, outExpo(seg(t, 0, 0.25))), smooth(seg(t, 0, 0.1)), '#a3171a');
   });
   const [dx, dy] = [Math.cos(-0.42) * w, Math.sin(-0.42) * w];
   slash(g, { x0: w / 2 - dx, y0: h / 2 - dy, x1: w / 2 + dx, y1: h / 2 + dy, width: 40 * s, color: '#ff2a1c', k: seg(t, cut - 0.04, cut + 0.4) });

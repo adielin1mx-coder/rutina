@@ -15,6 +15,6 @@ Las figuras `src/features/body/cuerpo-frente.webp`, `src/features/body/cuerpo-es
 - Cabeza, manos y pies usan piel ajustada y reducida.
 - La cara se dejó lisa y se marcaron los tramos del abdomen.
 - Se dibujaron de frente y de espalda como ilustración, con sombras por planos y línea, y se extrajo el contorno de cada músculo.
-- El coloso (`figures/titan.mjs`) usa los músculos de la cara, el cuello y el torso, con la cabeza agrandada, sin labios, con ojos y dientes propios y luz de fuego. La mano es un dibujo propio.
+- El coloso (`figures/titan.mjs`) usa los músculos del cuello y el torso, con tonos planos, línea de tinta y fibras simplificadas. La cabeza y la mano son dibujos propios.
 
 Es una ilustración para entrenar, no una referencia clínica.

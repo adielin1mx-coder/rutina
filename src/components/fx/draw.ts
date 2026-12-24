@@ -529,4 +529,50 @@ export function emblem(f: Frame, x: number, y: number, size: number, alpha: numb
     f.g.drawImage(f.emblem!, -size / 2, -size / 2, size, size);
   }, blend);
 }
+const crests = new WeakMap<HTMLImageElement, Map<string, HTMLCanvasElement>>();
+/** Emblema protagonista: con contorno y halo propios, para que se lea sobre fuego, humo o luz. Va después de la atmósfera. */
+export function crest(f: Frame, x: number, y: number, size: number, alpha: number, halo: string, wide = 1) {
+  const img = f.emblem;
+  if (!img?.complete || size <= 0) return;
+  const made = crests.get(img) ?? new Map<string, HTMLCanvasElement>();
+  crests.set(img, made);
+  let c = made.get(halo);
+  if (!c) {
+    c = document.createElement('canvas');
+    c.width = c.height = 640;
+    const g = c.getContext('2d')!;
+    g.shadowColor = halo;
+    for (const blur of [44, 20, 8, 8]) {
+      g.shadowBlur = blur;
+      g.drawImage(img, 64, 64, 512, 512);
+    }
+    g.shadowBlur = 0;
+    g.drawImage(img, 64, 64, 512, 512);
+    made.set(halo, c);
+  }
+  const z = size * 1.25;
+  layer(f.g, alpha, () => {
+    f.g.translate(x, y);
+    f.g.scale(wide, 1);
+    f.g.drawImage(c, -z / 2, -z / 2, z, z);
+  });
+}
+/** Aviso redondo del fin del descanso: cabe entre el título y el botón de pausa sin tapar el texto. */
+export function badge(f: Frame, alpha: number, back: string, edge: string, paint?: (x: number, y: number, r: number) => void) {
+  const { g, w, s, t } = f;
+  const [x, y, r] = [w / 2, 27 * s, 21 * s * outBack(seg(t, 0, 0.22))];
+  if (r <= 0) return;
+  layer(g, alpha, () => {
+    glow(g, x, y, r * 2, edge, 0.55);
+    g.beginPath();
+    g.arc(x, y, r, 0, 7);
+    g.fillStyle = back;
+    g.fill();
+    g.lineWidth = 2 * s;
+    g.strokeStyle = edge;
+    g.stroke();
+    if (paint) paint(x, y, r);
+    else emblem(f, x, y, r * 1.45, 1);
+  });
+}
 export const popIn = (t: number, a: number, len = 0.3) => outBack(seg(t, a, a + len));

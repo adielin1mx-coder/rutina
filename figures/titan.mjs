@@ -1,8 +1,9 @@
 // El coloso del estilo Titanes: busto y mano. Uso: npm run figuras:titan → src/components/estilos/titan-{busto,mano}.webp
-// El busto sale del mismo atlas que el cuerpo de los rangos (CC BY-SA 4.0, ver figures/cuerpo/LICENCIA.md), sin labios para
-// que se vean los dientes. La mano es geometría propia. Diseño original: no es un personaje de la serie.
+// Acabado de anime: tonos planos, línea de tinta y pocas fibras. Cuello y torso salen del mismo atlas que el cuerpo de los rangos
+// (CC BY-SA 4.0, ver figures/cuerpo/LICENCIA.md); la cabeza (titan/cabeza.mjs) y la mano son dibujo propio.
 import sharp from "sharp";
 import { meshes, norm, step } from "./cuerpo/modelo.mjs";
+import { headSvg, INK, TONES } from "./titan/cabeza.mjs";
 
 const OUT = process.env.TITAN_OUT ?? "src/components/estilos";
 const SS = 3;
@@ -14,6 +15,13 @@ const noise = (x, y) => {
   return (hash(i, j) * (1 - u) + hash(i + 1, j) * u) * (1 - v) + (hash(i, j + 1) * (1 - u) + hash(i + 1, j + 1) * u) * v;
 };
 const fbm = (x, y) => 0.55 * noise(x, y) + 0.28 * noise(x * 2.1 + 7, y * 2.1) + 0.17 * noise(x * 4.3, y * 4.3 + 3);
+
+const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const [ink, deep, shade, mid, light, hot] = [INK, TONES.deep, TONES.shade, TONES.mid, TONES.light, TONES.glow].map(rgb);
+/** Sombreado de anime: la luz cae en cuatro tonos planos. */
+const cel = (L) => mix(mix(mix(deep, shade, step(0.16, 0.19, L)), mid, step(0.4, 0.43, L)), light, step(0.76, 0.79, L));
+/** Fibras de tinta: pocas líneas, cada una entra y sale adelgazándose. `u` cruza el músculo (1 = una línea) y `v` lo recorre. */
+const fibre = (u, v, seed) => { const i = Math.round(u), w = 0.24 * Math.max(0, noise(v + i * 7.3, seed + i * 1.7) - 0.42) * 2; return Math.abs(u - i) < w; };
 
 // ---------- busto ----------
 /** Separa una malla en piezas sueltas (cada músculo de la cara) para dar a cada una su dirección de fibras. */
@@ -35,10 +43,8 @@ function pieces(m) {
   });
 }
 const parts = meshes.filter((m) => !m.skin).flatMap(pieces).filter((p) => p.hi[1] > 1.1);
-if (process.env.PIEZAS) for (const p of parts) if (/^head/.test(p.name) && p.c[1] > 1.47) console.log(p.idx.length / 3, "c", p.c.map((v) => v.toFixed(3)).join(" "), "lo", p.lo.map((v) => v.toFixed(3)).join(" "), "hi", p.hi.map((v) => v.toFixed(3)).join(" "));
-/** Labios y piel de la barbilla: fuera, para dejar los dientes al aire. */
-const lips = (p) => /^head/.test(p.name) && Math.abs(p.c[0]) < 0.022 && p.c[1] > 1.515 && p.c[1] < 1.552 && p.c[2] > 0.06;
-const bust = parts.filter((p) => !lips(p));
+/** La cabeza va dibujada aparte. */
+const bust = parts.filter((m) => !(/^head/.test(m.name) || m.name === "skeleton") || m.c[1] < 1.46);
 
 async function bustImage() {
   const PX = 1180, HALF = 0.38, TOP = 1.8, LOW = 1.2;
@@ -66,8 +72,9 @@ async function bustImage() {
       }
     }
   });
-  const blurred = blur(Float32Array.from(depth, (d) => (d < -8 ? -0.15 : d)), w, h, 6 * SS), wide = blur(Float32Array.from(depth, (d) => (d < -8 ? -0.15 : d)), w, h, 22 * SS);
-  const under = norm([-0.25, -0.62, 0.74]), key = norm([-0.5, 0.55, 0.67]), rimL = norm([-1, 0.35, -0.15]), rimR = norm([1, 0.35, -0.15]);
+  // Normales suavizadas: planos amplios de luz, no cada bulto.
+  const soft = [0, 1, 2].map((q) => blur(Float32Array.from(depth, (_, i) => N[i * 3 + q] * (N[i * 3 + 2] < 0 ? -1 : 1)), w, h, 3 * SS));
+  const wide = blur(Float32Array.from(depth, (d) => (d < -8 ? -0.15 : d)), w, h, 16 * SS), key = norm([-0.55, 0.5, 0.67]);
   const rgba = Buffer.alloc(W * H * 4);
   for (let Y = 0; Y < H; Y++) for (let X = 0; X < W; X++) {
     let cover = 0; const sum = [0, 0, 0];
@@ -75,39 +82,29 @@ async function bustImage() {
       const x = X * SS + i, y = Y * SS + j, o = y * w + x, mi = id[o];
       if (mi < 0) continue;
       cover++;
-      const m = bust[mi], p = [P[o * 3], P[o * 3 + 1], P[o * 3 + 2]];
-      let n = norm([N[o * 3], N[o * 3 + 1], N[o * 3 + 2]]); if (n[2] < 0) n = n.map((q) => -q);
-      const bone = m.name === "skeleton", tendon = m.name === "connective_tissue";
-      const teeth = bone && p[1] > 1.524 && p[1] < 1.558 && Math.abs(p[0]) < 0.034 && p[2] > 0.05;
-      // Fibras a lo largo de cada músculo: cambian el color y también el relieve.
+      const m = bust[mi], p = [P[o * 3], P[o * 3 + 1], P[o * 3 + 2]], n = norm([soft[0][o], soft[1][o], soft[2][o]]);
       const A = m.axis, side = norm(Math.abs(A[2]) < 0.85 ? [A[1], -A[0], 0.0001] : [1, 0, 0]), al = dotv(p, A), ac = dotv(p, side);
-      const f = fbm(ac * 900 + fbm(al * 30, ac * 60) * 3, al * 16 + mi * 3.7), f2 = fbm(ac * 900 + 0.9 + fbm(al * 30, ac * 60) * 3, al * 16 + mi * 3.7);
-      if (!bone) n = norm(n.map((q, c) => q + side[c] * (f - f2) * 1.5));
-      let base = teeth ? [232, 214, 178] : bone ? [150, 66, 48] : tendon ? [196, 120, 92] : mix([112, 20, 16], [206, 66, 44], f);
-      if (!bone && f > 0.62) base = mix(base, [236, 150, 116], (f - 0.62) * 1.5); // hebras claras de tendón
-      const dip = Math.max(0, blurred[o] - depth[o]) * 75 + Math.max(0, wide[o] - depth[o]) * 13, ao = 1 / (1 + dip);
-      const L = 0.1 + 0.66 * Math.max(0, dotv(n, under)) + 0.5 * Math.max(0, dotv(n, key));
-      const wet = Math.max(0, dotv(n, norm([key[0], key[1], key[2] + 1]))) ** 34 * 0.55 + Math.max(0, dotv(n, norm([under[0], under[1], under[2] + 1]))) ** 26 * 0.4;
-      const rim = (1 - n[2]) ** 2.2 * (Math.max(0, dotv(n, rimL)) + Math.max(0, dotv(n, rimR)));
-      let c = base.map((v, q) => v * L * ao * [1.12, 0.96, 0.86][q] + (wet * ao * 255 * (teeth ? 0.7 : 0.8)) * [1, 0.86, 0.74][q] + rim * [255, 150, 84][q] * 1.25);
-      let edge = 0;
-      for (const [dx, dy] of [[3, 0], [-3, 0], [0, 3], [0, -3]]) if (id[o + dy * w + dx] !== mi) edge++;
-      c = c.map((v) => v * (1 - edge * 0.13));
-      // Cuencas: negras y con una brasa al fondo.
-      const ex = Math.abs(p[0]) - 0.0325, ey = p[1] - 1.594, sock = Math.hypot(ex / 0.0195, (ey + 0.001 - Math.abs(ex - 0.012) * 0.12) / 0.0125);
-      if (p[2] > 0.03 && sock < 1.15) c = c.map((v) => v * (0.04 + 0.96 * step(0.75, 1.15, sock)));
-      const iris = Math.hypot(ex + 0.001, ey) / 0.0042;
-      if (p[2] > 0.03 && iris < 5) { const g = Math.exp(-(iris ** 2) * 0.9); c = c.map((v, q) => v + g * [255, 214, 140][q] * 1.6 + Math.exp(-(iris ** 2) * 0.16) * [190, 60, 14][q]); }
-      // El pecho se pierde en la sombra de la muralla.
-      const fade = 0.3 + 0.7 * step(1.2, 1.42, p[1]);
-      for (let q = 0; q < 3; q++) sum[q] += Math.min(255, c[q] * fade);
+      const L = 0.08 + 0.8 * Math.max(0, dotv(n, key)) - Math.max(0, wide[o] - depth[o]) * 5;
+      let c = cel(L);
+      if (fibre(ac * 165 + fbm(al * 14, mi) * 2, al * 15, mi * 3.1)) c = L > 0.76 ? mid : L > 0.41 ? shade : deep;
+      // Luz de fuego en el borde, con corte limpio.
+      if ([-14, 14].some((dx) => x + dx < 0 || x + dx >= w || id[o + dx] < 0)) c = hot;
+      // Tinta: gruesa en la silueta, fina entre músculos.
+      let edge = false;
+      for (const [r, out] of [[2, 0], [5, 1]]) for (const [dx, dy] of [[r, 0], [-r, 0], [0, r], [0, -r], [r * 0.7, r * 0.7], [-r * 0.7, r * 0.7], [r * 0.7, -r * 0.7], [-r * 0.7, -r * 0.7]]) {
+        const x2 = x + Math.round(dx), y2 = y + Math.round(dy); if (x2 < 0 || y2 < 0 || x2 >= w || y2 >= h) continue;
+        const q = y2 * w + x2; if (out ? id[q] < 0 || depth[o] - depth[q] < -0.018 : id[q] !== mi) edge = true;
+      }
+      if (edge) c = ink;
+      for (let q = 0; q < 3; q++) sum[q] += Math.min(255, c[q]);
     }
     if (!cover) continue;
     const o = (Y * W + X) * 4, low = step(0, 0.12, (H - Y) / H);
     for (let q = 0; q < 3; q++) rgba[o + q] = Math.round(sum[q] / cover);
     rgba[o + 3] = Math.round((255 * cover * low) / (SS * SS));
   }
-  return save(rgba, W, H, "titan-busto", 74);
+  const body = await sharp(rgba, { raw: { width: W, height: H, channels: 4 } }).composite([{ input: Buffer.from(headSvg(W, H)) }]).raw().toBuffer();
+  return save(body, W, H, "titan-busto", 80);
 }
 function blur(src, w, h, r) {
   let a = src;
@@ -123,7 +120,7 @@ function blur(src, w, h, r) {
 // ---------- mano ----------
 /** Cuatro dedos que rebasan el borde de la muralla: cápsulas unidas con suavidad y trazadas con rayos. */
 async function handImage() {
-  const W = 560, H = 430, S2 = 2, w = W * S2, h = H * S2;
+  const W = 560, H = 430, S2 = 3, w = W * S2, h = H * S2;
   const fingers = [[-0.82, 0.225, -0.6, -0.1], [-0.29, 0.25, -0.84, -0.03], [0.27, 0.25, -0.8, 0.03], [0.8, 0.205, -0.48, 0.1]].map(([x, r, tip, tilt]) => ({
     r, pts: [[x * 0.72, 0.34, -1.2], [x * 0.96, 0.56, -0.25], [x + tilt * 0.4, 0.3, 0.22], [x + tilt, (tip + 0.3) / 2 - 0.05, 0.32], [x + tilt * 1.2, tip, 0.2]],
   }));
@@ -133,12 +130,12 @@ async function handImage() {
     let d = 9, who = 0, along = 0;
     fingers.forEach((f, i) => {
       let e = 9, s = 0;
-      for (let j = 0; j < 4; j++) { const [q, k] = seg(p, f.pts[j], f.pts[j + 1]), joint = 0.016 * (Math.exp(-(((k - 0) / 0.2) ** 2)) + Math.exp(-(((k - 1) / 0.2) ** 2))) * (j < 3 ? 1 : 0.4), r = f.r * (1 - 0.05 * j) - (j === 3 ? 0.06 * k : 0) + joint; if (q - r < e) s = j + k; e = smin(e, q - r, 0.16); }
+      for (let j = 0; j < 4; j++) { const [q, k] = seg(p, f.pts[j], f.pts[j + 1]), joint = 0.016 * (Math.exp(-(((k - 0) / 0.2) ** 2)) + Math.exp(-(((k - 1) / 0.2) ** 2))) * (j < 3 ? 1 : 0.4), r = f.r * (1 - 0.05 * j) - (j === 3 ? 0.06 * k : 0) + joint; if (q - r < e) s = j + k; e = smin(e, q - r, 0.07); }
       if (e < d) { who = i; along = s; } d = i ? smin(d, e, 0.03) : e;
     });
     return [d, who, along];
   };
-  const rgba = Buffer.alloc(W * H * 4), acc = new Float32Array(W * H * 4), under = norm([-0.2, -0.5, 0.8]), key = norm([-0.5, 0.75, 0.45]);
+  const rgba = Buffer.alloc(W * H * 4), acc = new Float32Array(W * H * 4), key = norm([-0.5, 0.75, 0.45]);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const px = ((x + 0.5) / w - 0.5) * 2.6, py = 0.86 - ((y + 0.5) / h) * 2.0;
     let z = 1, hit = null;
@@ -147,18 +144,20 @@ async function handImage() {
     const p = [px, py, z], e = 0.004, g = (i) => { const a = [...p], b = [...p]; a[i] += e; b[i] -= e; return sdf(a)[0] - sdf(b)[0]; };
     let n = norm([g(0), g(1), g(2)]);
     const [, who, al] = hit, f = fingers[who], J = Math.min(3, Math.floor(al)), ac = px - (f.pts[J][0] + (f.pts[J + 1][0] - f.pts[J][0]) * (al - J));
-    const F = (d) => fbm((ac + d) * 34 + fbm(py * 2.6, ac * 5 + who) * 2.4, py * 1.8 + who * 5.3), v = F(0);
-    n = norm([n[0] + (v - F(0.012)) * 1.7, n[1], n[2]]);
-    const near = Math.min(...f.pts.slice(1, 4).map((q) => Math.hypot(...q.map((v, i) => v - p[i])))) - f.r, knuckle = Math.exp(-((Math.max(0, near) / 0.13) ** 2)), nail = step(3.5, 3.6, al) * step(0.62, 0.72, n[2]) * step(f.r * 0.62, f.r * 0.5, Math.abs(ac));
-    let base = mix([112, 20, 16], [206, 66, 44], v); if (v > 0.6) base = mix(base, [236, 150, 116], (v - 0.6) * 1.6);
-    base = mix(base, [222, 150, 112], knuckle * 0.5); base = mix(base, [214, 190, 156], nail * 0.85);
-    const ao = Math.min(1, 0.25 + sdf([p[0] + n[0] * 0.1, p[1] + n[1] * 0.1, p[2] + n[2] * 0.1])[0] * 7.5);
-    const L = 0.1 + 0.62 * Math.max(0, dotv(n, under)) + 0.62 * Math.max(0, dotv(n, key)), wet = Math.max(0, dotv(n, norm([key[0], key[1], key[2] + 1]))) ** 30 * 0.6, rim = (1 - Math.max(0, n[2])) ** 3 * 0.55;
+    const near = Math.min(...f.pts.slice(1, 4).map((q) => Math.hypot(...q.map((v, i) => v - p[i])))) - f.r, knuckle = near < 0.02 && al > 1.6 && Math.abs(ac) < f.r * (0.72 - 0.25 * Math.abs(noise(py * 9, who) - 0.5)), nail = al > 3.62 && n[2] > 0.6 && Math.abs(ac) < f.r * 0.46;
+    const ao = Math.min(1, 0.25 + sdf([p[0] + n[0] * 0.1, p[1] + n[1] * 0.1, p[2] + n[2] * 0.1])[0] * 7.5), L = (0.14 + 0.86 * Math.max(0, dotv(n, key))) * (0.45 + 0.55 * ao);
+    let base = cel(L);
+    const line = fibre(ac * 17 + who, py * 2.4 + who, who * 5.3);
+    if (knuckle && !line) base = L > 0.6 ? [236, 178, 138] : L > 0.4 ? [204, 128, 98] : [140, 66, 50];
+    else if (line) base = L > 0.76 ? mid : L > 0.41 ? shade : deep;
+    if (nail) base = Math.abs(ac) > f.r * 0.38 || al < 3.66 ? ink : ac > f.r * 0.1 ? [168, 112, 86] : [219, 170, 134];
+    if (n[2] < 0.4 && Math.abs(n[0]) > 0.5) base = hot;
+    if (n[2] < 0.27) base = ink;
     const o = (Math.floor(y / S2) * W + Math.floor(x / S2)) * 4;
-    base.forEach((b, q) => { acc[o + q] += Math.min(255, b * L * ao * [1.12, 0.96, 0.86][q] + wet * ao * 255 * [1, 0.86, 0.74][q] + rim * [255, 150, 84][q]); }); acc[o + 3]++;
+    base.forEach((b, q) => { acc[o + q] += b; }); acc[o + 3]++;
   }
   for (let o = 0; o < acc.length; o += 4) if (acc[o + 3]) { for (let q = 0; q < 3; q++) rgba[o + q] = acc[o + q] / acc[o + 3]; rgba[o + 3] = (255 * acc[o + 3]) / (S2 * S2); }
-  return save(rgba, W, H, "titan-mano", 72);
+  return save(rgba, W, H, "titan-mano", 80);
 }
 async function save(rgba, W, H, name, quality) {
   const r = await sharp(rgba, { raw: { width: W, height: H, channels: 4 } }).webp({ quality, alphaQuality: 80, effort: 6 }).toFile(`${OUT}/${name}.webp`);

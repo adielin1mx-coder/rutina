@@ -1,4 +1,4 @@
-import { bolt, cached, debris, drift, ember, emblem, fill, glow, layer, ring, sparks, speedLines, title, vertical, vignette } from '../fx/draw';
+import { badge, bolt, cached, crest, debris, drift, ember, fill, glow, layer, ring, sparks, speedLines, title, vertical, vignette } from '../fx/draw';
 import { hit, hold, lerp, outBack, outCubic, outExpo, rng, seg, shake, smooth, type Draw, type Frame, type Scene } from '../fx/frame';
 
 const SPARK = '#6ab8ff';
@@ -86,6 +86,20 @@ function circle(f: Frame, x: number, y: number, r: number, k: number, turn: numb
   g.lineWidth = width / r;
   strokes();
   g.restore();
+}
+/** Centro despejado del círculo: disco oscuro con aro para que el símbolo no se cruce con las líneas. */
+function core(f: Frame, x: number, y: number, r: number, alpha: number, edge: string) {
+  if (r <= 0) return;
+  layer(f.g, alpha, () => {
+    f.g.beginPath();
+    f.g.arc(x, y, r * 0.6, 0, TAU);
+    f.g.fillStyle = '#140b08';
+    f.g.fill();
+    f.g.lineWidth = 3 * f.s;
+    f.g.strokeStyle = edge;
+    f.g.stroke();
+  });
+  crest(f, x, y, r * 1.08, alpha, '#3a1c06');
 }
 /** Pilar de piedra que se levanta; `gold` lo convierte en oro. */
 function pillar(f: Frame, x: number, y: number, wide: number, tall: number, gold: number, seed: number) {
@@ -245,7 +259,7 @@ const climax: Draw = (f) => {
       g.fill();
     });
     layer(g, 0.85, () => circle(f, cx, h * 0.34, z * 0.62, outCubic(seg(u, 0.05, 0.5)), -t * 0.9, '#fffbe0', 2.2 * s, 1, '#ffb03a'));
-    emblem(f, cx, h * 0.34, z * 0.86, 1);
+    core(f, cx, h * 0.34, z * 0.62, 1, '#ffe08a');
     sparks(f, { x: cx, y: floor - R * 0.4, t: u, n: 90, seed: 12, colors: ['#ffffff', ...GOLD], speed: 1500 * s, life: 1, gravity: 600 * s, size: 3.2 * s });
     debris(f, { x: cx, y: floor - R * 0.4, t: u, n: 40, seed: 14, colors: GOLD, edge: '#6a3c0c', speed: 1200 * s, life: 1.1, gravity: 900 * s, size: 11 * s });
   }
@@ -279,8 +293,8 @@ const start: Draw = (f) => {
   }
   const u = t - clap;
   if (u > 0) {
-    f.air({ kind: 'rays', colors: ['#ffffff', '#6ab8ff', '#1c3a8a'], x: 0.5, y: cy / h, size: 1, scale: 7, speed: 0.8, density: 0.55, alpha: 0.7 * (1 - seg(u, 0.5, 1.1)), blend: 'lighter' });
-    glow(g, cx, cy, R * 2, SPARK, 0.4 + 0.6 * hit(u, 0, 0.4));
+    f.air({ kind: 'rays', colors: ['#ffffff', '#6ab8ff', '#1c3a8a'], x: 0.5, y: cy / h, size: 1, scale: 7, speed: 0.8, density: 0.5, alpha: 0.5 * (1 - seg(u, 0.5, 1.1)), blend: 'lighter' });
+    glow(g, cx, cy, R * 2, SPARK, 0.22 + 0.6 * hit(u, 0, 0.4));
     layer(g, 1 - smooth(seg(u, 0.45, 0.85)), () => {
       const step = Math.floor(t * 16);
       const r = rng(step);
@@ -289,7 +303,7 @@ const start: Draw = (f) => {
         bolt(g, cx + Math.cos(a) * R * 0.9, cy + Math.sin(a) * R * 0.9, cx + Math.cos(a) * h * 0.6, cy + Math.sin(a) * h * 0.6, step * 11 + i, 3.4 * s, SPARK, 1, 3);
       }
     });
-    emblem(f, cx, cy, R * 1.25 * outBack(seg(u, 0, 0.24)), 1);
+    core(f, cx, cy, R * outBack(seg(u, 0, 0.24)), 1, '#eaf6ff');
     ring(g, cx, cy, outExpo(seg(u, 0, 0.5)) * h * 0.6, 14 * s, '#c8e8ff', 1 - seg(u, 0.05, 0.5));
     sparks(f, { x: cx, y: cy, t: u, n: 80, seed: 5, colors: ['#ffffff', SPARK, '#ffd05a'], speed: 1400 * s, life: 0.8, gravity: 500 * s, size: 3 * s });
   }
@@ -306,8 +320,8 @@ const rest: Draw = (f) => {
   const step = Math.floor(t * 15);
   layer(g, a, () => {
     for (const x of [6 * s, w - 6 * s]) bolt(g, x, h * 0.06, x + (x < w / 2 ? 1 : -1) * 10 * s, h * 0.94, step + (x < w / 2 ? 0 : 50), 2.6 * s, SPARK, seg(t, 0, 0.12), 5);
-    circle(f, w / 2, 42 * s, 34 * s, seg(t, 0, 0.3), t * 3, '#eaf6ff', 1.8 * s);
   });
+  badge(f, a, '#140b08', SPARK);
 };
 const view: Draw = (f) => {
   const { g, w, h, s, k, t } = f;
@@ -326,8 +340,8 @@ const enter: Draw = (f) => {
     fill(f, '#0f0b10');
     glow(g, w / 2, h / 2, R * 2, SPARK, 0.5);
     circle(f, w / 2, h / 2, R * (1 + outExpo(seg(u, 0, 0.5)) * 1.6), seg(t, 0.02, 0.4), t * 1.4, '#eaf6ff', 3 * s);
-    emblem(f, w / 2, h / 2, R * 1.2, smooth(seg(t, 0.26, 0.4)));
     arcs(f, w / 2, h / 2, R, 1, 6, seg(t, 0.3, 0.42), R * 0.7);
+    core(f, w / 2, h / 2, R * (1 + outExpo(seg(u, 0, 0.5)) * 0.25), smooth(seg(t, 0.26, 0.4)), '#eaf6ff');
   });
   sparks(f, { x: w / 2, y: h / 2, t: u, n: 90, seed: 5, colors: ['#ffffff', SPARK, '#ffd05a'], speed: 1500 * s, life: 0.6, size: 3 * s });
   fill(f, '#eaf6ff', 0.7 * hit(t, flash, 0.24));

@@ -1,4 +1,4 @@
-import { cached, debris, drift, emblem, ember, fill, glow, layer, ring, sparks, speedLines, title, vertical, vignette } from '../fx/draw';
+import { badge, cached, crest, debris, drift, ember, fill, glow, layer, ring, sparks, speedLines, title, vertical, vignette } from '../fx/draw';
 import { hit, hold, inCubic, lerp, outBack, outCubic, rng, seg, shake, smooth, type Draw, type Frame, type Scene } from '../fx/frame';
 import { ship, wave, type ShipColors } from '../fx/sea';
 
@@ -194,11 +194,10 @@ const climax: Draw = (f) => {
   if (v > 0) {
     fill(f, '#04101e', 0.42 * seg(v, 0, 0.14));
     const z = lerp(2.4, 1, inCubic(seg(v, 0, 0.14))) * (1 + 0.04 * Math.sin(seg(v, 0.14, 0.4) * Math.PI));
-    layer(g, seg(v, 0, 0.06), () => poster(f, cx, h * 0.46, Math.min(w * 0.74, h * 0.46) * z, lerp(0.3, -0.05, seg(v, 0, 0.14)) + 0.02 * Math.sin(v * 22) * hit(v, 0.14, 0.6)));
     const p = v - 0.14;
     speedLines(f, cx, h * 0.46, '#fff0cc', 0.75 * hit(p, 0, 0.4), 0.4, 80, 3);
     f.air({ kind: 'smoke', colors: SMOKE, density: 0.6, scale: 3, speed: 0.4, size: -lerp(0.3, 0.6, outCubic(seg(p, 0, 0.6))), x: 0.5, y: 0.46, alpha: p < 0 ? 0 : 0.6 * hit(p, 0, 0.8) });
-    // Monedas de oro
+    // Monedas de oro, detrás del cartel para no tapar el emblema
     if (p > 0) {
       const r = rng(6);
       for (let i = 0; i < 60 * f.q; i++) {
@@ -215,6 +214,7 @@ const climax: Draw = (f) => {
         g.fill();
       }
     }
+    layer(g, seg(v, 0, 0.06), () => poster(f, cx, h * 0.46, Math.min(w * 0.74, h * 0.46) * z, lerp(0.3, -0.05, seg(v, 0, 0.14)) + 0.02 * Math.sin(v * 22) * hit(v, 0.14, 0.6)));
   }
   fill(f, '#fff6dc', 0.4 * hit(t, drop + 0.14, 0.2));
   g.restore();
@@ -241,7 +241,7 @@ const start: Draw = (f) => {
     glow(g, mx, my, 100 * s, '#ffc45a', hit(u, 0, 0.24));
     sparks(f, { x: mx, y: my, t: u, n: 18, seed: 4 + i, colors: ['#fff0c0', '#ff8a2c'], speed: 900 * s, life: 0.4, angle: 1.3, spread: 0.9, size: 2.6 * s });
   }
-  f.air({ kind: 'smoke', colors: SMOKE, density: 0.66, scale: 3, speed: 0.5, size: -lerp(0.12, 0.42, outCubic(seg(t, boom, 1.2))), x: x / w, y: (y - S * 0.04) / h, alpha: hold(t, boom, boom + 0.1, 0.6, 1.4) * 0.85 });
+  f.air({ kind: 'smoke', colors: SMOKE, density: 0.66, scale: 3, speed: 0.5, size: -lerp(0.08, 0.2, outCubic(seg(t, boom, 1.2))), x: x / w, y: (y + S * 0.02) / h, alpha: hold(t, boom, boom + 0.1, 0.6, 1.2) * 0.8 });
   f.air({ kind: 'water', colors: ['#fff6dc', '#2b7ea6', '#081f38'], density: 1, scale: 4, speed: 1.4, size: 0.25, seed: 5 });
   vignette(f, '#081226', 0.6, 0.5);
   g.restore();
@@ -249,12 +249,11 @@ const start: Draw = (f) => {
 };
 
 const rest: Draw = (f) => {
-  const { w, s, t, d } = f;
+  const { s, t, d } = f;
   const a = hold(t, 0, 0.1, 0.45, d);
   vignette(f, '#ffb04a', 0.6 * a, 0.52);
   f.air({ kind: 'water', colors: ['#f4fbff', '#3f93b8', '#0b2c4c'], density: 0.85, scale: 5, speed: 1.8, size: 0.12 * a + 0.001, alpha: a });
-  const z = 74 * s;
-  emblem(f, w / 2, 42 * s, z * outBack(seg(t, 0, 0.22)), a, Math.sin(t * 12) * 0.12 * (1 - seg(t, 0, 0.7)));
+  badge(f, a, '#081426', '#ffc45a');
   drift(f, { n: 14, seed: 5, vx: 20, vy: -120, size: 1.2 * s, alpha: a }, ember('#ffe2a0', '#ff9a2c'));
 };
 const view: Draw = (f) => {
@@ -266,8 +265,8 @@ const enter: Draw = (f) => {
   const top = lerp(-0.05, 1.12, outCubic(seg(t, 0, 0.36))) - 1.25 * inCubic(seg(t, 0.55, d));
   f.air({ kind: 'water', colors: ['#f4fbff', '#3f93b8', '#0b2c4c'], density: 0.9, scale: 4, speed: 2, size: top + 0.06, seed: 2 });
   f.air({ kind: 'water', colors: ['#ffffff', '#2b7ea6', '#061a30'], density: 1, scale: 5, speed: 2.4, size: top });
-  emblem(f, w / 2, h * 0.46 + inCubic(seg(t, 0.55, 0.9)) * h * 0.8, Math.min(w, h) * 0.62 * outBack(seg(t, 0.2, 0.45)), t < 0.2 ? 0 : 1);
   debris(f, { x: w / 2, y: h * (1 - Math.max(0, top) * 0.8), t: t - 0.1, n: 50, seed: 8, colors: ['#ffffff', '#cdeaf6', '#8fcbe2'], drops: true, speed: 1100 * s, life: 0.8, gravity: 1300 * s, size: 13 * s, angle: -Math.PI / 2, spread: 2.6 });
+  crest(f, w / 2, h * 0.46 + inCubic(seg(t, 0.55, 0.9)) * h * 0.8, Math.min(w, h) * 0.66 * outBack(seg(t, 0.2, 0.45)), t < 0.2 ? 0 : 1, '#8fcbe2');
 };
 
 export const scene: Scene = { live, veil: 0.55, set, climax, start, rest, view, enter };

@@ -1,4 +1,4 @@
-import { cracks, debris, drift, emblem, fill, glow, layer, leaf, ring, sparks, speedLines, title, vertical, vignette } from '../fx/draw';
+import { badge, cracks, crest, debris, drift, fill, glow, layer, leaf, ring, sparks, speedLines, title, vertical, vignette } from '../fx/draw';
 import { hit, hold, inCubic, lerp, outBack, outCubic, outExpo, rng, seg, shake, smooth, type Draw, type Frame, type Scene } from '../fx/frame';
 
 const CHAKRA: [string, string, string] = ['#ffffff', '#8fd8ff', '#1f6ae0'];
@@ -142,9 +142,9 @@ const climax: Draw = (f) => {
     f.air({ kind: 'swirl', colors: CLOAK, x: 0.5, y: cy / h, size: 0.62 * outExpo(seg(u, 0, 0.5)), scale: 3, speed: 2.6, density: 0.85, alpha: 0.9 });
     const z = Math.min(w * 0.5, h * 0.32) * outBack(seg(u, 0.03, 0.36));
     const turn = -u * 2.6 + 1;
-    spiral(f, cx, cy, z * 1.09, 3.1, turn, z * 0.25, '#2a0d04');
+    spiral(f, cx, cy, z, 3.1, turn, z * 0.23, '#2a0d04');
     spiral(f, cx, cy, z, 3.1, turn, z * 0.15, '#fff6d8');
-    f.air({ kind: 'fire', colors: CLOAK, density: 0.5, scale: 3.4, speed: 1.5, size: 0.52, alpha: smooth(seg(u, 0.1, 0.4)) });
+    f.air({ kind: 'fire', colors: CLOAK, density: 0.5, scale: 3.4, speed: 1.5, size: 0.32, alpha: smooth(seg(u, 0.1, 0.4)) });
     cracks(g, cx, h * 0.98, w * 0.9, 9, outExpo(seg(u, 0, 0.2)), '#2a0d04', '#ffd98a', 9 * s, 13);
     debris(f, { x: cx, y: h * 0.62, t: u, n: 44, seed: 31, colors: ['#8a5a34', '#6a4024', '#b07a48'], edge: '#2a1208', speed: 1500 * s, life: 1, gravity: 1000 * s, size: 22 * s, drag: 1.4 });
     ring(g, cx, cy, outExpo(seg(u, 0, 0.5)) * Math.hypot(w, h) * 0.6, 18 * s, '#c8eeff', 1 - seg(u, 0.05, 0.5));
@@ -179,25 +179,24 @@ const start: Draw = (f) => {
   }
   g.restore();
   const z = Math.min(w * 0.44, h * 0.3);
-  layer(g, 0.9, () => spiral(f, w / 2, h * 0.42, z * 1.5, 3.4, t * 3, z * 0.2, '#e0560c', outCubic(seg(t, 0.02, 0.5))));
+  layer(g, 0.9 * (1 - seg(t, pop - 0.04, pop + 0.08)), () => spiral(f, w / 2, h * 0.4, z * 1.5, 3.4, t * 3, z * 0.2, '#e0560c', outCubic(seg(t, 0.02, 0.5))));
   // Nube de humo del jutsu y el emblema que sale de ella
   const e = outBack(seg(t, pop, pop + 0.26));
-  emblem(f, w / 2, h * 0.4, z * 2 * e, e > 0 ? 1 : 0, (1 - e) * 2);
   f.air({ kind: 'smoke', colors: ['#ffffff', '#e8e4e0', '#a89a90'], density: 0.92, scale: 3, speed: 0.5, size: -lerp(0.12, 0.42, outCubic(seg(t, pop - 0.1, 0.9))), x: 0.5, y: 0.42, alpha: hold(t, pop - 0.12, pop - 0.02, pop + 0.12, 1.05) });
+  crest(f, w / 2, h * 0.4, z * 1.9 * e, e > 0 ? 1 : 0, '#fff6d8');
   speedLines(f, w / 2, h * 0.42, '#fffbe8', 0.8 * hit(t, pop, 0.4), 0.3, 80, 3);
   drift(f, { n: 46, seed: 5, vx: 260, vy: -90, sway: 30, size: 2.6 * s }, leaf(LEAVES, 3.4));
   vignette(f, '#7a2204', 0.6, 0.5);
   g.restore();
-  title(f, f.word, { y: h * 0.7, t: t - pop - 0.08, size: 90, fill: ['#ffffff', '#ffe48a', '#ff8a12'], stroke: '#1a0a2a', glow: '#fff0b0', tilt: -0.05 });
+  title(f, f.word, { y: h * 0.73, t: t - pop - 0.08, size: 90, fill: ['#ffffff', '#ffe48a', '#ff8a12'], stroke: '#1a0a2a', glow: '#fff0b0', tilt: -0.05 });
 };
 
 const rest: Draw = (f) => {
-  const { g, w, h, s, t, d } = f;
+  const { t, d } = f;
   const a = hold(t, 0, 0.1, 0.45, d);
   vignette(f, '#ff8a1c', 0.7 * a, 0.5);
   f.air({ kind: 'fire', colors: CLOAK, density: 0.32, scale: 4.6, speed: 1.3, size: 0.17, alpha: a });
-  layer(g, a, () => spiral(f, w / 2, 40 * s, 30 * s * outBack(seg(t, 0, 0.2)), 2.6, t * 8, 5 * s, '#ffd98a'));
-  void h;
+  badge(f, a, '#1a0a2a', '#ff9a1c', (x, y, r) => spiral(f, x, y, r * 0.78, 2.6, t * 8, r * 0.2, '#ffd98a'));
 };
 const view: Draw = (f) => {
   const a = Math.sin(f.k * Math.PI);
