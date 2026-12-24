@@ -9,9 +9,10 @@ import type { Exercise } from '@/data/rutina';
 import { fst7Allowed, type Block } from '@/hooks/useBlock';
 import { isoDate, shortDate } from '@/lib/date';
 import { setPlan } from '@/lib/setPlan';
-import { advise, bestE1rm, FST7_REPS, fmtWeight, increment, liftedBar, weightTrend, type Unit } from '@/lib/progression';
+import { advise, bestE1rm, FST7_REPS, fmtWeight, increment, liftedBar, startingWeight, weightTrend, type Unit } from '@/lib/progression';
 import { deleteSession, historyOf, saveSession, setFst7, setUnit, useStore, variantOf } from '@/lib/store';
 import { scheduledVariant, variantCount, withVariant } from '@/lib/variants';
+import { convertRows } from '@/lib/workout';
 import { cn } from '@/lib/utils';
 import { AdviceBox } from './AdviceBadge';
 import { CurrentWeight } from './CurrentWeight';
@@ -47,9 +48,11 @@ function LoggerBody({ ex, block, today, onClose }: { ex: Exercise; block: Block;
 
   const history = useMemo(() => historyOf(sessions, ex.id, false, variant), [sessions, ex.id, variant]);
   const advice = advise(vex, history, block);
-  const trend = weightTrend(history);
-  const unit: Unit = unitPref ?? history[0]?.unit ?? allHistory[0]?.unit ?? 'kg';
+  const trend = weightTrend(history, block.first);
   const existing = allHistory.find((s) => s.date === date && s.fst7 === fst7 && variantOf(s) === variant);
+  // Lo ya guardado se abre en la unidad en que se anotó; lo nuevo, en la preferida.
+  const baseUnit: Unit = existing?.unit ?? unitPref ?? history[0]?.unit ?? allHistory[0]?.unit ?? 'kg';
+  const [unit, setUnitNow] = useState<Unit>(baseUnit);
   const sameMode = allHistory.filter((s) => s.fst7 === fst7 && variantOf(s) === variant);
 
   const plan = setPlan(vex, { fst7, rampUp: block.rampUp, deload: block.deload });
@@ -59,12 +62,12 @@ function LoggerBody({ ex, block, today, onClose }: { ex: Exercise; block: Block;
 
   const [rows, setRows] = useState<Row[]>([]);
   useEffect(() => {
+    setUnitNow(baseUnit);
     if (existing) {
       setRows(rowsFromSets(existing.sets));
       return;
     }
-    const prev = sameMode[0];
-    const w = !fst7 && advice.next !== undefined ? fmtWeight(advice.next) : prev ? fmtWeight(Math.max(...prev.sets.map((s) => s.w))) : '';
+    const w = startingWeight(vex, sameMode, baseUnit, fst7 ? undefined : advice);
     setRows(Array.from({ length: targetSets }, () => emptyRow(w)));
     // Solo al abrir, al cambiar de modo FST-7 o de variante
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -132,7 +135,7 @@ function LoggerBody({ ex, block, today, onClose }: { ex: Exercise; block: Block;
           </div>
         )}
 
-        {!fst7 && trend && <CurrentWeight trend={trend} reps={history[0].sets.map((s) => s.reps)} />}
+        {!fst7 && trend && <CurrentWeight trend={trend} reps={trend.reps} />}
         {!fst7 && <AdviceBox advice={advice} />}
 
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -140,8 +143,13 @@ function LoggerBody({ ex, block, today, onClose }: { ex: Exercise; block: Block;
             {(['kg', 'lb'] as Unit[]).map((u) => (
               <button
                 key={u}
-                onClick={() => setUnit(ex.id, u)}
-                className={cn('relative rounded-full px-4 py-1.5 text-sm font-semibold transition-colors', unit === u ? 'text-white' : 'text-muted-foreground')}
+                onClick={() => {
+                  if (u === unit) return;
+                  setRows((r) => convertRows(r, unit, u, vex.equip));
+                  setUnitNow(u);
+                  setUnit(ex.id, u);
+                }}
+                className={cn('relative rounded-full px-4 py-1.5 text-sm font-semibold transition-colors', unit === u ? 'text-(--neon-ink)' : 'text-muted-foreground')}
               >
                 {unit === u && <motion.span layoutId={`unit-${ex.id}`} className="absolute inset-0 rounded-full bg-neon" />}
                 <span className="relative">{u}</span>
@@ -162,7 +170,7 @@ function LoggerBody({ ex, block, today, onClose }: { ex: Exercise; block: Block;
 
         <button
           onClick={save}
-          className="h-12 w-full rounded-xl bg-neon text-base font-bold text-white shadow-[0_10px_30px_-10px_var(--neon)] transition active:scale-[0.98]"
+          className="h-12 w-full rounded-xl bg-neon text-base font-bold text-(--neon-ink) shadow-[0_10px_30px_-10px_var(--neon)] transition active:scale-[0.98]"
         >
           {existing ? 'Actualizar sesión de hoy' : 'Guardar sesión'}
         </button>

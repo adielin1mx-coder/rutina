@@ -1,11 +1,13 @@
 import { useSyncExternalStore } from 'react';
-import type { Day, DayId, Exercise } from '@/data/rutina';
+import type { Day, DayId, Equip, Exercise } from '@/data/rutina';
 import type { ProgramId } from '@/data/programas';
 import type { Rec } from '@/data/recomendaciones';
 import { exerciseById } from '@/data/catalog';
-import { bestE1rm, liftedBar, type Session, type Unit } from './progression';
+import { bestE1rm, convertWeight, fmtWeight, liftedBar, type Session, type Unit } from './progression';
 import { withVariant } from './variants';
 import type { PlannedSet } from './setPlan';
+import type { Skips } from './backup';
+import { loadJson, saveJson } from './storage';
 
 /*
  * Entrenamiento guiado: la sesión se hace en orden y no se avanza sin registrar
@@ -26,6 +28,10 @@ export function prefillRir(ex: Exercise, rows: Row[], plan: PlannedSet[]): Row[]
   if (ex.rir !== null) return rows;
   return rows.map((r, i) => (plan[i]?.rir[1] === 0 && r.rir === '' ? { ...r, rir: '0' } : r));
 }
+
+/** Las filas con el peso en la otra unidad, redondeado al equipo. Las vacías quedan vacías. */
+export const convertRows = (rows: Row[], from: Unit, to: Unit, equip: Equip): Row[] =>
+  from === to ? rows : rows.map((r) => (r.w === '' ? r : { ...r, w: fmtWeight(convertWeight(Number(r.w) || 0, from, to, equip)) }));
 
 export interface Step {
   ex: Exercise;
@@ -85,6 +91,8 @@ export function summaryOf(sessions: Record<string, Session>, plan: Step[], date:
 export type Phase = 'main' | 'recs' | 'summary';
 export interface Draft {
   variant: number;
+  /** Unidad en la que se anotaron las filas. */
+  unit?: Unit;
   rows: Row[];
 }
 export interface Workout {
@@ -108,6 +116,10 @@ export interface Workout {
   /** Fin del descanso en curso (ms) y su duración. */
   restUntil?: number | null;
   restTotal?: number;
+  /** Última acción: decide cuándo caduca. */
+  lastActiveAt?: number;
+  /** El resumen ya se celebró. */
+  celebrated?: boolean;
 }
 
 /* ---------- Cronómetros (puros) ---------- */
@@ -134,26 +146,12 @@ export const clock = (ms: number) => {
 const KEY = 'rutina.workout.v1';
 const SKIPS = 'rutina.skips.v1';
 
-function load(): Workout | null {
-  try {
-    const raw = localStorage.getItem(KEY);
-    return raw ? (JSON.parse(raw) as Workout) : null;
-  } catch {
-    return null;
-  }
-}
-
-let workout: Workout | null = load();
+let workout: Workout | null = loadJson<Workout | null>(KEY, null);
 const listeners = new Set<() => void>();
 
 function commit(next: Workout | null) {
-  workout = next;
-  try {
-    if (next) localStorage.setItem(KEY, JSON.stringify(next));
-    else localStorage.removeItem(KEY);
-  } catch {
-    /* sin almacenamiento: queda en memoria */
-  }
+  workout = next && { ...next, lastActiveAt: Date.now() };
+  saveJson(KEY, workout);
   listeners.forEach((l) => l());
 }
 
@@ -167,9 +165,18 @@ export function useWorkout(): Workout | null {
   );
 }
 
-/** El entrenamiento guardado solo vale el mismo día. */
+/** Un entrenamiento que cruza la medianoche sigue vivo mientras lo uses; se cierra tras este tiempo sin tocarlo. */
+export const IDLE_LIMIT_MS = 6 * 60 * 60 * 1000;
+
+export function isAlive(w: Workout, date: string, now: number) {
+  if (w.date === date) return true;
+  if (w.phase === 'summary' && !w.open) return false;
+  return now - (w.lastActiveAt ?? w.startedAt) < IDLE_LIMIT_MS;
+}
+
+/** El entrenamiento en curso, o null si ya caducó. */
 export function currentWorkout(date: string) {
-  if (workout && workout.date !== date) commit(null);
+  if (workout && !isAlive(workout, date, Date.now())) commit(null);
   return workout;
 }
 
@@ -225,11 +232,13 @@ export const endWorkout = () => commit(null);
 export function skipExercise(id: string, reason: string) {
   if (!workout) return;
   commit({ ...workout, skipped: { ...workout.skipped, [id]: reason } });
-  try {
-    const all = JSON.parse(localStorage.getItem(SKIPS) ?? '{}') as Record<string, Record<string, string>>;
-    all[workout.date] = { ...(all[workout.date] ?? {}), [id]: reason };
-    localStorage.setItem(SKIPS, JSON.stringify(all));
-  } catch {
-    /* sin almacenamiento */
-  }
+  const all = skipLog();
+  saveJson(SKIPS, { ...all, [workout.date]: { ...all[workout.date], [id]: reason } });
+}
+
+/** Ejercicios saltados por fecha, con el motivo. */
+export const skipLog = () => loadJson<Skips>(SKIPS, {});
+export function importSkips(skips: Skips) {
+  const all = skipLog();
+  saveJson(SKIPS, { ...all, ...Object.fromEntries(Object.entries(skips).map(([d, s]) => [d, { ...s, ...all[d] }])) });
 }

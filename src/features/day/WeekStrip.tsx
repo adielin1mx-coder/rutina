@@ -71,7 +71,7 @@ export function WeekStrip({ today, selected, onSelect }: { today: number; select
                 {w.short}
               </span>
               {isToday && (
-                <span className={cn('relative mt-0.5 text-[9px] font-boldr sm:text-[9.5px]', isSel && type ? 'text-(--c-ink)/90' : 'text-(--c)')}>
+                <span className={cn('relative mt-0.5 text-[9px] font-bold sm:text-[9.5px]', isSel && type ? 'text-(--c-ink)/90' : 'text-(--c)')}>
                   Hoy
                 </span>
               )}

@@ -29,7 +29,7 @@ export function ProgramPicker() {
               onClick={() => setProgram(id)}
               className={cn(
                 'h-11 rounded-xl border text-[14.5px] font-semibold transition active:scale-[0.97]',
-                on ? 'border-transparent bg-neon text-white' : 'bg-surface-2 text-muted-foreground',
+                on ? 'border-transparent bg-neon text-(--neon-ink)' : 'bg-surface-2 text-muted-foreground',
               )}
             >
               {PROGRAMS[id].name}

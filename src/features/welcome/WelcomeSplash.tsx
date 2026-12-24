@@ -3,6 +3,7 @@ import { createTimeline, stagger } from 'animejs';
 import { fraseDelDia } from '@/data/frases';
 import { dayFor, WEEK } from '@/data/schedule';
 import { activeProgram } from '@/lib/program';
+import { StyleBackdrop } from '@/components/StyleArt';
 import { prefersReducedMotion } from '@/hooks/useAnime';
 import { TYPE_LABEL, typeOf, typeVars, usePrefs } from '@/lib/theme';
 
@@ -115,6 +116,7 @@ export function WelcomeSplash({ today, onDone }: { today: Date; onDone: () => vo
       style={typeVars(type)}
       className="fixed inset-0 z-[60] flex cursor-pointer flex-col justify-center overflow-hidden bg-background px-6"
     >
+      <StyleBackdrop />
       {/* Degradados en lugar de blur-3xl: mismo halo sin un filtro que recalcular en cada frame de la salida. */}
       <div
         className="pointer-events-none absolute -top-56 -right-56 size-[40rem] rounded-full"
@@ -129,7 +131,8 @@ export function WelcomeSplash({ today, onDone }: { today: Date; onDone: () => vo
         <p className="font-display text-[clamp(40px,11vw,76px)] leading-none font-black text-foreground/80 uppercase">
           <Letters text="Bienvenido," className={`w-hi ${hidden}`} />
         </p>
-        <p className="font-display text-glow mt-1 text-[clamp(96px,30vw,200px)] leading-[0.8] font-black text-(--c) uppercase">
+        {/* Con tilde o ñ, el nombre necesita más aire para no chocar con la línea de arriba. */}
+        <p className={`font-display text-glow ${/[áéíóúñü]/i.test(name) ? 'mt-[0.2em]' : 'mt-1'} text-[clamp(96px,30vw,200px)] leading-[0.8] font-black text-(--c) uppercase`}>
           <Letters text={name} className={`w-name ${hidden}`} />
         </p>
 
@@ -137,7 +140,7 @@ export function WelcomeSplash({ today, onDone }: { today: Date; onDone: () => vo
 
         <div className={`w-meta mt-5 flex flex-wrap items-center gap-2 ${hidden}`}>
           {type && (
-            <span className="rounded-md bg-(--c) px-2 py-0.5 text-[12px] font-boldr text-(--c-ink)">{TYPE_LABEL[type].long}</span>
+            <span className="rounded-md bg-(--c) px-2 py-0.5 text-[12px] font-bold text-(--c-ink)">{TYPE_LABEL[type].long}</span>
           )}
           <span className="font-display text-[28px] leading-none font-black uppercase">
             {WEEK[wd].name}: {day ? day.title : 'Descanso'}

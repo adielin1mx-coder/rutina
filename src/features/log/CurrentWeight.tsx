@@ -30,7 +30,7 @@ export function CurrentWeight({ trend, color = 'var(--neon)', reps, compact }: {
   return (
     <div className="flex items-center gap-3 rounded-xl border bg-surface-2/60 px-3 py-2.5">
       <div className="min-w-0 flex-1">
-        <p className="text-[11px] font-boldr text-muted-foreground">Peso actual</p>
+        <p className="text-[11px] font-bold text-muted-foreground">Peso actual</p>
         <p className="font-display tabular mt-0.5 text-[34px] leading-none font-black" style={{ color }}>
           {fmtWeight(trend.current)}
           <span className="ml-1 text-[16px] text-muted-foreground">{trend.unit}</span>

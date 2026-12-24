@@ -2,7 +2,10 @@ import { useSyncExternalStore } from 'react';
 import { exerciseById } from '@/data/catalog';
 import { withVariant } from './variants';
 import { migrateBarbell } from './migrations';
+import { mergeSessions } from './merge';
+import { mergeImported, type BackupData } from './backup';
 import type { Session, Unit } from './progression';
+import { loadJson, saveJson } from './storage';
 
 /*
  * Registro de sesiones. Fuente local: localStorage (funciona sin conexión).
@@ -21,21 +24,8 @@ const K = {
   mealsPending: 'rutina.meals-pending.v1',
 };
 
-function load<T>(key: string, fallback: T): T {
-  try {
-    const raw = localStorage.getItem(key);
-    return raw ? (JSON.parse(raw) as T) : fallback;
-  } catch {
-    return fallback;
-  }
-}
-function save(key: string, value: unknown) {
-  try {
-    localStorage.setItem(key, JSON.stringify(value));
-  } catch {
-    /* almacenamiento bloqueado: se sigue en memoria */
-  }
-}
+const load = loadJson;
+const save = saveJson;
 
 export type SyncStatus = 'off' | 'idle' | 'syncing' | 'pending' | 'error';
 export interface SyncConfig {
@@ -58,6 +48,8 @@ interface State {
   mealsPending: string[];
   /** El Apps Script desplegado es una versión anterior (hay que crear una nueva versión). */
   serverOutdated: boolean;
+  /** Sesiones que la hoja había perdido y se están volviendo a subir (para avisar). */
+  restored: number;
 }
 
 let state: State = {
@@ -73,6 +65,7 @@ let state: State = {
   meals: load(K.meals, {}),
   mealsPending: load(K.mealsPending, []),
   serverOutdated: false,
+  restored: 0,
 };
 const hasPending = () => state.pending.length > 0 || state.deleted.length > 0 || state.mealsPending.length > 0;
 
@@ -187,10 +180,24 @@ export function toggleMeal(date: string, meal: string) {
   void flush();
 }
 
-export function importMeals(meals: Record<string, string[]>) {
-  set({ meals: { ...state.meals, ...meals }, mealsPending: [...new Set([...state.mealsPending, ...Object.keys(meals)])] });
+/** Importa un respaldo en un solo paso: de cada sesión queda la más reciente. Devuelve cuántas cambiaron. */
+export function importBackup(d: Pick<BackupData, 'sessions' | 'meals' | 'units' | 'fst7'>) {
+  const { sessions, changed } = mergeImported(state.sessions, d.sessions);
+  const meals = Object.fromEntries(Object.entries(d.meals).map(([date, list]) => [date, [...new Set([...(state.meals[date] ?? []), ...list])]]));
+  set({
+    sessions,
+    pending: [...new Set([...state.pending, ...changed])],
+    deleted: state.deleted.filter((id) => !changed.includes(id)),
+    meals: { ...state.meals, ...meals },
+    mealsPending: [...new Set([...state.mealsPending, ...Object.keys(meals)])],
+    units: { ...state.units, ...d.units },
+    fst7: { ...state.fst7, ...d.fst7 },
+  });
   void flush();
+  return changed.length;
 }
+
+export const clearRestored = () => set({ restored: 0 });
 
 export function setSyncConfig(cfg: SyncConfig | null) {
   set({ sync: cfg, status: cfg ? 'idle' : 'off', error: null });
@@ -292,14 +299,7 @@ export function pull(): Promise<void> {
     try {
       const json = await call({ action: 'list' });
       const remote: Session[] = json.sessions ?? [];
-      const merged: Record<string, Session> = {};
-      for (const s of remote) {
-        if (state.deleted.includes(s.id)) continue;
-        // Un script anterior a la v3 no guarda la variante: se conserva la que hay en este dispositivo.
-        const local = state.sessions[s.id];
-        merged[s.id] = s.variant === undefined && local?.variant !== undefined ? { ...s, variant: local.variant } : s;
-      }
-      for (const id of state.pending) if (state.sessions[id]) merged[id] = state.sessions[id];
+      const { sessions: merged, restored } = mergeSessions({ local: state.sessions, remote, pending: state.pending, deleted: state.deleted });
 
       let meals = state.meals;
       let mealsPending = state.mealsPending;
@@ -317,7 +317,7 @@ export function pull(): Promise<void> {
         }
         mealsPending = [...new Set([...state.mealsPending, ...missing])];
       }
-      set({ sessions: merged, meals, mealsPending, serverOutdated: outdated(json.version) || !json.meals, lastSync: Date.now(), status: 'idle' });
+      set({ sessions: merged, pending: [...new Set([...state.pending, ...restored])], restored: restored.length, meals, mealsPending, serverOutdated: outdated(json.version) || !json.meals, lastSync: Date.now(), status: hasPending() ? 'pending' : 'idle' });
       void flush();
     } catch (e) {
       set({ status: 'error', error: e instanceof Error ? e.message : String(e) });

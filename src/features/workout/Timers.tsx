@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Plus, SkipForward, Timer } from 'lucide-react';
+import { alertRestDone } from '@/lib/beep';
 import { addRest, clock, elapsedMs, restLeft, skipRest, stepMs, type Workout } from '@/lib/workout';
 
 /** Hora actual que se actualiza cada `ms` (para los cronómetros). */
@@ -27,28 +28,6 @@ export function WorkoutClocks({ workout, showStep }: { workout: Workout; showSte
   );
 }
 
-/** Un pitido corto al terminar el descanso (si el navegador deja reproducir audio). */
-function beep() {
-  try {
-    const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    const ctx = new Ctx();
-    [0, 0.22].forEach((t) => {
-      const o = ctx.createOscillator();
-      const g = ctx.createGain();
-      o.frequency.value = 880;
-      g.gain.setValueAtTime(0.0001, ctx.currentTime + t);
-      g.gain.exponentialRampToValueAtTime(0.25, ctx.currentTime + t + 0.02);
-      g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + t + 0.18);
-      o.connect(g).connect(ctx.destination);
-      o.start(ctx.currentTime + t);
-      o.stop(ctx.currentTime + t + 0.2);
-    });
-    window.setTimeout(() => void ctx.close(), 800);
-  } catch {
-    /* sin audio */
-  }
-}
-
 /**
  * Descanso grande y fijo abajo. Arranca solo al marcar una serie; avisa con vibración y pitido al terminar.
  * El fin se guarda como hora, así sigue bien aunque la pantalla se apague o se cambie de app.
@@ -63,12 +42,8 @@ export function RestBanner({ workout }: { workout: Workout }) {
   useEffect(() => {
     if (workout.restUntil && left === 0 && finishedAt.current !== workout.restUntil) {
       finishedAt.current = workout.restUntil;
-      try {
-        navigator.vibrate?.([250, 120, 250]);
-      } catch {
-        /* sin vibración */
-      }
-      beep();
+      // Si volviste mucho después de que terminó, ya no hace falta avisar.
+      if (Date.now() - workout.restUntil < 15_000) alertRestDone();
       const id = window.setTimeout(skipRest, 2500);
       return () => clearTimeout(id);
     }

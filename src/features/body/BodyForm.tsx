@@ -74,7 +74,7 @@ export function BodyForm({ onSaved }: { onSaved?: () => void }) {
         </div>
         {weight !== '' && !weightOk && <p className="mt-1.5 text-[13px] text-warn">Escribe un peso entre 30 y 300 kg (66 y 660 lb).</p>}
       </div>
-      <button type="submit" disabled={!sex || !weightOk || !changed} className="h-11 w-full rounded-xl bg-neon font-semibold text-white disabled:bg-surface-2 disabled:text-muted-foreground">
+      <button type="submit" disabled={!sex || !weightOk || !changed} className="h-11 w-full rounded-xl bg-neon font-semibold text-(--neon-ink) disabled:bg-surface-2 disabled:text-muted-foreground">
         Guardar
       </button>
       <p className="text-[12.5px] text-muted-foreground">Se guarda solo en este dispositivo; no se sube a tu hoja.</p>

@@ -46,7 +46,7 @@ export function ExerciseCard({
   const { variant, count, vex, history } = useVariant(ex, block, fst7On);
   const advice = advise(vex, history, block);
   const last = history[0];
-  const trend = weightTrend(history);
+  const trend = weightTrend(history, block.first);
   const recommendedFst7 = block.fst7.some((f) => f.id === ex.id);
   const compact = done === true && !next;
 
@@ -124,7 +124,7 @@ export function ExerciseCard({
 
             {trend && (
               <div className="col-start-2 mt-3 sm:col-span-2">
-                <CurrentWeight trend={trend} reps={last.sets.map((s) => s.reps)} color={extra ? 'var(--rec)' : 'var(--neon)'} />
+                <CurrentWeight trend={trend} reps={trend.reps} color={extra ? 'var(--rec)' : 'var(--neon)'} />
               </div>
             )}
           </>
@@ -195,7 +195,7 @@ function Chip({ kind, rec, children }: { kind: 'grip' | 'effort' | 'prio' | 'fst
       className={cn(
         'inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-[13px] font-medium',
         kind === 'grip' && 'border-border bg-surface-2',
-        kind === 'effort' && (rec ? 'border-rec bg-rec text-(--rec-ink)' : 'border-neon bg-neon text-white'),
+        kind === 'effort' && (rec ? 'border-rec bg-rec text-(--rec-ink)' : 'border-neon bg-neon text-(--neon-ink)'),
         kind === 'prio' && 'border-dashed border-neon text-neon',
         kind === 'fst' && 'border-warn/50 text-warn',
       )}

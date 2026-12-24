@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { Timer, X } from 'lucide-react';
+import { alertRestDone, unlockAudio } from '@/lib/beep';
 import { cn } from '@/lib/utils';
 
 const label = (s: number) => (s >= 60 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : `${s}s`);
 
 /**
- * Temporizador de descanso. Vibra al terminar (si el teléfono lo permite).
+ * Temporizador de descanso. Vibra y suena al terminar (si el teléfono lo permite).
  * Cada vez que cambia `trigger` (> 0) arranca solo con el primer preset: así empieza al marcar una serie.
  */
 export function RestTimer({ presets, trigger = 0 }: { presets: number[]; trigger?: number }) {
@@ -21,17 +22,14 @@ export function RestTimer({ presets, trigger = 0 }: { presets: number[]; trigger
       setLeft(s);
       if (s === 0) {
         clearInterval(id);
-        try {
-          navigator.vibrate?.([200, 100, 200]);
-        } catch {
-          /* sin vibración */
-        }
+        alertRestDone();
       }
     }, 250);
     return () => clearInterval(id);
   }, [total, run]);
 
   const start = (s: number) => {
+    unlockAudio();
     end.current = Date.now() + s * 1000;
     setLeft(s);
     setTotal(s);

@@ -1,6 +1,6 @@
 ---
 tags: [logica]
-actualizado: 2026-12-02
+actualizado: 2026-12-24
 fuente: [src/lib/progression.ts, src/hooks/useBlock.ts]
 ---
 # Bloques y descargas
@@ -17,3 +17,6 @@ fuente: [src/lib/progression.ts, src/hooks/useBlock.ts]
 - Par: elevación frontal en polea + pájaros/face pull.
 
 7 series de 10–12 reps con 30–45 s. `fst7Allowed` solo fuera de arranque y descarga y para los ejercicios del bloque → [[Registro de series]].
+
+## 2026-12-24
+- `blockInfo` devuelve `first` (el primer registro) para reconocer después las sesiones hechas en descarga → [[Doble progresión]].

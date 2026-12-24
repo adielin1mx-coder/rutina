@@ -16,7 +16,7 @@ export function TopBar({ onSettings, settingsActive }: { onSettings: () => void;
   const { icon: Icon, text, cls } = SYNC[status];
   return (
     <header
-      className="sticky top-0 z-30 border-b border-white/5 bg-background/75 backdrop-blur-xl"
+      className="sticky top-0 z-30 border-b border-(--hairline) bg-background/75 backdrop-blur-xl"
       style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}
     >
       <div className="mx-auto flex h-14 max-w-3xl items-center justify-between px-4">

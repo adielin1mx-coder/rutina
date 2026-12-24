@@ -65,8 +65,8 @@ export function BottomDock({
     >
       <div className="relative w-full max-w-md">
         {/* Cápsula de vidrio con borde degradado */}
-        <div className="absolute inset-x-0 bottom-0 h-[68px] rounded-[28px] bg-gradient-to-b from-white/15 to-white/[0.03] p-px shadow-[0_24px_60px_-12px_rgb(0_0_0/0.9)]">
-          <div className="size-full rounded-[27px] bg-[#111113]/85 backdrop-blur-2xl" />
+        <div className="absolute inset-x-0 bottom-0 h-[68px] rounded-[28px] p-px shadow-[0_24px_60px_-12px_rgb(0_0_0/0.9)]" style={{ background: 'var(--dock-edge)' }}>
+          <div className="size-full rounded-[27px] bg-(--dock) backdrop-blur-2xl" />
         </div>
 
         <div className="relative grid h-[68px] grid-cols-5 items-center px-1.5">
@@ -104,7 +104,7 @@ function Tab({ id, active, onClick, badge = 0 }: { id: ViewId; active: boolean; 
       {active && (
         <motion.span
           layoutId="dock-pill"
-          className="absolute inset-0 rounded-[20px] bg-white/[0.07] ring-1 ring-white/10"
+          className="absolute inset-0 rounded-[20px] bg-(--dock-active) ring-1 ring-(--hairline)"
           transition={{ type: 'spring', stiffness: 420, damping: 32, mass: 0.8 }}
         >
           <span className="absolute inset-x-5 -bottom-px h-[2px] rounded-full bg-(--c) shadow-[0_0_10px_var(--c)]" />
@@ -158,11 +158,11 @@ function CenterButton({ active, onClick, letter, rest, progress, start }: { acti
         className="relative -mt-9 rounded-full transition-transform active:scale-95"
       >
         <span className={cn('absolute inset-1 rounded-full blur-xl transition-opacity', rest ? 'bg-foreground/10' : 'bg-(--c)/50', active ? 'opacity-100' : 'opacity-50')} />
-        <ProgressRing value={rest ? 0 : progress} size={72} stroke={4} color="var(--c)" track="rgb(255 255 255 / 0.12)" className="rounded-full bg-[#111113]">
+        <ProgressRing value={rest ? 0 : progress} size={72} stroke={4} color="var(--c)" track="var(--track)" className="rounded-full bg-surface">
           <span
             className={cn(
               'grid size-[58px] place-items-center rounded-full border transition-colors',
-              rest ? 'border-white/10 bg-surface-2' : active ? 'border-transparent bg-(--c) text-(--c-ink)' : 'border-(--c)/40 bg-(--c)/15 text-(--c)',
+              rest ? 'border-border bg-surface-2' : active ? 'border-transparent bg-(--c) text-(--c-ink)' : 'border-(--c)/40 bg-(--c)/15 text-(--c)',
             )}
           >
             <span className="flex flex-col items-center leading-none">

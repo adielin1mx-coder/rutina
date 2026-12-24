@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { PROGRAMS, type ProgramId } from '@/data/programas';
 import { isoDate } from './date';
+import { saveJson } from './storage';
 
 /*
  * Programa activo. Se guarda desde qué fecha rige cada uno, para que el mapa de calor
@@ -16,13 +17,7 @@ const KEY = 'rutina.programa.v1';
 const valid = (e: unknown): e is ProgramChangeEntry =>
   !!e && typeof (e as ProgramChangeEntry).desde === 'string' && (e as ProgramChangeEntry).id in PROGRAMS;
 
-const save = (log: ProgramChangeEntry[]) => {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(log));
-  } catch {
-    /* sin almacenamiento: vale para esta sesión */
-  }
-};
+const save = (log: ProgramChangeEntry[]) => saveJson(KEY, log);
 
 function load(): ProgramChangeEntry[] {
   try {
@@ -61,3 +56,13 @@ export function setProgram(id: ProgramId) {
 
 export const useProgram = () => useSyncExternalStore(subscribe, activeProgram);
 export const useProgramLog = () => useSyncExternalStore(subscribe, () => log);
+
+/** Programas guardados, para el respaldo. */
+export const exportProgramLog = () => log;
+export function importProgramLog(raw: unknown) {
+  const next = Array.isArray(raw) ? raw.filter(valid).sort((a, b) => a.desde.localeCompare(b.desde)) : [];
+  if (!next.length) return;
+  log = next;
+  save(log);
+  listeners.forEach((l) => l());
+}

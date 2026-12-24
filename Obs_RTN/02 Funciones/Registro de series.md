@@ -1,6 +1,6 @@
 ---
 tags: [funcion]
-actualizado: 2026-12-11
+actualizado: 2026-12-24
 fuente: [src/features/log/SetLogger.tsx, src/features/log/RestTimer.tsx, src/features/log/CurrentWeight.tsx, src/features/log/AdviceBadge.tsx]
 ---
 # Registro de series
@@ -25,3 +25,6 @@ Drawer (`SetLogger`, Base UI) para **corregir** lo registrado hoy (botón "Edita
 ## 2026-12-11
 - La mancuerna cae al piso al cambiar de peso, siempre dentro del recuadro: la ligera rebota, la pesada cae en seco, sacude el piso y levanta polvo (`dropMotion` en `lib/equipment.ts`).
 - "Con barra V" y "Con barra ancha" son agarres de polea: ya no suman 20 kg ni muestran discos.
+
+## 2026-12-24
+- Al editar una sesión se abre en la unidad en que se guardó; cambiar kg/lb convierte los pesos.

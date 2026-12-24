@@ -1,6 +1,10 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { LoggerSkeleton, ViewSkeleton } from '@/components/Skeleton';
+import { ErrorBoundary } from '@/components/ErrorBoundary';
+import { Notices } from '@/components/Notices';
+import { StyleBackdrop } from '@/components/StyleArt';
+import { StyleFx } from '@/components/StyleFx';
 import { Toaster } from '@/components/ui/sonner';
 import { exerciseById } from '@/data/catalog';
 import type { Exercise } from '@/data/rutina';
@@ -122,6 +126,7 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
     <LoggerContext.Provider value={logger}>
+      <StyleBackdrop />
       <TopBar onSettings={() => setView('ajustes')} settingsActive={view === 'ajustes'} />
       <main className="pb-safe mx-auto max-w-3xl px-4 pt-5">
         <AnimatePresence mode="wait">
@@ -132,6 +137,7 @@ export default function App() {
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
           >
+            <ErrorBoundary key={view} onReset={() => setView('hoy')}>
             {view === 'hoy' && <TodayView today={today} block={block} onOpenDay={openDay} onMeals={() => setView('comidas')} />}
             <Suspense fallback={fallback}>
               {view === 'semana' && <WeekView now={today} selected={selectedDay} onSelect={setSelectedDay} block={block} />}
@@ -140,6 +146,7 @@ export default function App() {
               {view === 'guia' && <GuideView />}
               {view === 'ajustes' && <SettingsView />}
             </Suspense>
+            </ErrorBoundary>
           </motion.div>
         </AnimatePresence>
       </main>
@@ -151,9 +158,11 @@ export default function App() {
       )}
       {workout?.open && (
         <Suspense fallback={<div className="fixed inset-0 z-50 bg-background p-4 pt-20"><ViewSkeleton /></div>}>
-          <WorkoutView block={block} today={today} />
+          <WorkoutView />
         </Suspense>
       )}
+      <Notices />
+      <StyleFx />
       <Toaster />
       {welcome && <WelcomeSplash today={today} onDone={endWelcome} />}
     </LoggerContext.Provider>

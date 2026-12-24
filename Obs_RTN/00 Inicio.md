@@ -1,6 +1,6 @@
 ---
 tags: [moc]
-actualizado: 2026-12-02
+actualizado: 2026-12-24
 ---
 # Rutina — Memoria del proyecto
 
@@ -9,6 +9,8 @@ App web personal de entrenamiento: rutina **Upper/Lower + PPL de 5 días**, regi
 **En vivo:** https://adielin1mx-coder.github.io/rutina/
 
 > [!info] Estado actual
+> 2026-12-24 (sin commit ni deploy todavía): progresión corregida, historial protegido, calentamiento, análisis semanal y [[ADR-010 Estilos visuales|cinco estilos]]. Detalle en [[2026-12-24]].
+>
 > 2026-12-02 (sin commit ni deploy todavía): cruces en polea y pec deck agregados, [[Variantes rotativas]], mejoras de diseño 1–10, PWA sin conexión y [[Figuras anatomy]]. Pendiente: publicar `Code.gs` v3 ([[Actualizar Code.gs]]) y desplegar.
 
 ## Semana
@@ -40,6 +42,7 @@ App web personal de entrenamiento: rutina **Upper/Lower + PPL de 5 días**, regi
 - [[ADR-001 Datos locales con Sheet opcional]] · [[ADR-002 Vistas por estado sin router]] · [[ADR-003 GitHub Pages en rutina]] · [[ADR-004 Rutina base intacta]] · [[ADR-005 Apps Script con text-plain]] · [[ADR-006 Variantes rotativas mixtas]] · [[ADR-007 Registro lineal obligatorio]]
 - [[ADR-008 Programas por prioridad y OG]]
 - [[ADR-009 Rangos por músculo]]
+- [[ADR-010 Estilos visuales]]
 
 ### Operación
 - [[Ejecutar en desarrollo]] · [[Pruebas]] · [[Despliegue]] · [[Actualizar Code.gs]]

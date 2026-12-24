@@ -1,9 +1,13 @@
 import { Toaster as Sonner, type ToasterProps } from 'sonner';
 import { CircleCheckIcon, InfoIcon, TriangleAlertIcon, OctagonXIcon, Loader2Icon } from 'lucide-react';
+import { ESTILOS } from '@/data/estilos';
+import { usePrefs } from '@/lib/theme';
 
-const Toaster = (props: ToasterProps) => (
+const Toaster = (props: ToasterProps) => {
+  const { scheme } = ESTILOS[usePrefs().style];
+  return (
   <Sonner
-    theme="dark"
+    theme={scheme}
     position="top-center"
     className="toaster group"
     icons={{
@@ -23,6 +27,7 @@ const Toaster = (props: ToasterProps) => (
     }
     {...props}
   />
-);
+  );
+};
 
 export { Toaster };

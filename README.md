@@ -26,7 +26,11 @@ App personal de entrenamiento: rutina Upper/Lower + PPL de 5 días, registro de 
 - **Bloques:** semanas 1–2 de arranque (RIR 1–2), descarga cada 6 semanas y una recomendación de FST-7 por bloque.
 - **Recomendaciones opcionales:** ejercicios extra al final de algunos días (rueda abdominal, curl inverso, laterales, talones el miércoles como alternativa, curl de muñeca y Pallof press), en su propio color. Si las registras, cuentan como hechas: Progreso muestra cuántas hiciste esta semana y las últimas 6 semanas de cada una. Se ocultan desde Ajustes.
 - **Comidas:** un checklist diario de tus comidas (sin indicaciones de qué comer) con racha, promedio semanal y los últimos 7 días. Puedes renombrar, agregar o quitar comidas.
-- **Bienvenida y colores:** al abrir la app aparece un saludo animado (anime.js) con la frase del día. En Ajustes › Apariencia eliges el color de los días de hipertrofia (L–X) y de fuerza (J–V) y tu nombre.
+- **Calentamiento:** en el primer ejercicio del día, series de aproximación con los discos por lado.
+- **Análisis semanal:** en Progreso › Semana, series por músculo contra tu meta, récords, ejercicios estancados o saltados y hasta 3 ajustes.
+- **Estilos:** en Ajustes eliges Gimnasio, Manga, Shonen, Mecha o Sakura, y guardas los tuyos con tus colores.
+- **Respaldo:** exporta e importa todo en un archivo, sin la URL ni el token.
+- **Bienvenida y colores:** al abrir la app aparece un saludo animado (anime.js) con la frase del día. En Ajustes eliges el color de los días de hipertrofia (L–X) y de fuerza (J–V) y tu nombre.
 - **Sincronización:** los datos se guardan en el navegador y, opcionalmente, en una Google Sheet de tu Drive.
 
 ## Conectar Google Sheets
@@ -46,7 +50,7 @@ El script guarda las series en la hoja "Registro" (con la columna `variante` des
 ```bash
 npm install
 npm run dev      # http://localhost:5173/rutina/
-npm test         # pruebas de la lógica de progresión
+npm test         # pruebas de la lógica
 npm run deploy   # build + publicar en la rama gh-pages
 ```
 

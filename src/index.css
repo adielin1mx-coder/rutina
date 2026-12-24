@@ -2,14 +2,15 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/geist";
+@import "./styles/estilos.css";
 
 @custom-variant dark (&:is(.dark *));
 
 /* Oscuro de gimnasio: grafito, rojo de marca para acciones; fuerza en naranja para no confundirse con los errores. */
 @theme inline {
   --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
-  --font-heading: 'Big Shoulders Display', 'Arial Narrow', sans-serif;
-  --font-display: 'Big Shoulders Display', 'Arial Narrow', sans-serif;
+  --font-heading: var(--style-display);
+  --font-display: var(--style-display);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -50,7 +51,9 @@
   --radius-3xl: calc(var(--radius) * 2.2);
 }
 
-:root {
+/* :where no suma especificidad: el estilo activo en <html> siempre gana a estos valores. */
+:where(:root),
+[data-style='gimnasio'] {
   color-scheme: dark;
   --background: #0a0a0b;
   --foreground: #f4f1ef;
@@ -61,14 +64,8 @@
   --popover: #141416;
   --popover-foreground: #f4f1ef;
   --neon: #ff2d2d;
+  --neon-ink: #ffffff;
   --neon-soft: rgb(255 45 45 / 0.14);
-  /* Tipo de día (personalizable en Ajustes) */
-  --hyp: #a855f7;
-  --str: #f2640f;
-  --hyp-ink: #ffffff;
-  --str-ink: #ffffff;
-  --rec: #0aa8c2;
-  --rec-ink: #ffffff;
   --ok: #3ddc84;
   --warn: #ffb020;
   --primary: #ff2d2d;
@@ -89,6 +86,26 @@
   --chart-4: #ffb020;
   --chart-5: #3ddc84;
   --radius: 0.875rem;
+  /* Piezas que cambian con el estilo: líneas finas, dock, anillo y letra de títulos */
+  --hairline: rgb(255 255 255 / 0.05);
+  --dock: rgb(17 17 19 / 0.85);
+  --dock-edge: linear-gradient(to bottom, rgb(255 255 255 / 0.15), rgb(255 255 255 / 0.03));
+  --dock-active: rgb(255 255 255 / 0.07);
+  --track: rgb(255 255 255 / 0.12);
+  --plate-edge: var(--popover);
+  --style-display: 'Big Shoulders Display', 'Arial Narrow', sans-serif;
+  --display-spacing: normal;
+  --display-lean: normal;
+}
+
+/* Colores del tipo de día de fábrica; el usuario los cambia por estilo (lib/theme.ts). */
+:root {
+  --hyp: #a855f7;
+  --str: #f2640f;
+  --hyp-ink: #ffffff;
+  --str-ink: #ffffff;
+  --rec: #0aa8c2;
+  --rec-ink: #ffffff;
 }
 
 @layer base {
@@ -112,9 +129,10 @@
 }
 
 @layer utilities {
-  .font-display { font-family: var(--font-display); }
+  /* Las fuentes de título traen un solo grosor: sin negrita artificial. */
+  .font-display { font-family: var(--style-display); letter-spacing: var(--display-spacing); font-synthesis: style; font-style: var(--display-lean); }
   .tabular { font-variant-numeric: tabular-nums; }
-  .glow { box-shadow: 0 0 0 1px rgb(255 45 45 / 0.5), 0 0 28px -4px rgb(255 45 45 / 0.55); }
+  .glow { box-shadow: 0 0 0 1px color-mix(in srgb, var(--neon) 50%, transparent), 0 0 28px -4px color-mix(in srgb, var(--neon) 55%, transparent); }
   .text-glow { text-shadow: 0 0 28px color-mix(in srgb, var(--c, var(--neon)) 45%, transparent); }
   .no-scrollbar { scrollbar-width: none; }
   .no-scrollbar::-webkit-scrollbar { display: none; }

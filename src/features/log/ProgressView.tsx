@@ -25,21 +25,26 @@ import { HistoryChart } from './HistoryChart';
 import { BlockBanner } from '@/features/today/TodayView';
 import { typeOf, typeVars, usePrefs } from '@/lib/theme';
 
+const WeekReport = lazy(() => import('./WeekReport').then((m) => ({ default: m.WeekReport })));
 const MusclesView = lazy(() => import('@/features/body/MusclesView'));
 
 const TABS = [
+  ['semana', 'Semana'],
   ['musculos', 'Músculos'],
   ['registro', 'Registro'],
 ] as const;
 type Tab = (typeof TABS)[number][0];
 
-/** Progreso: el rango de cada músculo y el registro de pesos. `?tab=registro` abre el registro. */
+/** Progreso: análisis de la semana, rango de cada músculo y registro de pesos. `?tab=semana` o `?tab=registro` abre esa pestaña. */
 export function ProgressView({ block, today }: { block: Block; today: Date }) {
-  const [tab, setTab] = useState<Tab>(() => (new URLSearchParams(window.location.search).get('tab') === 'registro' ? 'registro' : 'musculos'));
+  const [tab, setTab] = useState<Tab>(() => {
+    const asked = new URLSearchParams(window.location.search).get('tab');
+    return TABS.find(([id]) => id === asked)?.[0] ?? 'musculos';
+  });
   return (
     <div className="space-y-6">
       <h1 className="font-display text-[clamp(52px,13vw,88px)] leading-[0.85] font-black uppercase">Progreso</h1>
-      <div role="tablist" aria-label="Progreso" className="grid grid-cols-2 rounded-xl border bg-surface p-1">
+      <div role="tablist" aria-label="Progreso" className="grid grid-cols-3 rounded-xl border bg-surface p-1">
         {TABS.map(([id, label]) => (
           <button
             key={id}
@@ -52,7 +57,11 @@ export function ProgressView({ block, today }: { block: Block; today: Date }) {
           </button>
         ))}
       </div>
-      {tab === 'musculos' ? (
+      {tab === 'semana' ? (
+        <Suspense fallback={<ViewSkeleton />}>
+          <WeekReport today={today} />
+        </Suspense>
+      ) : tab === 'musculos' ? (
         <Suspense fallback={<ViewSkeleton />}>
           <MusclesView today={today} />
         </Suspense>
@@ -212,7 +221,7 @@ function LogTab({ block, today }: { block: Block; today: Date }) {
 function ProgressRow({ ex, rec, block, open, onToggle }: { ex: Exercise; rec: boolean; block: Block; open: boolean; onToggle: () => void }) {
   const { variant, count, vex, history: h } = useVariant(ex, block);
   const adv = advise(vex, h, block);
-  const trend = weightTrend(h);
+  const trend = weightTrend(h, block.first);
   return (
     <li>
       <button onClick={onToggle} aria-expanded={open} className="flex w-full items-center gap-3 px-4 py-3 text-left">
@@ -228,7 +237,7 @@ function ProgressRow({ ex, rec, block, open, onToggle }: { ex: Exercise; rec: bo
           )}
           {trend ? (
             <span className="mt-1 block">
-              <CurrentWeight compact trend={trend} reps={h[0].sets.map((s) => s.reps)} />
+              <CurrentWeight compact trend={trend} reps={trend.reps} />
             </span>
           ) : (
             <span className="tabular text-[13px] text-muted-foreground">{`${ex.sets} × ${ex.reps.join('–')}, sin registros de esta variante`}</span>

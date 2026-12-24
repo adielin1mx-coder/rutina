@@ -1,0 +1,212 @@
+/*
+ * Estilos visuales. Cada bloque solo cambia variables y detalles de forma, así que `data-style`
+ * funciona en <html> (toda la app) y en cualquier caja (las miniaturas de Ajustes).
+ * El estilo Gimnasio es el de index.css.
+ */
+
+/* ---------- Manga: papel y tinta ---------- */
+[data-style='manga'] {
+  color-scheme: light;
+  --background: #f6f2e9;
+  --foreground: #16130f;
+  --surface: #fffdf8;
+  --surface-2: #ece6d8;
+  --card: #fffdf8;
+  --card-foreground: #16130f;
+  --popover: #fffdf8;
+  --popover-foreground: #16130f;
+  --neon: #c81e1e;
+  --neon-ink: #ffffff;
+  --neon-soft: rgb(200 30 30 / 0.09);
+  --ok: #15703a;
+  --warn: #8f4a00;
+  --primary: #c81e1e;
+  --primary-foreground: #ffffff;
+  --secondary: #ece6d8;
+  --secondary-foreground: #16130f;
+  --muted: #ece6d8;
+  --muted-foreground: #5c554a;
+  --accent: #ece6d8;
+  --accent-foreground: #16130f;
+  --destructive: #a11212;
+  --border: #16130f;
+  --input: #16130f;
+  --ring: #c81e1e;
+  --chart-1: #c81e1e;
+  --chart-2: #16130f;
+  --chart-3: #6b6357;
+  --chart-4: #8f4a00;
+  --chart-5: #15703a;
+  --hairline: #16130f;
+  --dock: #fffdf8;
+  --dock-edge: #16130f;
+  --dock-active: rgb(22 19 15 / 0.08);
+  --track: rgb(22 19 15 / 0.18);
+  --plate-edge: var(--foreground);
+  --radius: 0.4rem;
+  --style-display: 'Bangers', 'Arial Narrow', sans-serif;
+  --display-spacing: 0.025em;
+}
+/* Viñetas: borde de tinta grueso en paneles y sombra dura, como recortadas. */
+[data-style='manga'] .grain { box-shadow: 4px 4px 0 var(--foreground); }
+[data-style='manga'] :is(section, article, header).border,
+[data-style='manga'] .grain { border-width: 2.5px; border-color: var(--foreground); }
+[data-style='manga'] .grain::after {
+  opacity: 0.13;
+  background-image: radial-gradient(var(--foreground) 1.1px, transparent 1.4px);
+  background-size: 7px 7px;
+  mask-image: linear-gradient(215deg, #000, transparent 42%);
+}
+[data-style='manga'] .text-glow { text-shadow: 3px 3px 0 color-mix(in srgb, var(--c, var(--neon)) 35%, transparent); }
+
+/* Sobre papel, un halo se ve como mancha. */
+[data-style='manga'] header .bg-neon { box-shadow: none; }
+
+/* ---------- Shonen: energía ---------- */
+[data-style='shonen'] {
+  color-scheme: dark;
+  --background: #0a1030;
+  --foreground: #fdf6e3;
+  --surface: #121a45;
+  --surface-2: #1b2559;
+  --card: #121a45;
+  --card-foreground: #fdf6e3;
+  --popover: #141d4b;
+  --popover-foreground: #fdf6e3;
+  --neon: #ffb21a;
+  --neon-ink: #1a1000;
+  --neon-soft: rgb(255 178 26 / 0.14);
+  --ok: #5ee68d;
+  --warn: #ffd34d;
+  --primary: #ffb21a;
+  --primary-foreground: #1a1000;
+  --secondary: #1b2559;
+  --secondary-foreground: #fdf6e3;
+  --muted: #1b2559;
+  --muted-foreground: #aab4dd;
+  --accent: #1b2559;
+  --accent-foreground: #fdf6e3;
+  --destructive: #ff7b85;
+  --border: rgb(150 172 255 / 0.22);
+  --input: rgb(150 172 255 / 0.32);
+  --ring: #ffb21a;
+  --chart-1: #ffb21a;
+  --chart-2: #fdf6e3;
+  --chart-3: #aab4dd;
+  --chart-4: #ffd34d;
+  --chart-5: #5ee68d;
+  --hairline: rgb(150 172 255 / 0.16);
+  --dock: rgb(15 22 60 / 0.92);
+  --dock-edge: rgb(255 178 26 / 0.45);
+  --dock-active: rgb(255 255 255 / 0.09);
+  --track: rgb(255 255 255 / 0.16);
+  --radius: 0.7rem;
+  --style-display: 'Anton', 'Arial Narrow', sans-serif;
+  --display-lean: italic;
+}
+[data-style='shonen'] .grain::after {
+  opacity: 0.09;
+  background-image: repeating-linear-gradient(112deg, var(--neon) 0 2px, transparent 2px 17px);
+  mask-image: linear-gradient(200deg, #000, transparent 48%);
+}
+
+/* ---------- Mecha: cabina ---------- */
+[data-style='mecha'] {
+  color-scheme: dark;
+  --background: #070b10;
+  --foreground: #e6f6fa;
+  --surface: #0e151d;
+  --surface-2: #16212c;
+  --card: #0e151d;
+  --card-foreground: #e6f6fa;
+  --popover: #101922;
+  --popover-foreground: #e6f6fa;
+  --neon: #1fd6e6;
+  --neon-ink: #031216;
+  --neon-soft: rgb(31 214 230 / 0.12);
+  --ok: #38e08b;
+  --warn: #ffc93d;
+  --primary: #1fd6e6;
+  --primary-foreground: #031216;
+  --secondary: #16212c;
+  --secondary-foreground: #e6f6fa;
+  --muted: #16212c;
+  --muted-foreground: #8fa6b3;
+  --accent: #16212c;
+  --accent-foreground: #e6f6fa;
+  --destructive: #ff6b6b;
+  --border: rgb(31 214 230 / 0.24);
+  --input: rgb(31 214 230 / 0.36);
+  --ring: #1fd6e6;
+  --chart-1: #1fd6e6;
+  --chart-2: #e6f6fa;
+  --chart-3: #8fa6b3;
+  --chart-4: #ffc93d;
+  --chart-5: #38e08b;
+  --hairline: rgb(31 214 230 / 0.2);
+  --dock: rgb(10 16 22 / 0.94);
+  --dock-edge: rgb(31 214 230 / 0.5);
+  --dock-active: rgb(31 214 230 / 0.12);
+  --track: rgb(31 214 230 / 0.18);
+  --radius: 0.5rem;
+  --style-display: 'Saira Extra Condensed', 'Arial Narrow', sans-serif;
+}
+/* Esquinas cortadas donde el navegador las soporta; en los demás quedan con radio corto. */
+[data-style='mecha'] :is(.rounded-md, .rounded-lg, .rounded-xl, .rounded-2xl, .rounded-3xl, .grain) { corner-shape: bevel; }
+[data-style='mecha'] [data-style]:not([data-style='mecha']),
+[data-style='mecha'] [data-style]:not([data-style='mecha']) * { corner-shape: round; }
+[data-style='mecha'] .grain::after {
+  opacity: 0.16;
+  background-image: linear-gradient(var(--neon) 1px, transparent 1px), linear-gradient(90deg, var(--neon) 1px, transparent 1px);
+  background-size: 22px 22px;
+  mask-image: linear-gradient(205deg, #000, transparent 45%);
+}
+
+/* ---------- Sakura: noche de luna ---------- */
+[data-style='sakura'] {
+  color-scheme: dark;
+  --background: #150f26;
+  --foreground: #fbeff6;
+  --surface: #1f1836;
+  --surface-2: #2a2147;
+  --card: #1f1836;
+  --card-foreground: #fbeff6;
+  --popover: #231b3d;
+  --popover-foreground: #fbeff6;
+  --neon: #ff9ecb;
+  --neon-ink: #2a0b1c;
+  --neon-soft: rgb(255 158 203 / 0.13);
+  --ok: #8fe0a8;
+  --warn: #ffd48a;
+  --primary: #ff9ecb;
+  --primary-foreground: #2a0b1c;
+  --secondary: #2a2147;
+  --secondary-foreground: #fbeff6;
+  --muted: #2a2147;
+  --muted-foreground: #b7a8cf;
+  --accent: #2a2147;
+  --accent-foreground: #fbeff6;
+  --destructive: #ff8a94;
+  --border: rgb(255 190 224 / 0.18);
+  --input: rgb(255 190 224 / 0.28);
+  --ring: #ff9ecb;
+  --chart-1: #ff9ecb;
+  --chart-2: #fbeff6;
+  --chart-3: #b7a8cf;
+  --chart-4: #ffd48a;
+  --chart-5: #8fe0a8;
+  --hairline: rgb(255 190 224 / 0.13);
+  --dock: rgb(31 24 54 / 0.92);
+  --dock-edge: rgb(255 158 203 / 0.4);
+  --dock-active: rgb(255 255 255 / 0.08);
+  --track: rgb(255 255 255 / 0.15);
+  --radius: 1.15rem;
+  --style-display: 'Dosis', 'Arial Rounded MT Bold', sans-serif;
+}
+[data-style='sakura'] .grain::after {
+  opacity: 0.5;
+  background-image: radial-gradient(closest-side, rgb(255 158 203 / 0.22), transparent);
+  background-size: 15rem 15rem;
+  background-position: calc(100% + 6rem) -7rem;
+  background-repeat: no-repeat;
+}

@@ -52,7 +52,7 @@ export function WeekView({ now, selected, onSelect, block }: { now: Date; select
             <span className="font-display text-[clamp(64px,15vw,104px)] leading-[0.78] font-black text-(--c)">{w.short}</span>
             <div className="min-w-0">
               {day && (
-                <span className="mb-1 inline-block rounded-md bg-(--c) px-2 py-0.5 text-[11px] font-boldr text-(--c-ink)">
+                <span className="mb-1 inline-block rounded-md bg-(--c) px-2 py-0.5 text-[11px] font-bold text-(--c-ink)">
                   {TYPE_LABEL[typeOf(day)].long}
                 </span>
               )}

@@ -3,7 +3,7 @@ import { DAYS, exerciseById } from '@/data/rutina';
 import { recsFor } from '@/data/recomendaciones';
 import type { Session } from './progression';
 import { setPlan } from './setPlan';
-import { clock, elapsedMs, pausedSummary, restLeft, stepMs, prefillRir, rowReady, rowsComplete, summaryOf, workoutPlan, type Row, type Workout } from './workout';
+import { clock, convertRows, elapsedMs, isAlive, pausedSummary, restLeft, stepMs, prefillRir, rowReady, rowsComplete, summaryOf, workoutPlan, type Row, type Workout } from './workout';
 
 const row = (w: string, reps: string, rir: string, done = false): Row => ({ w, reps, rir, done });
 
@@ -83,5 +83,26 @@ describe('cronómetros', () => {
   it('formato', () => {
     expect(clock(65_000)).toBe('1:05');
     expect(clock(3_725_000)).toBe('1:02:05');
+  });
+});
+
+describe('entrenamiento que cruza la medianoche', () => {
+  const at = (h: number, d = 21) => new Date(2026, 11, d, h).getTime();
+  const w = { date: '2026-12-21', dayId: 'empuje', startedAt: at(23), lastActiveAt: at(23), index: 0, phase: 'main', skipped: {}, drafts: {}, open: true } as Workout;
+  it('sigue vivo hasta 6 h después de la última acción', () => {
+    expect(isAlive(w, '2026-12-22', at(1, 22))).toBe(true);
+    expect(isAlive(w, '2026-12-22', at(6, 22))).toBe(false);
+  });
+  it('el mismo día no caduca y un resumen cerrado no pasa de día', () => {
+    expect(isAlive(w, '2026-12-21', at(23) + 1e9)).toBe(true);
+    expect(isAlive({ ...w, phase: 'summary', open: false }, '2026-12-22', at(1, 22))).toBe(false);
+  });
+});
+
+describe('convertRows', () => {
+  it('convierte el peso y respeta lo vacío', () => {
+    const rows = [{ w: '20', reps: '10', rir: '1' }, { w: '', reps: '', rir: '' }];
+    expect(convertRows(rows, 'kg', 'lb', 'dumbbell').map((r) => r.w)).toEqual(['45', '']);
+    expect(convertRows(rows, 'kg', 'kg', 'dumbbell')).toBe(rows);
   });
 });

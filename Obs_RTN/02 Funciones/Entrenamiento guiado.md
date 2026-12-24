@@ -1,7 +1,7 @@
 ---
 tags: [funcion]
-actualizado: 2026-12-11
-fuente: [src/features/workout/WorkoutView.tsx, src/features/workout/StartWorkout.tsx, src/lib/workout.ts, src/lib/workout.test.ts, src/features/log/set-editor.tsx]
+actualizado: 2026-12-24
+fuente: [src/features/workout/WorkoutView.tsx, src/features/workout/StartWorkout.tsx, src/lib/workout.ts, src/lib/workout.test.ts, src/features/log/set-editor.tsx, src/features/workout/ExerciseStep.tsx, src/features/workout/WarmupCard.tsx, src/features/workout/SummaryView.tsx, src/lib/warmup.ts, src/hooks/useWakeLock.ts, src/lib/beep.ts]
 ---
 # Entrenamiento guiado
 
@@ -19,7 +19,7 @@ Registrar ya no se hace desde las tarjetas: [[Hoy]] es **vista previa** y el bot
 7. **Resumen**: minutos, ejercicios, series, volumen (peso × reps), récords de e1RM contra la misma variante y saltados.
 
 ## Detalles
-- **Pausar** cierra la pantalla; todo lo escrito queda en `rutina.workout.v1` y se retoma. Un entrenamiento de otro día se descarta solo.
+- **Pausar** cierra la pantalla; todo lo escrito queda en `rutina.workout.v1` y se retoma. Uno sin actividad por más de 6 h se descarta solo.
 - Con uno pausado se puede iniciar otro: pregunta "Volver a…" o "Empezar…" (el pausado se cierra; lo registrado se queda). Debajo del botón se ve "Jalón pausado: 3 de 8 · Continuar".
 - Desde [[Semana]] se puede "Hacer este entrenamiento hoy" con otro día (se registra con la fecha de hoy).
 - Lo hecho hoy se corrige con "Editar" en la tarjeta (abre [[Registro de series]]).
@@ -30,3 +30,11 @@ Registrar ya no se hace desde las tarjetas: [[Hoy]] es **vista previa** y el bot
 - Se inicia con el **botón central** del dock: desde otra vista lleva a Hoy y en Hoy inicia, continúa o abre el resumen (`hooks/useStartWorkout.tsx`). En descanso abre la próxima sesión. Semana conserva su botón para hacer otro día.
 - Cada serie muestra su meta de RIR y, en la última, la técnica (drop set, parciales o myo-reps) con su instrucción. En arranque y descarga ya no se precarga RIR 0.
 - "Cómo se hace" abre la figura del movimiento → [[Figuras anatomy]].
+
+## 2026-12-24
+- **Calentamiento** (`lib/warmup.ts`, `WarmupCard`): en el primer ejercicio del día, series al 50, 70 y 85% con los discos por lado. No se guardan ni cuentan como trabajo.
+- **Medianoche**: la sesión sigue viva 6 h después de la última actividad; la fecha y el bloque salen del día en que empezó.
+- **Pantalla encendida** mientras está abierto (`hooks/useWakeLock.ts`), si el navegador lo permite. El sonido del descanso se activa al marcar la serie; con el teléfono bloqueado no se garantiza.
+- **Cambiar kg/lb** convierte los pesos ya escritos al incremento real.
+- Cada estilo tiene su efecto al marcar serie, lograr récord y terminar (`StyleFx`); no se muestra con "reducir movimiento".
+- La pantalla se dividió en `ExerciseStep`, `SkipSheet`, `RecsChooser` y `SummaryView`.
