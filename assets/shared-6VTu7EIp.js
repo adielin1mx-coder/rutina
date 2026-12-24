@@ -1,0 +1,1 @@
+import{j}from"./react-CLswsww6.js";const c=(t,s=37)=>t*s%11/11,e=({x:t,y:s,size:a,opacity:r,children:o})=>j.jsx("g",{transform:`translate(${t-a/2} ${s-a/2}) scale(${a/100})`,opacity:r,children:o});export{e as P,c as j};
