@@ -20,6 +20,11 @@ describe('ajustes guardados', () => {
     expect(sanitizePrefs({ ...p, v: 3 })).toEqual(p);
     expect(sanitizePrefs('basura').style).toBe('gimnasio');
   });
+  it('efectos: completos y sin sonido si no hay nada guardado; lo inválido se descarta', () => {
+    expect(sanitizePrefs({ v: 3, style: 'zoro' })).toMatchObject({ fx: 'full', fxSound: false });
+    expect(sanitizePrefs({ v: 3, fx: 'moments', fxSound: true })).toMatchObject({ fx: 'moments', fxSound: true });
+    expect(sanitizePrefs({ v: 3, fx: 'todo', fxSound: 'sí' })).toMatchObject({ fx: 'full', fxSound: false });
+  });
   it('estilos retirados: el activo pasa a Gimnasio y los propios conservan nombre y colores', () => {
     const tones = { hyp: '#7c3aed', str: '#c2410c', rec: '#00789a' };
     const p = sanitizePrefs({ v: 3, style: 'manga', colors: { manga: tones }, saved: [{ id: 'e1', name: 'Tinta', base: 'manga', tones }] });

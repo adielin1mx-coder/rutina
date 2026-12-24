@@ -67,7 +67,7 @@ export function WorkoutView() {
 
   return (
     <div ref={scroller} className="fixed inset-0 z-50 overflow-y-auto bg-background" style={typeVars(typeOf(day))} role="dialog" aria-modal="true" aria-label={`Entrenamiento de ${day.title}`}>
-      <StyleBackdrop />
+      <StyleBackdrop calm />
       <header className="sticky top-0 z-10 border-b border-(--hairline) bg-background/85 backdrop-blur-xl" style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}>
         <div className="mx-auto flex h-16 max-w-xl items-center justify-between gap-3 px-4">
           <div className="min-w-0">

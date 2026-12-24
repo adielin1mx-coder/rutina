@@ -16,7 +16,7 @@ const VIEWS = [
 
 /**
  * El cuerpo de frente y de espalda, sacado de un atlas anatómico 3D (figures/cuerpo.mjs). Cada músculo se pinta
- * con el metal de su rango y encima va una sola imagen con las luces y sombras reales; oro, platino y diamante
+ * con el metal de su rango y encima va una sola imagen con las luces, sombras y líneas; oro, platino y diamante
  * llevan además un destello que los recorre.
  */
 export function BodyMap({ ranks, selected, onSelect }: { ranks: Ranks; selected: MuscleId | null; onSelect: (m: MuscleId) => void }) {

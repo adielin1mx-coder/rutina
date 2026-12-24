@@ -23,3 +23,6 @@ Figuras: `npm run figuras` y los scripts de la skill anatomy → [[Figuras anato
 
 No hay pruebas de componentes; la UI se revisa a mano con los parámetros de [[Ejecutar en desarrollo]].
 `npm run build` corre `tsc -b` antes de Vite: también sirve de chequeo de tipos.
+
+## Efectos de los estilos (2026-12-24)
+Al cambiar una escena, revisar: tira de cuadros a 390 y 1280 px, contraste del texto sobre el fondo vivo (4.5 o más), destellos (máximo 3 por segundo), que se salte con un toque, sin WebGL y con "reducir movimiento". `theme.test.ts` cubre los ajustes. Falta siempre la prueba en un teléfono real: fluidez y batería.

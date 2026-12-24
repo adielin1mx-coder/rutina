@@ -28,7 +28,7 @@ App personal de entrenamiento: rutina Upper/Lower + PPL de 5 días, registro de 
 - **Comidas:** un checklist diario de tus comidas (sin indicaciones de qué comer) con racha, promedio semanal y los últimos 7 días. Puedes renombrar, agregar o quitar comidas.
 - **Calentamiento:** en el primer ejercicio del día, series de aproximación con los discos por lado.
 - **Análisis semanal:** en Progreso › Semana, series por músculo contra tu meta, récords, ejercicios estancados o saltados y hasta 3 ajustes.
-- **Estilos:** en Ajustes eliges Gimnasio, Berserk, Uchiha, Uzumaki, Zoro, Piratas, Marina, Titanes, Exploradores o Alquimista, y guardas los tuyos con tus colores.
+- **Estilos:** en Ajustes eliges Gimnasio, Berserk, Uchiha, Uzumaki, Zoro, Piratas, Marina, Titanes, Exploradores o Alquimista, y guardas los tuyos con tus colores. Los de series tienen fondo vivo, escenas animadas y sonido opcional; se pueden bajar o apagar.
 - **Respaldo:** exporta e importa todo en un archivo, sin la URL ni el token.
 - **Bienvenida y colores:** al abrir la app aparece un saludo animado (anime.js) con la frase del día. En Ajustes eliges el color de los días de hipertrofia (L–X) y de fuerza (J–V) y tu nombre.
 - **Sincronización:** los datos se guardan en el navegador y, opcionalmente, en una Google Sheet de tu Drive.
@@ -64,7 +64,7 @@ Las variantes de cada ejercicio rotan solas: los pesados cambian con cada bloque
 
 ## Créditos y avisos
 
-- **Cuerpo de los rangos:** adaptado de [Z-Anatomy](https://github.com/Z-Anatomy/Models-of-human-anatomy) y BodyParts3D (© The Database Center for Life Science). Esas figuras se comparten con licencia CC BY-SA 4.0; el detalle está en [`figures/cuerpo/LICENCIA.md`](figures/cuerpo/LICENCIA.md). Se regeneran con `npm run figuras:cuerpo`.
+- **Cuerpo de los rangos:** adaptado de [Z-Anatomy](https://github.com/Z-Anatomy/Models-of-human-anatomy) y BodyParts3D (© The Database Center for Life Science). Esas figuras se comparten con licencia CC BY-SA 4.0; el detalle está en [`figures/cuerpo/LICENCIA.md`](figures/cuerpo/LICENCIA.md). Se regeneran con `npm run figuras:cuerpo` y `npm run figuras:titan` (el coloso del estilo Titanes).
 - **Estilos de series:** homenaje de fan sin fines comerciales ni afiliación con los autores o editoriales. Los símbolos pertenecen a sus titulares.
 
 Rutina construida con los principios públicos de Jeff Nippard; no es copia de un programa pagado suyo. La sección FST-7 se basa en el método de Hany Rambod.

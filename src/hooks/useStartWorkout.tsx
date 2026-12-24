@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import type { Day } from '@/data/rutina';
 import { dayOf } from '@/data/programas';
 import { isoDate } from '@/lib/date';
+import { playFx } from '@/lib/fx';
 import { activeProgram } from '@/lib/program';
 import { useStore } from '@/lib/store';
 import { typeOf, typeVars } from '@/lib/theme';
@@ -20,6 +21,7 @@ export function beginWorkout(day: Day, today: Date, sessions: Logged) {
   const first = day.exercises.findIndex((e) => !logged.has(e.id));
   startWorkout(date, day.id, first < 0 ? day.exercises.length : first, activeProgram());
   if (first < 0) patchWorkout({ phase: 'summary' });
+  else playFx('start', day.title);
 }
 
 export type StartState = 'start' | 'resume' | 'summary';

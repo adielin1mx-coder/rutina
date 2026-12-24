@@ -1,6 +1,5 @@
-import { motion } from 'motion/react';
 import Fan from '../emblemas/Uchiha';
-import { Place, type FxProps } from './shared';
+import { Place } from './shared';
 
 const Tomoe = () => <path d="M0 -13A13 13 0 1 1 -11 7C-20 0 -26 -10 -23 -24C-17 -14 -9 -12 0 -13Z" fill="#0a0a0f" />;
 const Eye = ({ r }: { r: number }) => (
@@ -32,12 +31,4 @@ export const Backdrop = () => (
       <Eye r={150} />
     </g>
   </>
-);
-export const Fx = ({ big, T }: FxProps) => (
-  <g transform={`translate(200 ${big ? 260 : 400})`}>
-    <motion.g initial={{ scale: 0.2, rotate: 0, opacity: 0 }} animate={{ scale: [0.2, 1, 1.15], rotate: big ? 720 : 360, opacity: [0, big ? 0.95 : 0.6, 0] }} transition={{ duration: T, ease: 'easeOut', opacity: { duration: T, times: [0, 0.35, 1] } }}>
-      <Eye r={big ? 135 : 95} />
-    </motion.g>
-    <motion.circle r={100} fill="none" stroke="#ff5257" strokeWidth={big ? 8 : 4} initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: big ? 3.6 : 2.2, opacity: [0, 0.8, 0] }} transition={{ duration: T * 0.9, ease: 'easeOut' }} />
-  </g>
 );

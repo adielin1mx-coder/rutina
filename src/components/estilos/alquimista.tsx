@@ -1,6 +1,5 @@
-import { motion } from 'motion/react';
 import Cross from '../emblemas/Alquimista';
-import { Place, Pop, type FxProps } from './shared';
+import { Place } from './shared';
 
 const at = (r: number, deg: number) => `${(Math.sin((deg * Math.PI) / 180) * r).toFixed(1)} ${(-Math.cos((deg * Math.PI) / 180) * r).toFixed(1)}`;
 const ring = (r: number) => `M0 ${-r}A${r} ${r} 0 1 1 0 ${r}A${r} ${r} 0 1 1 0 ${-r}`;
@@ -18,7 +17,6 @@ const Circle = () => (
     ))}
   </g>
 );
-const bolt = (a: number, len: number) => `M${[0.32, 0.5, 0.62, 0.8, 1].map((k, i) => at(len * k, a + (i % 2 ? 7 : -6))).join('L')}`;
 export const Backdrop = () => (
   <>
     <defs>
@@ -37,24 +35,5 @@ export const Backdrop = () => (
     <g transform="translate(40 730) scale(1.7)" opacity="0.08">
       <Circle />
     </g>
-  </>
-);
-export const Fx = ({ big, T }: FxProps) => (
-  <>
-    <g transform={`translate(200 ${big ? 250 : 400}) scale(${big ? 1.75 : 1.1})`} fill="none">
-      <motion.g initial={{ rotate: -50, opacity: 0 }} animate={{ rotate: 20, opacity: [0, 1, 1, 0] }} transition={{ duration: T, ease: 'easeOut', opacity: { duration: T, times: [0, 0.12, 0.7, 1] } }} stroke="#eebb45" strokeWidth={2}>
-        {CIRCLE.map((d, i) => (
-          <motion.path key={i} d={d} initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: T * 0.5, delay: i * T * 0.03, ease: 'easeOut' }} />
-        ))}
-      </motion.g>
-      {[10, 58, 104, 152, 205, 248, 300, 340].slice(0, big ? 8 : 5).map((a, i) => (
-        <motion.path key={a} d={bolt(a, 175)} stroke={i % 2 ? '#fff' : '#58b7ff'} strokeWidth={i % 2 ? 1.6 : 3} strokeLinejoin="bevel" initial={{ opacity: 0 }} animate={{ opacity: [0, 0, 1, 0.2, 1, 0] }} transition={{ duration: T * 0.75, delay: (i % 3) * T * 0.06 }} />
-      ))}
-    </g>
-    {big && (
-      <Pop T={T} size={170} y={250}>
-        <Cross />
-      </Pop>
-    )}
   </>
 );

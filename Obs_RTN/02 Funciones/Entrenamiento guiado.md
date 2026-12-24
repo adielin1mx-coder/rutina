@@ -36,5 +36,5 @@ Registrar ya no se hace desde las tarjetas: [[Hoy]] es **vista previa** y el bot
 - **Medianoche**: la sesión sigue viva 6 h después de la última actividad; la fecha y el bloque salen del día en que empezó.
 - **Pantalla encendida** mientras está abierto (`hooks/useWakeLock.ts`), si el navegador lo permite. El sonido del descanso se activa al marcar la serie; con el teléfono bloqueado no se garantiza.
 - **Cambiar kg/lb** convierte los pesos ya escritos al incremento real.
-- Cada estilo tiene su efecto al marcar serie, lograr récord y terminar (`StyleFx`); no se muestra con "reducir movimiento".
+- Cada estilo tiene su escena al iniciar, marcar serie, terminar el descanso, lograr récord y terminar (`StyleFx`). Las de pantalla completa se saltan con un toque; no se muestran con "reducir movimiento" → [[Sistema visual actual]].
 - La pantalla se dividió en `ExerciseStep`, `SkipSheet`, `RecsChooser` y `SummaryView`.

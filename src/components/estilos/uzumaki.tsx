@@ -1,6 +1,5 @@
-import { motion } from 'motion/react';
-import Swirl, { SPIRAL } from '../emblemas/Uzumaki';
-import { Place, type FxProps } from './shared';
+import Swirl from '../emblemas/Uzumaki';
+import { Place } from './shared';
 
 export const Backdrop = () => (
   <>
@@ -22,15 +21,4 @@ export const Backdrop = () => (
       <path d="M-10 742C50 720 110 726 170 760" />
     </g>
   </>
-);
-export const Fx = ({ big, T }: FxProps) => (
-  <g transform={`translate(200 ${big ? 280 : 400})`} fill="none" strokeLinecap="round">
-    <motion.g initial={{ rotate: -260, scale: 0.4, opacity: 0 }} animate={{ rotate: 60, scale: big ? 3.6 : 2.2, opacity: [0, big ? 1 : 0.7, 0] }} transition={{ duration: T, ease: 'easeOut', opacity: { duration: T, times: [0, 0.3, 1] } }}>
-      {[0, 180].map((a) => (
-        <g key={a} transform={`rotate(${a}) translate(-50 -50)`}>
-          <motion.path d={SPIRAL} stroke={a ? '#4a9bee' : '#ff8f2b'} strokeWidth={6} initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: T * 0.6, ease: 'easeOut' }} />
-        </g>
-      ))}
-    </motion.g>
-  </g>
 );

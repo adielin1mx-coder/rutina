@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Timer, X } from 'lucide-react';
 import { alertRestDone, unlockAudio } from '@/lib/beep';
+import { playFx } from '@/lib/fx';
 import { cn } from '@/lib/utils';
 
 const label = (s: number) => (s >= 60 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : `${s}s`);
@@ -23,6 +24,7 @@ export function RestTimer({ presets, trigger = 0 }: { presets: number[]; trigger
       if (s === 0) {
         clearInterval(id);
         alertRestDone();
+        playFx('rest');
       }
     }, 250);
     return () => clearInterval(id);

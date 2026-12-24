@@ -1,6 +1,5 @@
-import { motion } from 'motion/react';
 import Gull from '../emblemas/Marina';
-import { Place, Pop, type FxProps } from './shared';
+import { Place } from './shared';
 
 const CLOUD = 'M0 40C-6 22 14 12 26 20C32 2 62 2 68 20C84 10 104 24 96 40Z';
 const SEA = 'M-60 0q25 -26 50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0V900H-60Z';
@@ -23,19 +22,5 @@ export const Backdrop = () => (
     </Place>
     <path d={SEA} transform="translate(0 690)" fill="#1b6fb8" opacity="0.12" />
     <path d={SEA} transform="translate(-20 736)" fill="#1b6fb8" opacity="0.17" />
-  </>
-);
-export const Fx = ({ big, T }: FxProps) => (
-  <>
-    {[0, 1].map((i) => (
-      <motion.g key={i} initial={{ y: 820, x: i * -30 }} animate={{ y: [820, (big ? 470 : 640) + i * 50, 840], x: i * -30 + 40 }} transition={{ duration: T, ease: 'easeInOut' }}>
-        <path d={SEA} fill={i ? '#155fa6' : '#5aa9e2'} opacity={i ? 0.75 : 0.5} />
-      </motion.g>
-    ))}
-    <Pop T={T} size={big ? 230 : 130} y={big ? 240 : 400} spin={-14}>
-      <circle cx={50} cy={50} r={58} fill="#fff" stroke="#155fa6" strokeWidth={3} />
-      <circle cx={50} cy={50} r={53} fill="none" stroke="#c4941e" strokeWidth={1.5} />
-      <Gull />
-    </Pop>
   </>
 );

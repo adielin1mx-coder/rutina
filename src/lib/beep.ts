@@ -16,6 +16,12 @@ export function unlockAudio() {
   }
 }
 
+/** El mismo audio, para los sonidos de los efectos. `null` si el navegador aún no lo deja sonar. */
+export function getAudio() {
+  unlockAudio();
+  return ctx;
+}
+
 export async function beep() {
   unlockAudio();
   const c = ctx;

@@ -114,7 +114,7 @@ export function ExerciseStep({
   const scheduled = scheduledVariant(ex, block);
 
   return (
-    <section className="space-y-4">
+    <section data-shake className="space-y-4">
       <div>
         <p className="text-[13px] font-semibold text-(--c)">
           {position ? `Ejercicio ${position[0]} de ${position[1]}` : 'Recomendado, opcional'}

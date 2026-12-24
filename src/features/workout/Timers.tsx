@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Plus, SkipForward, Timer } from 'lucide-react';
 import { alertRestDone } from '@/lib/beep';
+import { playFx } from '@/lib/fx';
 import { addRest, clock, elapsedMs, restLeft, skipRest, stepMs, type Workout } from '@/lib/workout';
 
 /** Hora actual que se actualiza cada `ms` (para los cronómetros). */
@@ -43,7 +44,10 @@ export function RestBanner({ workout }: { workout: Workout }) {
     if (workout.restUntil && left === 0 && finishedAt.current !== workout.restUntil) {
       finishedAt.current = workout.restUntil;
       // Si volviste mucho después de que terminó, ya no hace falta avisar.
-      if (Date.now() - workout.restUntil < 15_000) alertRestDone();
+      if (Date.now() - workout.restUntil < 15_000) {
+        alertRestDone();
+        playFx('rest');
+      }
       const id = window.setTimeout(skipRest, 2500);
       return () => clearTimeout(id);
     }

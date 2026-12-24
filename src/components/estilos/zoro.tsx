@@ -1,5 +1,5 @@
 import Swords from '../emblemas/Zoro';
-import { Place, Pop, Slash, type FxProps } from './shared';
+import { Place } from './shared';
 
 const BAMBOO = [28, 66, 118, 356, 388];
 export const Backdrop = () => (
@@ -20,20 +20,5 @@ export const Backdrop = () => (
     <Place x={300} y={200} size={330} opacity={0.17}>
       <Swords />
     </Place>
-  </>
-);
-export const Fx = ({ big, T }: FxProps) => (
-  <>
-    {[-1, 0, 1].map((k) => (
-      <g key={k}>
-        <Slash angle={-58 + k * 7} y={400 + k * (big ? 78 : 46)} delay={(k + 1) * T * 0.09} T={T * 0.7} width={big ? 24 : 12} color="#46d387" length={big ? 460 : 280} />
-        <Slash angle={-58 + k * 7} y={400 + k * (big ? 78 : 46)} delay={(k + 1) * T * 0.09} T={T * 0.6} width={big ? 9 : 5} color="#fff" length={big ? 460 : 280} />
-      </g>
-    ))}
-    {big && (
-      <Pop T={T} size={230} y={215}>
-        <Swords />
-      </Pop>
-    )}
   </>
 );

@@ -1,7 +1,7 @@
 ---
 tags: [funcion]
 actualizado: 2026-12-24
-fuente: [src/features/settings/SettingsView.tsx, src/lib/theme.ts, src/features/settings/StyleSection.tsx, src/features/settings/SheetSection.tsx, src/features/settings/BackupSection.tsx, src/lib/backup.ts, src/data/estilos.ts]
+fuente: [src/features/settings/SettingsView.tsx, src/lib/theme.ts, src/features/settings/StyleSection.tsx, src/features/settings/SheetSection.tsx, src/features/settings/BackupSection.tsx, src/lib/backup.ts, src/data/estilos.ts, src/lib/fx.ts]
 ---
 # Ajustes
 
@@ -14,4 +14,5 @@ Se abre con el engrane o el estado de sync de la barra superior.
 
 ## 2026-12-24
 - **Estilo**: galería con miniaturas de Gimnasio, Berserk, Uchiha, Uzumaki, Zoro, Piratas, Marina, Titanes, Exploradores y Alquimista; cambia al momento y cada uno recuerda sus colores. **Guardar como mi estilo** guarda base, colores y nombre (hasta 6; se renombran y borran) → [[ADR-010 Estilos visuales]].
+- **Efectos** del estilo: Completos (con fondo vivo), Solo momentos o Apagados; **Sonido de efectos**, apagado de fábrica; y **Ver efecto** para probarlo sin entrenar. Se guardan en el respaldo (`fx`, `fxSound`). Gimnasio no lleva efectos.
 - La vista se dividió en `StyleSection`, `SheetSection` y `BackupSection`.

@@ -1,7 +1,7 @@
 ---
 tags: [diseño]
 actualizado: 2026-12-24
-fuente: [src/index.css, src/lib/theme.ts, index.html, src/components/ui/, src/data/estilos.ts, src/styles/estilos.css]
+fuente: [src/index.css, src/lib/theme.ts, index.html, src/components/ui/, src/data/estilos.ts, src/styles/estilos.css, src/components/fx/, src/components/StyleFx.tsx, src/lib/fx.ts]
 ---
 # Sistema visual actual
 
@@ -57,3 +57,21 @@ Comparación con los otros proyectos en [[Librerías de otros proyectos]]; crít
 Los diez tríos pasan `validate_palette.js`. `theme.test.ts` comprueba el contraste AA de los estilos nuevos leyendo el CSS. Colores de discos, mancuernas y rangos no cambian con el estilo: tienen significado.
 
 `--display-adjust` reduce las letras anchas (New Rocker, Knewave, Cinzel, Grenze Gotisch) para que quepan los títulos a 360 px. Cada estilo lleva su emblema (`src/components/emblemas/`) en el fondo, la barra superior, la [[Bienvenida]] y la miniatura.
+
+## Efectos de los estilos (2026-12-24)
+`playFx(momento, texto)` avisa y `StyleFx` dibuja. Orden de importancia: vista < serie y descanso < inicio y estilo < récord y final; uno menor no interrumpe a uno mayor.
+
+| Momento | Duración | Dónde se lanza |
+|---|---|---|
+| `set` | 0.78 s | `ExerciseStep` (sale del ✓ tocado) |
+| `record`, `finish` | 2.9 s | `SummaryView` |
+| `start` | 1.6 s | `beginWorkout`, con el nombre del día |
+| `rest` | 0.95 s | `Timers` y `RestTimer` |
+| `view` | 0.34 s | `App` (`setView`) |
+| `style` | 1.05 s | `StyleFx`, al cambiar de estilo |
+
+- `src/components/fx/`: `frame` (tiempo y tipos), `draw` (cortes, rayos, chispas, grietas, títulos), `air` (WebGL), `sea` (barco y ola), `ready` (carga), `stage` (lienzo y calidad), `LiveBackdrop` y `sound`.
+- **Fondo vivo:** unas 30 imágenes por segundo; se detiene con la app oculta, al escribir y durante un momento; más tenue al entrenar. `veil` apaga su luz para que el texto encima se lea: se ajusta midiendo contraste, no a ojo.
+- **Calidad:** si los cuadros llegan tarde, bajan solas la resolución y las partículas.
+- **Destellos:** máximo 3 por segundo en cualquier zona de la pantalla.
+- Sin WebGL quedan los trazos sin humo; con "reducir movimiento" no hay efectos.

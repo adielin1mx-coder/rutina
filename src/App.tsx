@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { LoggerSkeleton, ViewSkeleton } from '@/components/Skeleton';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
@@ -6,6 +6,7 @@ import { Notices } from '@/components/Notices';
 import { StyleBackdrop } from '@/components/StyleArt';
 import { StyleFx } from '@/components/StyleFx';
 import { Toaster } from '@/components/ui/sonner';
+import { playFx } from '@/lib/fx';
 import { exerciseById } from '@/data/catalog';
 import type { Exercise } from '@/data/rutina';
 import { LoggerContext } from '@/features/log/logger-context';
@@ -65,7 +66,10 @@ export default function App() {
     () => exerciseById(new URLSearchParams(window.location.search).get('registrar') ?? '') ?? null,
   );
 
+  const current = useRef(view);
   const setView = useCallback((v: ViewId) => {
+    if (v !== current.current) playFx('view');
+    current.current = v;
     setViewState(v);
     try {
       sessionStorage.setItem(VIEW_KEY, v);

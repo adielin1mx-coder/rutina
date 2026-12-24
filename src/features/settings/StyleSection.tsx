@@ -1,12 +1,15 @@
 import { useEffect, useState } from 'react';
-import { Check, Pencil, Plus, RotateCcw, Trash2 } from 'lucide-react';
+import { Check, Pencil, Play, Plus, RotateCcw, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Emblem } from '@/components/emblemas';
 import { StyleBackdrop } from '@/components/StyleArt';
 import { Switch } from '@/components/ui/switch';
 import { ESTILOS, STYLE_IDS, type StyleId, type Tones } from '@/data/estilos';
+import { prefersReducedMotion } from '@/hooks/useAnime';
+import { unlockAudio } from '@/lib/beep';
+import { playFx } from '@/lib/fx';
 import { cn } from '@/lib/utils';
-import { applySavedStyle, DEFAULT_PREFS, deleteStyle, inkOn, MAX_SAVED, renameStyle, resetTones, sameTones, saveStyle, setPrefs, setTone, STYLE_NAME_MAX, TYPE_LABEL, toneVars, tonesOf, typeVars, usePrefs, type SavedStyle, type Tone } from '@/lib/theme';
+import { applySavedStyle, DEFAULT_PREFS, deleteStyle, FX_LEVELS, inkOn, MAX_SAVED, renameStyle, resetTones, sameTones, saveStyle, setPrefs, setTone, STYLE_NAME_MAX, TYPE_LABEL, toneVars, tonesOf, typeVars, usePrefs, type FxLevel, type SavedStyle, type Tone } from '@/lib/theme';
 
 const TONES: Tone[] = ['hyp', 'str', 'rec'];
 const TONE_LABEL: Record<Tone, string> = {
@@ -15,6 +18,8 @@ const TONE_LABEL: Record<Tone, string> = {
   rec: 'Recomendaciones opcionales',
 };
 const input = 'h-11 w-full rounded-xl border border-input bg-background px-3 text-[14px] outline-none focus:border-neon';
+
+const FX_LABEL: Record<FxLevel, string> = { full: 'Completos', moments: 'Solo momentos', off: 'Apagados' };
 
 /** Ajustes › Estilo: galería, estilos propios, colores y nombre. */
 export function StyleSection() {
@@ -47,6 +52,8 @@ export function StyleSection() {
           </button>
         ))}
       </div>
+
+      <Effects />
 
       <MyStyles />
 
@@ -108,6 +115,45 @@ export function StyleSection() {
         <Switch checked={prefs.showRecs} onCheckedChange={(v) => setPrefs({ showRecs: v })} />
       </label>
     </section>
+  );
+}
+
+/** Cuánto se anima el estilo, su sonido y una prueba sin tener que entrenar. */
+function Effects() {
+  const { style, fx, fxSound } = usePrefs();
+  if (style === 'gimnasio') return <p className="text-[12.5px] text-muted-foreground">Gimnasio no lleva efectos. Los estilos de series tienen fondo vivo y animaciones propias.</p>;
+  const still = prefersReducedMotion();
+  return (
+    <div className="space-y-3">
+      <h3 className="text-[15px] font-semibold">Efectos de {ESTILOS[style].name}</h3>
+      <div role="radiogroup" aria-label="Efectos del estilo" className="grid grid-cols-3 gap-1 rounded-xl border bg-surface-2 p-1">
+        {FX_LEVELS.map((level) => (
+          <button key={level} role="radio" aria-checked={fx === level} onClick={() => setPrefs({ fx: level })} className="min-h-11 rounded-lg px-1 text-[13.5px] font-semibold text-muted-foreground aria-checked:bg-neon aria-checked:text-(--neon-ink)">
+            {FX_LABEL[level]}
+          </button>
+        ))}
+      </div>
+      <p className="text-[12.5px] text-muted-foreground">
+        {still ? 'Tu dispositivo pide menos movimiento, así que los efectos no se muestran.' : '“Solo momentos” quita el fondo vivo y gasta menos batería. Las escenas completas se saltan con un toque.'}
+      </p>
+      <label className="flex items-center justify-between gap-3 rounded-xl border bg-surface-2 p-3">
+        <span>
+          <span className="block text-[14.5px] font-semibold">Sonido de efectos</span>
+          <span className="text-[12.5px] text-muted-foreground">El aviso del descanso suena siempre, aparte de este ajuste.</span>
+        </span>
+        <Switch checked={fxSound} onCheckedChange={(v) => setPrefs({ fxSound: v })} />
+      </label>
+      <button
+        disabled={fx === 'off' || still}
+        onClick={() => {
+          unlockAudio();
+          playFx('record');
+        }}
+        className="inline-flex min-h-11 items-center gap-2 rounded-xl border bg-surface-2 px-4 text-[14px] font-semibold disabled:opacity-50"
+      >
+        <Play className="size-4" /> Ver efecto
+      </button>
+    </div>
   );
 }
 

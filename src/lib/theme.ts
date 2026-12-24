@@ -24,6 +24,9 @@ export interface SavedStyle {
   tones: Tones;
 }
 
+export const FX_LEVELS = ['full', 'moments', 'off'] as const;
+export type FxLevel = (typeof FX_LEVELS)[number];
+
 export interface Prefs {
   style: StyleId;
   /** Colores elegidos en cada estilo; sin entrada, los suyos de fábrica. */
@@ -31,6 +34,9 @@ export interface Prefs {
   saved: SavedStyle[];
   name: string;
   showRecs: boolean;
+  /** Efectos del estilo: todos, sin el fondo vivo, o ninguno. */
+  fx: FxLevel;
+  fxSound: boolean;
   /** Comidas que se deben hacer al día (solo nombres, para el checklist). */
   meals: string[];
   /** Para los rangos por músculo. Solo en este dispositivo: no se sincroniza. */
@@ -39,7 +45,7 @@ export interface Prefs {
 }
 
 export const DEFAULT_MEALS = ['Desayuno', 'Comida', 'Pre-entreno', 'Post-entreno', 'Cena', 'Colación'];
-export const DEFAULT_PREFS: Prefs = { style: 'gimnasio', colors: {}, saved: [], name: 'Ian', showRecs: true, meals: DEFAULT_MEALS, sex: null, bodyKg: null };
+export const DEFAULT_PREFS: Prefs = { style: 'gimnasio', colors: {}, saved: [], name: 'Ian', showRecs: true, fx: 'full', fxSound: false, meals: DEFAULT_MEALS, sex: null, bodyKg: null };
 export const MAX_SAVED = 6;
 export const STYLE_NAME_MAX = 20;
 
@@ -84,6 +90,8 @@ export function sanitizePrefs(input: unknown): Prefs {
     colors,
     saved,
     showRecs: raw.showRecs !== false,
+    fx: FX_LEVELS.includes(raw.fx as FxLevel) ? (raw.fx as FxLevel) : 'full',
+    fxSound: raw.fxSound === true,
     meals: meals.length ? meals : DEFAULT_MEALS,
     sex: raw.sex === 'hombre' || raw.sex === 'mujer' ? raw.sex : null,
     bodyKg: typeof raw.bodyKg === 'number' && raw.bodyKg >= 30 && raw.bodyKg <= 300 ? raw.bodyKg : null,

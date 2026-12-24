@@ -14,12 +14,12 @@ describe('cuerpo de los rangos', () => {
   it('todo cabe en el lienzo', () => {
     for (const v of [FRONT, BACK]) for (const [x, y] of [v.body, ...v.muscles.map((m) => m.d)].flatMap(nums)) expect(Math.abs(x) <= HALF + 0.1 && y >= 0 && y <= HEIGHT).toBe(true);
   });
-  it('tiene proporción atlética: hombros anchos y cintura estrecha', () => {
+  it('tiene proporción de alguien que entrena: hombros anchos y cintura estrecha', () => {
     const body = nums(FRONT.body), tall = Math.max(...body.map((p) => p[1])) - Math.min(...body.map((p) => p[1]));
     const shoulders = width(of(FRONT, 'hombro-lateral')) / tall;
-    expect(shoulders).toBeGreaterThan(0.26);
-    expect(shoulders).toBeLessThan(0.31);
+    expect(shoulders).toBeGreaterThan(0.32);
+    expect(shoulders).toBeLessThan(0.37);
     const waist = of(FRONT, 'oblicuos').filter(([, y]) => y > 150 && y < 172);
-    expect(width(of(FRONT, 'hombro-lateral')) / width(waist)).toBeGreaterThan(1.6);
+    expect(width(of(FRONT, 'hombro-lateral')) / width(waist)).toBeGreaterThan(1.9);
   });
 });
